@@ -9,7 +9,6 @@
 ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![Auth0](https://img.shields.io/badge/Auth0-EB5424?logo=auth0&logoColor=white)
-![CI](https://github.com/OWNER/man-cave-barber-hub/actions/workflows/ci.yml/badge.svg)
 
 </div>
 
