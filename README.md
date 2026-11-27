@@ -14,7 +14,7 @@
 
 ---
 
-##  About
+##  About This Project
 
 Man Cave Barber Hub is a web application for an independent barbershop. It replaces phone bookings,
 paper schedules and punch cards with one bilingual (English/French) platform where:
