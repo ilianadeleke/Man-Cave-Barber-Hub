@@ -1,6 +1,6 @@
 <div align="center">
 
-# 💈 Man Cave Barber Hub (MCBH)
+#  Man Cave Barber Hub (MCBH)
 
 **Book a haircut, run the shop, reward loyal clients: one web app for customers, barbers and the shop owner.**
 
@@ -14,7 +14,7 @@
 
 ---
 
-## 📖 About
+##  About
 
 Man Cave Barber Hub is a web application for an independent barbershop. It replaces phone bookings,
 paper schedules and punch cards with one bilingual (English/French) platform where:
@@ -25,7 +25,7 @@ paper schedules and punch cards with one bilingual (English/French) platform whe
   the reward program, and follows the shop's performance on an analytics dashboard.
 
 
-## ✨ Features
+##  Features
 
 | Area | What it does | Actor |
 |---|---|---|
