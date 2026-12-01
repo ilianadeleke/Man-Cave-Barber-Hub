@@ -1,0 +1,130 @@
+x-service-db: &service-db
+  DB_URL: ${DB_URL:-jdbc:postgresql://postgres:5432/barberhub}
+  DB_USER: ${DB_USER:-barberhub}
+  DB_PASSWORD: ${DB_PASSWORD:-barberhub}
+
+x-spring-healthcheck: &spring-healthcheck
+  interval: 10s
+  timeout: 3s
+  retries: 15
+  start_period: 30s
+
+x-depends-on-db: &depends-on-db
+  postgres:
+    condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: barberhub
+      POSTGRES_USER: barberhub
+      POSTGRES_PASSWORD: barberhub
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U barberhub -d barberhub"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  customers-service:
+    build: ./backend/customers-service
+    ports: ["7001:7001"]
+    environment: *service-db
+    depends_on: *depends-on-db
+    healthcheck:
+      <<: *spring-healthcheck
+      test: ["CMD-SHELL", "curl -fsS http://localhost:7001/actuator/health"]
+
+  barbers-service:
+    build: ./backend/barbers-service
+    ports: ["7002:7002"]
+    environment: *service-db
+    depends_on: *depends-on-db
+    healthcheck:
+      <<: *spring-healthcheck
+      test: ["CMD-SHELL", "curl -fsS http://localhost:7002/actuator/health"]
+
+  catalog-service:
+    build: ./backend/catalog-service
+    ports: ["7003:7003"]
+    environment: *service-db
+    depends_on: *depends-on-db
+    healthcheck:
+      <<: *spring-healthcheck
+      test: ["CMD-SHELL", "curl -fsS http://localhost:7003/actuator/health"]
+
+  appointments-service:
+    build: ./backend/appointments-service
+    ports: ["7004:7004"]
+    environment: *service-db
+    depends_on: *depends-on-db
+    healthcheck:
+      <<: *spring-healthcheck
+      test: ["CMD-SHELL", "curl -fsS http://localhost:7004/actuator/health"]
+
+  billing-service:
+    build: ./backend/billing-service
+    ports: ["7005:7005"]
+    environment: *service-db
+    depends_on: *depends-on-db
+    healthcheck:
+      <<: *spring-healthcheck
+      test: ["CMD-SHELL", "curl -fsS http://localhost:7005/actuator/health"]
+
+  loyalty-service:
+    build: ./backend/loyalty-service
+    ports: ["7006:7006"]
+    environment: *service-db
+    depends_on: *depends-on-db
+    healthcheck:
+      <<: *spring-healthcheck
+      test: ["CMD-SHELL", "curl -fsS http://localhost:7006/actuator/health"]
+
+  analytics-service:
+    build: ./backend/analytics-service
+    ports: ["7007:7007"]
+    environment: *service-db
+    depends_on: *depends-on-db
+    healthcheck:
+      <<: *spring-healthcheck
+      test: ["CMD-SHELL", "curl -fsS http://localhost:7007/actuator/health"]
+
+  api-gateway:
+    build: ./backend/api-gateway
+    ports: ["8080:8080"]
+    environment:
+      CUSTOMERS_SERVICE_URL: http://customers-service:7001
+      BARBERS_SERVICE_URL: http://barbers-service:7002
+      CATALOG_SERVICE_URL: http://catalog-service:7003
+      APPOINTMENTS_SERVICE_URL: http://appointments-service:7004
+      BILLING_SERVICE_URL: http://billing-service:7005
+      LOYALTY_SERVICE_URL: http://loyalty-service:7006
+      ANALYTICS_SERVICE_URL: http://analytics-service:7007
+      SECURITY_ENABLED: ${SECURITY_ENABLED:-false}
+      AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI:-https://YOUR_TENANT.us.auth0.com/}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-https://api.mancave-barberhub}
+      CORS_ALLOWED_ORIGINS: http://localhost:4200
+    depends_on:
+      customers-service: { condition: service_healthy }
+      barbers-service: { condition: service_healthy }
+      catalog-service: { condition: service_healthy }
+      appointments-service: { condition: service_healthy }
+      billing-service: { condition: service_healthy }
+      loyalty-service: { condition: service_healthy }
+      analytics-service: { condition: service_healthy }
+    healthcheck:
+      <<: *spring-healthcheck
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health"]
+
+  frontend:
+    build: ./frontend
+    ports: ["4200:80"]
+    depends_on:
+      - api-gateway
+
+volumes:
+  postgres-data:
