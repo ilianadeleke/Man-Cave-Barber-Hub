@@ -6,6 +6,9 @@
 
 ![Angular](https://img.shields.io/badge/Angular-DD0031?logo=angular&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?logo=springboot&logoColor=white)
+![Java](https://img.shields.io/badge/Java_21-ED8B00?logo=openjdk&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![Auth0](https://img.shields.io/badge/Auth0-EB5424?logo=auth0&logoColor=white)
@@ -58,7 +61,10 @@ paper schedules and punch cards with one bilingual (English/French) platform whe
 
 ## 🏗️ Architecture
 
-MCBH is a three-tier application (see the C4 diagrams in [`docs/c4`](docs/c4)).
+MCBH is a microservice application (see the C4 diagrams in [`docs/c4`](docs/c4)).
+The Angular frontend talks to a single **API gateway**, which checks the Auth0 token and forwards each
+request to the Spring Boot microservice that owns it. Supabase is used only as the PostgreSQL database:
+all services share one database, and each service owns its own schema.
 
 ```
  Customer / Barber / Admin
@@ -70,21 +76,38 @@ MCBH is a three-tier application (see the C4 diagrams in [`docs/c4`](docs/c4)).
  └────────────┬─────────────┘
               │  JSON / HTTPS (JWT)
               ▼
- ┌──────────────────────────┐      ┌─────────────────────┐
- │ API (Supabase)           │─────▶│ Notification system │  booking + invoice e-mails
- │ REST API, Edge Functions │      └─────────────────────┘
+ ┌──────────────────────────┐
+ │ API Gateway              │  Spring Cloud Gateway: JWT check, roles, CORS, routing
  └────────────┬─────────────┘
               ▼
+ ┌──────────────────────────────────────────────────────────────┐      ┌─────────────────────┐
+ │ Spring Boot microservices                                    │─────▶│ Notification system │
+ │ customers · barbers · catalog · appointments · billing ·     │      └─────────────────────┘
+ │ loyalty · analytics                                          │
+ └────────────┬─────────────────────────────────────────────────┘
+              ▼
  ┌──────────────────────────┐
- │ Database: PostgreSQL     │  Row Level Security per role
+ │ PostgreSQL (Supabase)    │  one schema per service
  └──────────────────────────┘
 ```
 
 | Tier | Technology | Responsibility |
 |---|---|---|
 | Presentation | Angular, TypeScript | One dashboard per role (Customer, Barber, Admin), route guards, i18n |
-| Business | Supabase API + Edge Functions (TypeScript) | Bookings and availability, invoices with GST/QST, revenue split, loyalty points, e-mails |
-| Data | PostgreSQL (Supabase) | Customers, barbers, services, schedules, appointments, receipts, loyalty, reviews |
+| Gateway | Spring Cloud Gateway | Single entry point: Auth0 JWT validation, role rules, CORS, routing to services |
+| Business | Spring Boot 3 microservices (Java 21) | Bookings and availability, invoices with GST/QST, revenue split, loyalty points, e-mails |
+| Data | PostgreSQL (Supabase), Flyway migrations | Customers, barbers, services, schedules, appointments, receipts, loyalty, reviews |
+
+| Service | Port | Gateway path(s) | Schema |
+|---|---|---|---|
+| api-gateway | 8080 | entry point for the frontend | |
+| customers-service | 7001 | `/api/v1/customers/**` | customers |
+| barbers-service | 7002 | `/api/v1/barbers/**` | barbers |
+| catalog-service | 7003 | `/api/v1/services/**` | catalog |
+| appointments-service | 7004 | `/api/v1/appointments/**` | appointments |
+| billing-service | 7005 | `/api/v1/invoices/**` | billing |
+| loyalty-service | 7006 | `/api/v1/rewards/**`, `/api/v1/reviews/**` | loyalty |
+| analytics-service | 7007 | `/api/v1/analytics_summary/**` | analytics |
 
 ### Domain model (DDD)
 
@@ -103,8 +126,11 @@ Key business rules:
 ```
 man-cave-barber-hub/
 ├── frontend/              Angular SPA (customer, barber and admin dashboards)
-├── backend/
-│   └── supabase/          Supabase project: config, Edge Functions, SQL migrations
+├── backend/               Gradle multi-project (see backend/README.md)
+│   ├── api-gateway/       Spring Cloud Gateway
+│   └── *-service/         One Spring Boot microservice per sub-domain, each with its own Flyway migrations
+├── docker-compose.yml     Local stack: Postgres, all services, gateway and frontend
+├── .env.example           Supabase and Auth0 settings (copy to .env)
 ├── database/              ERD, seed data and SQL helper scripts
 ├── docs/
 │   ├── c4/                C4 Level 2, Level 3 and deployment diagrams (.puml + .png)
@@ -120,49 +146,62 @@ man-cave-barber-hub/
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) 20 LTS and npm
-- [Angular CLI](https://angular.dev/tools/cli): `npm install -g @angular/cli`
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (runs Supabase locally)
-- [Supabase CLI](https://supabase.com/docs/guides/cli)
-- An Auth0 tenant (ask a team member for the dev credentials)
+- [Java 21 JDK](https://adoptium.net/) (Gradle is included through the wrapper)
+- [Node.js](https://nodejs.org/) 22.22+ or 24 LTS, and npm
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (must be running before `docker compose`)
+- [IntelliJ IDEA](https://www.jetbrains.com/idea/)
+- Supabase and Auth0 credentials for the shared environment (ask a team member)
 
 ### 1. Clone
 
 ```bash
-git clone https://github.com/OWNER/man-cave-barber-hub.git
-cd man-cave-barber-hub
+git clone https://github.com/ilianadeleke/Man-Cave-Barber-Hub.git
+cd Man-Cave-Barber-Hub
 ```
 
-### 2. Start the backend and database (local Supabase)
+### 2. Run everything with Docker
 
 ```bash
+docker compose up --build
+```
+
+| URL | What |
+|---|---|
+| http://localhost:4200 | Frontend |
+| http://localhost:8080 | API gateway (all API calls go through `/api/v1/...`) |
+| http://localhost:8080/actuator/gateway/routes | Routes from the gateway to each service |
+| localhost:5432 | Local PostgreSQL (database, user and password: `barberhub`) |
+
+By default the services use the local Postgres container and Auth0 checks are off.
+To use the shared Supabase database or turn on Auth0, copy `.env.example` to `.env` and fill it in.
+
+### 3. Or run parts from IntelliJ
+
+```bash
+docker compose up postgres                 # database only
 cd backend
-supabase start          # API on localhost:54321, Postgres on localhost:54322
-supabase db reset       # applies migrations and seed data
-```
-
-### 3. Configure and run the frontend
-
-```bash
-cd frontend
-cp src/environments/environment.example.ts src/environments/environment.ts
-# fill in SUPABASE_URL, SUPABASE_ANON_KEY, AUTH0_DOMAIN, AUTH0_CLIENT_ID
+./gradlew :api-gateway:bootRun             # gateway on :8080
+./gradlew :barbers-service:bootRun         # any service you're working on
+cd ../frontend
 npm install
-ng serve                # http://localhost:4200
+npm start                                  # http://localhost:4200, /api is proxied to :8080
 ```
 
-> Never commit real keys. `environment.ts` and `.env` files are git-ignored.
+> Never commit real keys. `.env` is git-ignored.
 
 ### Useful commands
 
 | Command | Where | What |
 |---|---|---|
-| `ng serve` | `frontend/` | Dev server with live reload |
-| `ng test` | `frontend/` | Unit tests |
-| `ng lint` | `frontend/` | Lint |
-| `ng build` | `frontend/` | Production build |
-| `supabase functions serve` | `backend/` | Run Edge Functions locally |
-| `supabase migration new <name>` | `backend/` | New SQL migration |
+| `npm start` | `frontend/` | Dev server with live reload |
+| `npm test` | `frontend/` | Frontend unit tests |
+| `npm run build` | `frontend/` | Production build |
+| `./gradlew test` | `backend/` | Tests for the gateway and every service |
+| `./gradlew :<service>:bootRun` | `backend/` | Run one service |
+| `docker compose up --build` | root | Run the whole stack |
+| `docker compose down` | root | Stop the stack (`-v` also deletes the local database) |
+
+To add a feature, a database migration or a new gateway route, see [`backend/README.md`](backend/README.md).
 
 ## 🗓️ Roadmap
 
