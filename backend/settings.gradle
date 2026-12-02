@@ -1,0 +1,10 @@
+rootProject.name = 'barber-hub-backend'
+
+include 'api-gateway'
+include 'customers-service'
+include 'barbers-service'
+include 'catalog-service'
+include 'appointments-service'
+include 'billing-service'
+include 'loyalty-service'
+include 'analytics-service'

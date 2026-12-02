@@ -1,0 +1,26 @@
+server:
+  port: 7006
+
+spring:
+  application:
+    name: loyalty-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/barberhub}
+    username: ${DB_USER:barberhub}
+    password: ${DB_PASSWORD:barberhub}
+    hikari:
+      maximum-pool-size: 3
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: loyalty
+  flyway:
+    schemas: loyalty
+    default-schema: loyalty
+
+logging:
+  level:
+    com.mancave.barberhub: DEBUG
