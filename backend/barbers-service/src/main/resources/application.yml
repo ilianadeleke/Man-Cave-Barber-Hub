@@ -20,6 +20,7 @@ spring:
   flyway:
     schemas: barbers
     default-schema: barbers
+    validate-migration-naming: true
 
 logging:
   level:
