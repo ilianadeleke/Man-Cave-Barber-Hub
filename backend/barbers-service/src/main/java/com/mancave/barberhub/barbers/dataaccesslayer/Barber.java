@@ -69,7 +69,7 @@ public class Barber {
             );
         }
 
-        this.barberIdentifier = new BarberIdentifier();
+        this.barberIdentifier = new BarberIdentifier(UUID.randomUUID());
         this.firstName = firstName.trim();
         this.lastName = lastName.trim();
 
