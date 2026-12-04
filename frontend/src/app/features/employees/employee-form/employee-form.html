@@ -1,0 +1,159 @@
+
+<section class="employee-form">
+
+  <h2>{{ t.addEmployee }}</h2>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+
+    <div class="form-grid">
+
+      <div class="field">
+        <label for="firstName">{{ t.firstName }} *</label>
+        <input id="firstName" formControlName="firstName" />
+      </div>
+
+      <div class="field">
+        <label for="lastName">{{ t.lastName }} *</label>
+        <input id="lastName" formControlName="lastName" />
+      </div>
+
+      <div class="field">
+        <label for="email">{{ t.email }} *</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+        />
+
+        @if (
+          form.controls.email.touched &&
+          form.controls.email.invalid
+          ) {
+          <small class="error">
+            {{ t.invalidEmail }}
+          </small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="phoneNumber">{{ t.phone }} *</label>
+        <input
+          id="phoneNumber"
+          type="tel"
+          formControlName="phoneNumber"
+        />
+      </div>
+
+      <div class="field">
+        <label for="role">{{ t.role }}</label>
+        <select id="role" disabled>
+          <option>{{ t.barber }}</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="status">{{ t.status }}</label>
+        <select id="status" disabled>
+          <option>{{ t.active }}</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="barberPercentage">
+          {{ t.barberPercentage }} *
+        </label>
+
+        <input
+          id="barberPercentage"
+          type="number"
+          min="0"
+          max="100"
+          step="0.01"
+          formControlName="barberPercentage"
+        />
+
+        @if (
+          form.controls.barberPercentage.touched &&
+          form.controls.barberPercentage.invalid
+          ) {
+          <small class="error">
+            {{ t.invalidCommission }}
+          </small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="shopPercentage">
+          {{ t.shopPercentage }}
+        </label>
+
+        <input
+          id="shopPercentage"
+          type="number"
+          [value]="shopPercentage"
+          readonly
+        />
+      </div>
+
+      <div class="field full-width">
+        <label for="bio">{{ t.bio }}</label>
+        <textarea id="bio" formControlName="bio"></textarea>
+      </div>
+
+      <div class="field full-width">
+        <label for="profilePhotoUrl">{{ t.photo }}</label>
+        <input
+          id="profilePhotoUrl"
+          formControlName="profilePhotoUrl"
+        />
+      </div>
+
+    </div>
+
+    <fieldset>
+      <legend>{{ t.services }} *</legend>
+
+      <label class="service-option">
+        <input
+          type="checkbox"
+          [checked]="form.controls.serviceIds.value.includes(localServiceId)"
+          (change)="toggleService($event)"
+        />
+        {{ t.localService }}
+      </label>
+    </fieldset>
+
+    <div class="invitation">
+      {{ t.invitation }}
+    </div>
+
+    @if (error()) {
+      <p class="error" role="alert">
+        {{ getErrorMessage() }}
+      </p>
+    }
+
+    <div class="actions">
+
+      <button
+        type="button"
+        class="cancel"
+        [disabled]="submitting()"
+        (click)="cancelled.emit()"
+      >
+        {{ t.cancel }}
+      </button>
+
+      <button
+        type="submit"
+        class="primary"
+        [disabled]="form.invalid || submitting()"
+      >
+        {{ submitting() ? t.saving : t.save }}
+      </button>
+
+    </div>
+
+  </form>
+
+</section>

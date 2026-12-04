@@ -1,3 +1,10 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+import { EmployeeManagement } from './features/employees/employee-management/employee-management';
+
+export const routes: Routes = [
+  {
+    path: 'admin/employees',
+    component: EmployeeManagement,
+  },
+];

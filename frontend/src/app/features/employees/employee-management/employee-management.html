@@ -1,0 +1,132 @@
+
+<div class="management-page">
+
+  <header class="header">
+
+    <div class="brand">
+      MAN CAVE BARBER HUB
+    </div>
+
+    <div class="language-switch">
+      <button
+        type="button"
+        [attr.aria-pressed]="language() === 'en'"
+        (click)="switchLanguage('en')"
+      >
+        EN
+      </button>
+
+      <button
+        type="button"
+        [attr.aria-pressed]="language() === 'fr'"
+        (click)="switchLanguage('fr')"
+      >
+        FR
+      </button>
+    </div>
+
+  </header>
+
+  <div class="page-heading">
+
+    <div>
+      <h1>{{ t.title }}</h1>
+      <p>{{ t.subtitle }}</p>
+    </div>
+
+    @if (!showForm()) {
+      <button
+        class="add-button"
+        type="button"
+        (click)="openForm()"
+      >
+        + {{ t.addEmployee }}
+      </button>
+    }
+
+  </div>
+
+  @if (success()) {
+    <div class="success" role="status">
+      {{ t.success }}
+    </div>
+  }
+
+  @if (showForm()) {
+
+    <app-employee-form
+      [language]="language()"
+      (cancelled)="closeForm()"
+      (employeeAdded)="onEmployeeAdded($event)"
+    />
+
+  } @else {
+
+    @if (loading()) {
+      <p>{{ t.loading }}</p>
+    } @else if (error()) {
+      <p role="alert">{{ t.error }}</p>
+    } @else if (employees().length === 0) {
+      <div class="empty-state">
+        {{ t.empty }}
+      </div>
+    } @else {
+
+      <div class="table-container">
+
+        <table>
+
+          <thead>
+          <tr>
+            <th>{{ t.fullName }}</th>
+            <th>{{ t.email }}</th>
+            <th>{{ t.phone }}</th>
+            <th>{{ t.barberPercentage }}</th>
+            <th>{{ t.status }}</th>
+          </tr>
+          </thead>
+
+          <tbody>
+
+            @for (
+              employee of employees();
+              track employee.barberId
+              ) {
+
+              <tr>
+
+                <td>
+                  {{ employee.firstName }}
+                  {{ employee.lastName }}
+                </td>
+
+                <td>{{ employee.email }}</td>
+
+                <td>{{ employee.phoneNumber }}</td>
+
+                <td>{{ employee.barberPercentage }}%</td>
+
+                <td>
+                  <span
+                    class="status"
+                    [class.active]="employee.barberStatus === 'ACTIVE'"
+                  >
+                    {{
+                      employee.barberStatus === 'ACTIVE'
+                        ? t.active
+                        : t.inactive
+                    }}
+                  </span>
+                </td>
+
+              </tr>
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+    }
+  }
+</div>
