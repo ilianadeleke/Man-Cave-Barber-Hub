@@ -1,0 +1,28 @@
+<header class="header">
+  <a class="brand" routerLink="/">MAN CAVE BARBER HUB</a>
+
+  <nav class="nav" aria-label="Main">
+    @for (link of navLinks; track link.path) {
+      <a
+        class="nav-link"
+        [routerLink]="link.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >{{ link.label }}</a
+      >
+    }
+  </nav>
+
+  <div class="actions">
+
+    <!-- The switch for FR / ENG will go here-->
+
+    @if (isLoggedIn()) {
+      <span class="greeting">Hi, {{ userName() }}</span>
+      <button type="button" class="btn btn-secondary" (click)="logout.emit()">Log out</button>
+    } @else {
+      <a class="btn btn-secondary" routerLink="/login">Log in</a>
+      <a class="btn btn-primary" routerLink="/book">Book now</a>
+    }
+  </div>
+</header>

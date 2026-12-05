@@ -1,0 +1,26 @@
+<footer class="footer">
+  <div class="top">
+    <div class="brand">
+      <span class="brand-name">MCBH</span>
+      <span class="brand-tagline">Man Cave Barber Studio</span>
+    </div>
+
+    <nav class="links" aria-label="Footer">
+      @for (link of links; track link.path) {
+        <a [routerLink]="link.path">{{ link.label }}</a>
+      }
+    </nav>
+
+    <div class="social">
+      <a class="social-icon" href="#" aria-label="Instagram">IG</a>
+      <a class="social-icon" href="#" aria-label="TikTok">TT</a>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <div class="bottom">
+    <p>© {{ year }} Man Cave Barber Studio. All rights reserved.</p>
+    <p>3678 Ch. de Chambly, Longueuil · (514) 604-2040</p>
+  </div>
+</footer>
