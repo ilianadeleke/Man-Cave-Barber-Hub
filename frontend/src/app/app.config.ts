@@ -15,7 +15,7 @@ import { firstValueFrom } from 'rxjs';
 import { routes } from './app.routes';
 import { languageInterceptor } from './core/i18n/language.interceptor';
 import { LanguageService } from './core/i18n/language.service';
-import { TranslatedTitleStrategy } from './core/i18n/translated-titlle.strategy'
+import { TranslatedTitleStrategy } from './core/i18n/translated-title.strategy'
 
 registerLocaleData(localeEnCa);
 registerLocaleData(localeFrCa);
