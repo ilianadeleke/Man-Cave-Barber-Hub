@@ -1,0 +1,16 @@
+# Reviewers GitHub requests automatically when a PR touches these paths.
+# The last matching line wins. Replace the logins if roles change.
+
+# Everything: Scrum Master and Product Owner
+*                         @ilianadeleke @cauealDEV
+
+# Repo setup, CI and these rules
+/.github/                 @ilianadeleke
+/docker-compose.yml       @ilianadeleke
+
+# Translations and i18n setup (MCBH-14)
+/frontend/public/i18n/    @ilianadeleke
+/frontend/src/app/core/i18n/ @ilianadeleke
+
+# Gateway routes and security rules
+/backend/api-gateway/     @ilianadeleke @cauealDEV
