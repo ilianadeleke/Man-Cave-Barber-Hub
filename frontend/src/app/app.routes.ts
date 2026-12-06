@@ -8,12 +8,12 @@ import { BookingPage } from './features/booking/booking-page/booking-page';
 import { LoginPage } from './features/auth/login-page/login-page';
 
 export const routes: Routes = [
-  { path: '', component: HomePage, title: 'Man Cave Barber Hub' },
-  { path: 'services', component: ServicesPage, title: 'Services' },
-  { path: 'barbers', component: BarbersPage, title: 'Barbers' },
-  { path: 'about', component: AboutPage, title: 'About us' },
-  { path: 'contact', component: ContactPage, title: 'Contact us' },
-  { path: 'book', component: BookingPage, title: 'Book now' },
-  { path: 'login', component: LoginPage, title: 'Log in' },
+  { path: '', component: HomePage, title: 'titles.home' },
+  { path: 'services', component: ServicesPage, title: 'titles.services' },
+  { path: 'barbers', component: BarbersPage, title: 'titles.barbers' },
+  { path: 'about', component: AboutPage, title: 'titles.about' },
+  { path: 'contact', component: ContactPage, title: 'titles.contact' },
+  { path: 'book', component: BookingPage, title: 'titles.book' },
+  { path: 'login', component: LoginPage, title: 'titles.login' },
   { path: '**', redirectTo: '' },
 ];

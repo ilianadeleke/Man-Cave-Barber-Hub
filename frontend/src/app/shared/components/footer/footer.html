@@ -2,12 +2,11 @@
   <div class="top">
     <div class="brand">
       <span class="brand-name">MCBH</span>
-      <span class="brand-tagline">Man Cave Barber Studio</span>
-    </div>
+      <span class="brand-tagline">{{ 'footer.tagline' | translate }}</span>    </div>
 
     <nav class="links" aria-label="Footer">
       @for (link of links; track link.path) {
-        <a [routerLink]="link.path">{{ link.label }}</a>
+        <a [routerLink]="link.path">{{ link.label | translate }}</a>
       }
     </nav>
 
@@ -20,7 +19,7 @@
   <hr class="divider" />
 
   <div class="bottom">
-    <p>© {{ year }} Man Cave Barber Studio. All rights reserved.</p>
-    <p>3678 Ch. de Chambly, Longueuil · (514) 604-2040</p>
+    <p>{{ 'footer.rights' | translate: { year: year } }}</p>
+    <p>{{ 'footer.address' | translate }}</p>
   </div>
 </footer>
