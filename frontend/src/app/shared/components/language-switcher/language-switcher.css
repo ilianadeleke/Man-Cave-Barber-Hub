@@ -1,0 +1,16 @@
+.switcher {
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--brand-accent);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--brand-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.switcher:hover,
+.switcher:focus-visible {
+  background: var(--brand-accent);
+  color: var(--text-primary);
+}

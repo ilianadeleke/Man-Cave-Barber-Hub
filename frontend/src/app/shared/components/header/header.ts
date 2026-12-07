@@ -1,7 +1,10 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+
+import { TranslatePipe } from '@ngx-translate/core';
+import { LanguageSwitcher } from '../language-switcher/language-switcher';
 @Component({
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, TranslatePipe, LanguageSwitcher],
   selector: 'app-header',
   styleUrl: './header.css',
   templateUrl: './header.html',
@@ -13,10 +16,11 @@ export class Header {
   logout = output<void>();
   //////////// //////////////////////// //////////////////////// ////////////
   navLinks = [
-    { label: 'Home', path: '/' },
-    { label: 'Services', path: '/services' },
-    { label: 'About us', path: '/about' },
-    { label: 'Contact us', path: '/contact' },
+
+    { label: 'nav.home', path: '/' },
+    { label: 'nav.services', path: '/services' },
+    { label: 'nav.about', path: '/about' },
+    { label: 'nav.contact', path: '/contact' },
   ];
 
 }

@@ -8,21 +8,24 @@
         [routerLink]="link.path"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
-      >{{ link.label }}</a
+
+      >{{ link.label | translate }}</a
       >
     }
   </nav>
 
   <div class="actions">
 
-    <!-- The switch for FR / ENG will go here-->
+    <app-language-switcher />
 
     @if (isLoggedIn()) {
-      <span class="greeting">Hi, {{ userName() }}</span>
-      <button type="button" class="btn btn-secondary" (click)="logout.emit()">Log out</button>
+      <span class="greeting">{{ 'header.greeting' | translate: { name: userName() } }}</span>
+      <button type="button" class="btn btn-secondary" (click)="logout.emit()">
+        {{ 'header.logout' | translate }}
+      </button>
     } @else {
-      <a class="btn btn-secondary" routerLink="/login">Log in</a>
-      <a class="btn btn-primary" routerLink="/book">Book now</a>
+      <a class="btn btn-secondary" routerLink="/login">{{ 'nav.login' | translate }}</a>
+      <a class="btn btn-primary" routerLink="/book">{{ 'header.bookNow' | translate }}</a>
     }
   </div>
 </header>
