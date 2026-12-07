@@ -59,7 +59,7 @@ paper schedules and punch cards with one bilingual (English/French) platform whe
 | UC-12 | Check Availability | Customer |
 | UC-13 | View Daily Schedule | Barber |
 
-## 🏗️ Architecture
+## Architecture
 
 MCBH is a microservice application (see the C4 diagrams in [`docs/c4`](docs/c4)).
 The Angular frontend talks to a single **API gateway**, which checks the Auth0 token and forwards each
@@ -121,7 +121,7 @@ Key business rules:
 - A walk-in always creates (or finds) a customer profile by phone number.
 - A review is only allowed on a completed appointment, with a rating from 1 to 5.
 
-## 📁 Repository structure
+## Repository structure
 
 ```
 man-cave-barber-hub/
@@ -142,7 +142,7 @@ man-cave-barber-hub/
 └── .github/               Issue / PR templates and CI workflow
 ```
 
-## 🚀 Getting started
+## Getting started
 
 ### Prerequisites
 
@@ -203,7 +203,7 @@ npm start                                  # http://localhost:4200, /api is prox
 
 To add a feature, a database migration or a new gateway route, see [`backend/README.md`](backend/README.md).
 
-## 🗓️ Roadmap
+## Roadmap
 
 | Sprint | Dates | Focus |
 |---|---|---|
@@ -215,11 +215,11 @@ To add a feature, a database migration or a new gateway route, see [`backend/REA
 
 Work is tracked in Jira (project key **ECP**): 13 epics, 44 user stories.
 
-## 🤝 Contributing
+## Contributing
 
 We use feature branches, pull requests and one required review. Read [CONTRIBUTING.md](CONTRIBUTING.md) before your first commit.
 
-## 👥 Team
+## Team
 
 | Name | GitHub | Role |
 |---|---|---|
