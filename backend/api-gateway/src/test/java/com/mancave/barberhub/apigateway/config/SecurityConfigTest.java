@@ -44,14 +44,14 @@ class SecurityConfigTest {
 
 
     @Test
-    void customersMe_withoutToken_returns401() {
+    void customersMe_withoutToken_isUnauthorized() {
         webTestClient.get().uri("/api/v1/customers/me")
                 .exchange()
                 .expectStatus().isUnauthorized();
     }
 
     @Test
-    void customersMe_asBarber_returns403() {
+    void customersMe_asBarber_isForbidden() {
         webTestClient.mutateWith(user("BARBER", true))
                 .get().uri("/api/v1/customers/me")
                 .exchange()
@@ -68,7 +68,7 @@ class SecurityConfigTest {
 
 
     @Test
-    void holdSlot_asCustomerWithUnverifiedEmail_returns403() {
+    void holdSlot_withUnverifiedEmail_isForbidden() {
         webTestClient.mutateWith(user("CUSTOMER", false))
                 .post().uri("/api/v1/appointments/holds")
                 .exchange()
@@ -76,7 +76,7 @@ class SecurityConfigTest {
     }
 
     @Test
-    void confirmBooking_asCustomerWithUnverifiedEmail_returns403() {
+    void confirmBooking_withUnverifiedEmail_isForbidden() {
         webTestClient.mutateWith(user("CUSTOMER", false))
                 .post().uri("/api/v1/appointments")
                 .exchange()
@@ -92,7 +92,7 @@ class SecurityConfigTest {
     }
 
     @Test
-    void holdSlot_asBarberWithVerifiedEmail_returns403() {
+    void holdSlot_asBarberWithVerifiedEmail_isForbidden() {
         webTestClient.mutateWith(user("BARBER", true))
                 .post().uri("/api/v1/appointments/holds")
                 .exchange()

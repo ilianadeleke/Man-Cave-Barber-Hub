@@ -126,9 +126,10 @@ class CustomerControllerTest {
 
 
     @Test
-    void getMe_withoutGatewayHeaders_returns401() throws Exception {
+    void getMe_withoutXUserSub_returns401() throws Exception {
         mockMvc.perform(get("/api/v1/customers/me"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("You must be logged in."));
         verifyNoInteractions(customerService);
     }
 
