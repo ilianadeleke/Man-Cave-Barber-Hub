@@ -25,7 +25,7 @@ public class CurrentUserArgumentResolver implements HandlerMethodArgumentResolve
                                              NativeWebRequest webRequest, WebDataBinderFactory binderFactory) {
         String sub = webRequest.getHeader(UserHeaders.SUB);
         if (sub == null || sub.isBlank()) {
-            throw new UnauthorizedException("You must be logged in");
+            throw new UnauthorizedException("error.unauthorized");
         }
 
         String email = webRequest.getHeader(UserHeaders.EMAIL);
