@@ -13,13 +13,13 @@
 /frontend/src/app/core/i18n/ @ilianadeleke
 
 # Auth0 setup and Customer account creation (MCBH-15)
-/backend/customer-service/src/main/java/com/mancave/barberhub/...
-/backend/customer-service/src/test/java/com/mancave/barberhub/...
-/frontend/src/app/core/auth/...
-/frontend/src/app/features/auth/auth-shell/...
-/frontend/src/app/features/auth/complete-profile-page/...
-/frontend/src/app/features/auth/signup-page/...
-/frontend/src/app/features/auth/auth-form.css
+/backend/customer-service/src/main/java/com/mancave/barberhub/ @LazaroEsV
+/backend/customer-service/src/test/java/com/mancave/barberhub/ @LazaroEsV
+/frontend/src/app/core/auth/ @LazaroEsV
+/frontend/src/app/features/auth/auth-shell/ @LazaroEsV
+/frontend/src/app/features/auth/complete-profile-page/ @LazaroEsV
+/frontend/src/app/features/auth/signup-page/ @LazaroEsV
+/frontend/src/app/features/auth/auth-form.css @LazaroEsV
 
 # Gateway routes and security rules
 /backend/api-gateway/     @ilianadeleke @cauealDEV
