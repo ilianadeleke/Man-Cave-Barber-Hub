@@ -8,6 +8,7 @@ import { BookingPage } from './features/booking/booking-page/booking-page';
 import { LoginPage } from './features/auth/login-page/login-page';
 
 export const routes: Routes = [
+
   { path: '', component: HomePage, title: 'titles.home' },
   { path: 'services', component: ServicesPage, title: 'titles.services' },
   { path: 'barbers', component: BarbersPage, title: 'titles.barbers' },

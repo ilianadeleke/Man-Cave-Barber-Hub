@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageSwitcher } from '../language-switcher/language-switcher';
 @Component({
@@ -15,6 +16,7 @@ export class Header {
   logout = output<void>();
   //////////// //////////////////////// //////////////////////// ////////////
   navLinks = [
+
     { label: 'nav.home', path: '/' },
     { label: 'nav.services', path: '/services' },
     { label: 'nav.about', path: '/about' },
