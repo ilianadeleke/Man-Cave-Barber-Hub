@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+
 import { provideRouter } from '@angular/router';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { Header } from './header';
@@ -10,6 +11,7 @@ describe('Header', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Header],
+
       providers: [provideRouter([]), provideTranslateService({ fallbackLang: 'en' })],
     }).compileComponents();
 
@@ -20,6 +22,7 @@ describe('Header', () => {
       header: { bookNow: 'Book now', logout: 'Log out', greeting: 'Hi, {{name}}' },
     });
     translate.use('en');
+
 
     fixture = TestBed.createComponent(Header);
     component = fixture.componentInstance;
