@@ -9,11 +9,6 @@ export interface ErrorNotice {
 
 const MAX_NOTICES = 3;
 
-/**
- * The error messages currently shown in the toast area (app-error-toasts, in app.html).
- * Failed API calls are added automatically by the error interceptor; call show() yourself only
- * for errors that don't come from an HTTP call.
- */
 @Injectable({ providedIn: 'root' })
 export class ErrorService {
   private nextId = 1;
@@ -21,7 +16,6 @@ export class ErrorService {
 
   readonly notices = this.list.asReadonly();
 
-  /** Shows an error. The same message is never shown twice at once (e.g. 3 calls failing offline). */
   show(error: AppError | string): void {
     const messageKey = typeof error === 'string' ? error : error.messageKey;
     const requestId = typeof error === 'string' ? null : error.requestId;

@@ -10,20 +10,12 @@ import { environment } from '../../../environments/environment';
 import { REQUEST_ID_HEADER, newRequestId, toAppError } from './app-error';
 import { ErrorService } from './error.service';
 
-/** Set on a request to handle its error yourself (e.g. with app-error-banner) instead of a toast. */
 export const SILENT_ERRORS = new HttpContextToken<boolean>(() => false);
 
-/** `this.http.post(url, body, { context: silentErrors() })` */
 export function silentErrors(context = new HttpContext()): HttpContext {
   return context.set(SILENT_ERRORS, true);
 }
 
-/**
- * For every call to our API:
- * - sends an X-Request-Id, so the error message, the gateway and the service logs share one ID;
- * - on failure, shows a toast (unless silentErrors() is set) and rethrows the error as an AppError,
- *   so your error callback always gets the same shape: `error: (e: AppError) => ...`.
- */
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   if (!req.url.startsWith(environment.apiUrl)) return next(req);
 

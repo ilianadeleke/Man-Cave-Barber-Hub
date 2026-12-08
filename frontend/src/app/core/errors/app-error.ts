@@ -3,20 +3,11 @@ import { messageKeyFor } from './error-messages';
 
 export const REQUEST_ID_HEADER = 'X-Request-Id';
 
-/**
- * The one error shape every component receives from a failed API call (see error.interceptor.ts).
- * Show `messageKey` with the translate pipe, and `requestId` as the reference for support.
- */
 export interface AppError {
-  /** HTTP status, or 0 when the server could not be reached. */
   status: number;
-  /** Code from the backend (NOT_FOUND, SLOT_TAKEN...) or derived from the status. */
   code: string;
-  /** i18n key of the message to show, already chosen from the code and status. */
   messageKey: string;
-  /** Field name to backend validation message (SEC-01 shows these next to each field). */
   fieldErrors: Record<string, string>;
-  /** Same ID as in the server logs, or null if unknown. */
   requestId: string | null;
 }
 
@@ -36,7 +27,6 @@ export function isAppError(value: unknown): value is AppError {
   );
 }
 
-/** Converts an HttpErrorResponse (from any service or the gateway) into an AppError. */
 export function toAppError(error: HttpErrorResponse, sentRequestId: string | null = null): AppError {
   const body: BackendErrorBody =
     typeof error.error === 'object' && error.error !== null ? error.error : {};
@@ -56,7 +46,6 @@ export function toAppError(error: HttpErrorResponse, sentRequestId: string | nul
   };
 }
 
-/** Short version of the request ID shown to users, e.g. "3F2B8C1E". Enough to find it in the logs. */
 export function shortReference(requestId: string | null): string | null {
   return requestId ? requestId.replace(/-/g, '').slice(0, 8).toUpperCase() : null;
 }

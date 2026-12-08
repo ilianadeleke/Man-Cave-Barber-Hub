@@ -10,15 +10,6 @@ import reactor.core.publisher.Mono;
 
 import java.security.Principal;
 
-/**
- * For every request routed to a service:
- * <ul>
- *   <li>keeps the X-Request-Id the frontend sent (or makes one) and returns it in the response,</li>
- *   <li>replaces X-User-Id with the user from the validated Auth0 token ("anonymous" when there is none),
- *       so a client can never pretend to be someone else in the logs.</li>
- * </ul>
- * The services put both values on their log lines (RequestIdLoggingFilter in each service).
- */
 @Component
 public class RequestContextGlobalFilter implements GlobalFilter, Ordered {
 

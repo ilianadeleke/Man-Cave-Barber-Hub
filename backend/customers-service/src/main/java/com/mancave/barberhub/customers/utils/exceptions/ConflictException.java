@@ -1,10 +1,5 @@
 package com.mancave.barberhub.customers.utils.exceptions;
 
-/**
- * The request is valid but clashes with the current state, for example a time slot that was just
- * booked by someone else. Returns 409. Pass a specific code such as "SLOT_TAKEN" when the user
- * needs a specific message.
- */
 public class ConflictException extends RuntimeException {
 
     private final String code;

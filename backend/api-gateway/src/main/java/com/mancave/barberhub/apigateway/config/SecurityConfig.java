@@ -36,7 +36,6 @@ public class SecurityConfig {
         http
             .authorizeExchange(auth -> auth
                 .pathMatchers("/actuator/health").permitAll()
-                // Frontend error reports (SEC-02): crashes can happen before login too.
                 .pathMatchers(HttpMethod.POST, "/api/v1/client-errors").permitAll()
                 .anyExchange().authenticated())
             .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));

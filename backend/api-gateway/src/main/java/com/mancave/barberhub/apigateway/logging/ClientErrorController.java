@@ -14,11 +14,6 @@ import reactor.core.publisher.Mono;
 
 import java.security.Principal;
 
-/**
- * Receives unexpected errors from the browser (the frontend's GlobalErrorHandler) and writes them to the
- * gateway log with the time, the user and the request ID, so frontend crashes are logged on the server too.
- * Each field is cut to a fixed length and line breaks are removed so one report is always one log line.
- */
 @RestController
 @RequestMapping("/api/v1/client-errors")
 public class ClientErrorController {

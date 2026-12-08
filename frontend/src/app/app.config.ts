@@ -26,7 +26,6 @@ registerLocaleData(localeFrCa);
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    // SEC-02: unexpected errors show a message and are logged on the server
     { provide: ErrorHandler, useClass: GlobalErrorHandler },
     provideRouter(routes),
     provideHttpClient(withInterceptors([languageInterceptor, errorInterceptor])),

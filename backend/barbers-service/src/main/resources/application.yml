@@ -25,5 +25,4 @@ logging:
   level:
     com.mancave.barberhub: DEBUG
   pattern:
-    # Adds the request ID and the user ID to every log line (set by RequestIdLoggingFilter)
     level: "%5p [requestId=%X{requestId:-none} user=%X{userId:-anonymous}]"

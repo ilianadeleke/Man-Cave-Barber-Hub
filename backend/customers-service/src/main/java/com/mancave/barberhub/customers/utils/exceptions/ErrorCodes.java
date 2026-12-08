@@ -1,10 +1,5 @@
 package com.mancave.barberhub.customers.utils.exceptions;
 
-/**
- * Error codes shared by every service. The frontend maps each code to an EN/FR message.
- * A feature-specific code (for example SLOT_TAKEN) can be passed to an exception directly;
- * add it to the frontend's error-messages.ts and to en.json / fr.json at the same time.
- */
 public final class ErrorCodes {
 
     public static final String NOT_FOUND = "NOT_FOUND";

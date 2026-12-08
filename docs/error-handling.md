@@ -110,6 +110,27 @@ public AppointmentResponseModel book(AppointmentRequestModel request) {
 
 Log IDs, not names, e-mails, phone numbers or form contents (Quebec Law 25). The request ID and user ID are added for you.
 
+## Implementation notes
+
+**Backend (every service, `utils/exceptions/`)**
+- `HttpErrorInfo`: `code` is the machine-readable code from `ErrorCodes` (the frontend translates it); `message` is English for developers and logs; `fieldErrors` maps a field name to its validation message (empty when the error isn't about a field); `requestId` matches the `X-Request-Id` header and the log lines.
+- `ErrorCodes`: the codes shared by every service. A feature-specific code (e.g. `SLOT_TAKEN`) can be passed to an exception directly.
+- `ConflictException`: the request is valid but clashes with the current state (e.g. a slot that was just booked). Returns 409.
+- `RequestIdLoggingFilter`: puts the request ID and user ID (set by the gateway) in the logging MDC, so every log line of the request carries them, and returns the request ID in the `X-Request-Id` response header. Header values that aren't letters, digits or `. _ @ | : -` (max 128 characters) are dropped, so a client can't inject fake lines into the logs. The `logging.pattern.level` setting in each `application.yml` prints both values.
+- `GlobalControllerExceptionHandler`: 4xx errors are logged as WARN without a stack trace, 5xx as ERROR with it. Database constraint errors (unique, foreign key) and concurrent edits (optimistic locking) return 409; the SQL details stay in the log.
+
+**Gateway (`logging/`)**
+- `RequestContextGlobalFilter`: for every routed request, keeps the `X-Request-Id` the frontend sent (or makes one) and returns it, and replaces `X-User-Id` with the user from the validated Auth0 token (`anonymous` when there is none), so a client can't pretend to be someone else.
+- `ClientErrorController` (`POST /api/v1/client-errors`): writes browser errors to the gateway log with the time, user and request ID. Each field is cut to a fixed length and line breaks are removed, so one report is always one log line. It is open before login (rule in `SecurityConfig`), since crashes can happen on public pages.
+- `CorsConfig` exposes `X-Request-Id` so the frontend can read it.
+
+**Frontend (`core/errors/`, `shared/components/`)**
+- `AppError`: `status` is 0 when the server couldn't be reached; `code` comes from the backend or is derived from the status; `messageKey` is the i18n key already chosen; `requestId` is the ID in the server logs (or null). The reference shown to users is its first 8 characters in capitals.
+- `errorInterceptor`: only touches calls to `environment.apiUrl`. Use `silentErrors()` on a request to handle its error yourself instead of a toast.
+- `ErrorService`: the same message is never shown twice at once (e.g. several calls failing while offline), and at most 3 are shown.
+- `GlobalErrorHandler`: skips `AppError`s (the interceptor already showed them). It sends reports through `HttpBackend`, which skips the interceptors, so a failed report can't trigger another one. At most 5 reports per minute, and only the page path is sent (query strings can contain personal data).
+- `app-error-toasts` is placed once in `app.html`. Messages stay until the user closes them, so screen-reader users and slower readers don't miss them.
+
 ## Where things are
 
 | What | Where |

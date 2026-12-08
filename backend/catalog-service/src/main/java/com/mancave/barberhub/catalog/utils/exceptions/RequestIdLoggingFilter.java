@@ -14,10 +14,6 @@ import java.io.IOException;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-/**
- * Puts the request ID and the user ID (both set by the API gateway) on every log line of the request,
- * through the logging MDC, and returns the request ID in the X-Request-Id response header.
- */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class RequestIdLoggingFilter extends OncePerRequestFilter {
@@ -28,8 +24,6 @@ public class RequestIdLoggingFilter extends OncePerRequestFilter {
     public static final String USER_ID_KEY = "userId";
     public static final String ANONYMOUS = "anonymous";
 
-    // Letters, digits and the separators used in UUIDs and Auth0 IDs ("auth0|abc", "google-oauth2|123").
-    // Anything else is dropped so a client can't inject fake lines into the logs.
     private static final Pattern SAFE_ID = Pattern.compile("[A-Za-z0-9._@|:-]{1,128}");
 
     @Override

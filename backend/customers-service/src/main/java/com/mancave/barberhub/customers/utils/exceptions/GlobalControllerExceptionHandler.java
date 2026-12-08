@@ -19,11 +19,6 @@ import java.time.ZonedDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Turns every exception into an {@link HttpErrorInfo} and logs it. The time, request ID and user ID
- * are added to each log line by the logging pattern (see application.yml and RequestIdLoggingFilter).
- * 4xx errors are logged as WARN without a stack trace; 5xx errors as ERROR with the stack trace.
- */
 @Slf4j
 @RestControllerAdvice
 public class GlobalControllerExceptionHandler {
@@ -62,7 +57,6 @@ public class GlobalControllerExceptionHandler {
         return build(HttpStatus.CONFLICT, ex.getCode(), request, ex.getMessage());
     }
 
-    // A database rule was broken (unique, foreign key...). The SQL details stay in the log only.
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<HttpErrorInfo> handleDataIntegrity(DataIntegrityViolationException ex,
                                                              HttpServletRequest request) {
@@ -71,7 +65,6 @@ public class GlobalControllerExceptionHandler {
         return build(HttpStatus.CONFLICT, ErrorCodes.CONFLICT, request, "The data conflicts with existing data");
     }
 
-    // Two people saved the same record at the same time (optimistic locking, lock timeouts).
     @ExceptionHandler(ConcurrencyFailureException.class)
     public ResponseEntity<HttpErrorInfo> handleConcurrency(ConcurrencyFailureException ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, ErrorCodes.CONFLICT, request, "The data was changed by someone else");

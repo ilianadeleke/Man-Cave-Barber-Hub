@@ -1,11 +1,3 @@
-/**
- * Which message (i18n key in en.json / fr.json) to show for each error code.
- *
- * Adding a code for your feature (for example SLOT_TAKEN from appointments-service):
- *   1. throw it from the backend: new ConflictException("SLOT_TAKEN", "...")
- *   2. add it here: SLOT_TAKEN: 'errors.slotTaken'
- *   3. add errors.slotTaken to BOTH en.json and fr.json. Say what happened AND what to do next.
- */
 const MESSAGE_KEYS: Record<string, string> = {
   NETWORK: 'errors.network',
   UNAUTHENTICATED: 'errors.sessionExpired',
@@ -21,7 +13,6 @@ const MESSAGE_KEYS: Record<string, string> = {
   UNEXPECTED: 'errors.unexpected',
 };
 
-/** Message for a code; an unknown code falls back to a message based on the HTTP status. */
 export function messageKeyFor(code: string, status: number): string {
   return MESSAGE_KEYS[code] ?? fallbackForStatus(status);
 }
