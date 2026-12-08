@@ -3,3 +3,11 @@ spring:
     url: jdbc:h2:mem:customers;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
     username: sa
     password:
+  # This file replaces src/main/resources/application.yml in tests (same name on the classpath),
+  # so the main "validate" setting is not loaded. Without this, Hibernate defaults to "none"
+  # (Flyway is present) and an entity that doesn't match its table would not fail the tests.
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  messages:
+    fallback-to-system-locale: false

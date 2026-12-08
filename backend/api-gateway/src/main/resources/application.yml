@@ -45,7 +45,10 @@ spring:
 app:
   security:
     enabled: ${SECURITY_ENABLED:false}
+    # Custom claims added to the access token by the Auth0 Post-Login Action (MCBH-15).
     roles-claim: https://mancave-barberhub/roles
+    email-claim: https://mancave-barberhub/email
+    email-verified-claim: https://mancave-barberhub/email_verified
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
 
