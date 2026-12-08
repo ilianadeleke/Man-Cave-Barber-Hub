@@ -135,3 +135,10 @@ and `update:users` scopes, see `.env.example`). Without them, these endpoints re
 
 Error messages are in English and French: customers-service picks `messages.properties` or
 `messages_fr.properties` from the `Accept-Language` header the frontend sends.
+
+**Where the `CUSTOMER` role comes from.** The roles, `email` and `email_verified` claims are added by an
+Auth0 Post-Login Action. Its code, how it picks the role and how to set it up are in
+[`docs/auth0/post-login-action.js`](../docs/auth0/post-login-action.js). In short: a user with no Auth0
+role gets `CUSTOMER`, and a user who already has a role keeps it, so barber accounts must get `BARBER`
+in Auth0 before their first login. customers-service also saves `CUSTOMER` as the role of every account
+it creates (`user_accounts.role`).
