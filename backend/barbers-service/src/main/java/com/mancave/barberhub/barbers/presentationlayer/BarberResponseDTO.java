@@ -1,4 +1,43 @@
+
 package com.mancave.barberhub.barbers.presentationlayer;
 
-public class BarberResponseDTO {
+import com.mancave.barberhub.barbers.dataaccesslayer.Barber;
+import com.mancave.barberhub.barbers.dataaccesslayer.BarberStatusEnum;
+
+import java.math.BigDecimal;
+import java.util.Set;
+import java.util.UUID;
+
+public record BarberResponseDTO(
+
+        UUID barberId,
+        String firstName,
+        String lastName,
+        String email,
+        String phoneNumber,
+        BigDecimal barberPercentage,
+        BigDecimal shopPercentage,
+        BarberStatusEnum barberStatus,
+        String bio,
+        String profilePhotoUrl,
+        Set<UUID> serviceIds
+
+) {
+
+    public static BarberResponseDTO from(Barber barber) {
+
+        return new BarberResponseDTO(
+                barber.getBarberId(),
+                barber.getFirstName(),
+                barber.getLastName(),
+                barber.getContactInfo().getEmail(),
+                barber.getContactInfo().getPhoneNumber(),
+                barber.getCommissionRate().getBarberPercentage(),
+                barber.getCommissionRate().getShopPercentage(),
+                barber.getBarberStatus(),
+                barber.getBio(),
+                barber.getProfilePhotoUrl(),
+                barber.getServiceIds()
+        );
+    }
 }

@@ -12,7 +12,8 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.mancave.barberhub.barbers.presentationlayer.BarberResponseDTO;
+import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
@@ -59,6 +60,27 @@ public class BarberServiceImpl implements BarberService {
         );
 
         return barberRepository.save(barber);
+    }
+
+    @Override
+    @Transactional
+    public BarberResponseDTO createBarber(
+            EmployeeFormDTO employeeForm
+    ) {
+
+        Barber barber = addBarber(employeeForm);
+
+        return BarberResponseDTO.from(barber);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<BarberResponseDTO> getAllBarbers() {
+
+        return barberRepository.findAll()
+                .stream()
+                .map(BarberResponseDTO::from)
+                .toList();
     }
 
     private void validateEmployee(EmployeeFormDTO employeeForm) {
@@ -115,5 +137,6 @@ public class BarberServiceImpl implements BarberService {
                     "A barber with this email already exists."
             );
         }
+
     }
 }

@@ -16,6 +16,21 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalControllerExceptionHandler {
 
+
+    @ExceptionHandler(DuplicateBarberException.class)
+    public ResponseEntity<HttpErrorInfo> handleDuplicateBarber(
+            DuplicateBarberException ex,
+            HttpServletRequest request
+    ) {
+
+        return build(
+                HttpStatus.CONFLICT,
+                request,
+                ex.getMessage()
+        );
+    }
+
+
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<HttpErrorInfo> handleNotFound(NotFoundException ex, HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, request, ex.getMessage());
