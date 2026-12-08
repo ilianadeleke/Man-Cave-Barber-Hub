@@ -7,6 +7,7 @@ import { AboutPage } from './features/about/about-page/about-page';
 import { ContactPage } from './features/contact/contact-page/contact-page';
 import { BookingPage } from './features/booking/booking-page/booking-page';
 import { LoginPage } from './features/auth/login-page/login-page';
+import { emailVerifiedGuard } from './core/auth/email-verified.guard';
 
 export const routes: Routes = [
   { path: '', component: HomePage, title: 'titles.home' },
@@ -14,7 +15,12 @@ export const routes: Routes = [
   { path: 'barbers', component: BarbersPage, title: 'titles.barbers' },
   { path: 'about', component: AboutPage, title: 'titles.about' },
   { path: 'contact', component: ContactPage, title: 'titles.contact' },
-  { path: 'book', component: BookingPage, title: 'titles.book' },
+  {
+    path: 'book',
+    component: BookingPage,
+    title: 'titles.book',
+    canActivate: [authGuardFn, emailVerifiedGuard],
+  },
   { path: 'login', component: LoginPage, title: 'titles.login' },
   {
     path: 'signup',
