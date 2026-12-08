@@ -32,11 +32,11 @@ public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;
     private final UserAccountRepository userAccountRepository;
+    private final CustomerAccountWriter customerAccountWriter;
     private final Auth0ManagementClient auth0ManagementClient;
     private final Clock clock;
 
     @Override
-    @Transactional
     public CustomerResponseModel signUp(CustomerSignupRequestModel request) {
         String email = UserAccount.normalizeEmail(request.email());
         String phoneNumber = Customer.normalizePhoneNumber(request.phoneNumber());
@@ -51,12 +51,11 @@ public class CustomerServiceImpl implements CustomerService {
                 email, request.password(), customer.getFirstName(), customer.getLastName(), language));
 
         try {
-            Customer savedCustomer = customerRepository.saveAndFlush(customer);
-            UserAccount account = userAccountRepository.saveAndFlush(
-                    UserAccount.createCustomerAccount(auth0UserId, email, savedCustomer.getCustomerId()));
+            CustomerAccountWriter.SavedCustomerAccount saved =
+                    customerAccountWriter.saveNewCustomer(customer, auth0UserId, email);
 
-            log.info("Customer {} signed up (Auth0 user {})", savedCustomer.getCustomerId(), auth0UserId);
-            return CustomerResponseModel.from(savedCustomer, account, false);
+            log.info("Customer {} signed up (Auth0 user {})", saved.customer().getCustomerId(), auth0UserId);
+            return CustomerResponseModel.from(saved.customer(), saved.account(), false);
         } catch (RuntimeException ex) {
             auth0ManagementClient.deleteUser(auth0UserId);
             throw ex;

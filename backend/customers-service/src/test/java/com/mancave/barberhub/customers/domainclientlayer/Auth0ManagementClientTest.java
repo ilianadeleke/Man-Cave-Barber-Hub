@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
@@ -45,7 +47,7 @@ class Auth0ManagementClientTest {
     void setUp() {
         RestClient.Builder builder = RestClient.builder();
         server = MockRestServiceServer.bindTo(builder).build();
-        client = new Auth0ManagementClient(builder, PROPERTIES, CLOCK);
+        client = new Auth0ManagementClient(builder.build(), PROPERTIES, CLOCK);
     }
 
     private void expectToken() {
@@ -57,6 +59,16 @@ class Auth0ManagementClientTest {
                         MediaType.APPLICATION_JSON));
     }
 
+
+    @Test
+    void requestsToAuth0_haveConnectAndReadTimeouts() {
+        SimpleClientHttpRequestFactory factory = Auth0ManagementClient.requestFactoryWithTimeouts();
+
+        assertThat(ReflectionTestUtils.getField(factory, "connectTimeout"))
+                .isEqualTo((int) Auth0ManagementClient.CONNECT_TIMEOUT.toMillis());
+        assertThat(ReflectionTestUtils.getField(factory, "readTimeout"))
+                .isEqualTo((int) Auth0ManagementClient.READ_TIMEOUT.toMillis());
+    }
 
     @Test
     void createUser_sendsTheUserToTheDatabaseConnection_andReturnsItsId() {

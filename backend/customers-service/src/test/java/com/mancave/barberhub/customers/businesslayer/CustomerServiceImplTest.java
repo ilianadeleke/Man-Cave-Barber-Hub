@@ -63,7 +63,10 @@ class CustomerServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        customerService = new CustomerServiceImpl(customerRepository, userAccountRepository, auth0ManagementClient, CLOCK);
+        // The real writer, over the mocked repositories: the tests also check what it saves.
+        CustomerAccountWriter writer = new CustomerAccountWriter(customerRepository, userAccountRepository);
+        customerService = new CustomerServiceImpl(
+                customerRepository, userAccountRepository, writer, auth0ManagementClient, CLOCK);
     }
 
 
@@ -100,13 +103,31 @@ class CustomerServiceImplTest {
     }
 
     @Test
+    void signUp_withoutLanguage_defaultsToEnglish() {
+        CustomerSignupRequestModel noLanguage = new CustomerSignupRequestModel(
+                "Alex", "Martin", "alex.martin@email.com", "514-555-0123", "S3cure-pass!", null);
+        when(userAccountRepository.existsByEmail("alex.martin@email.com")).thenReturn(false);
+        when(customerRepository.existsByPhoneNumber("+15145550123")).thenReturn(false);
+        when(auth0ManagementClient.createUser(any(Auth0NewUser.class))).thenReturn("auth0|new-user");
+        when(customerRepository.saveAndFlush(any(Customer.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(userAccountRepository.saveAndFlush(any(UserAccount.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        CustomerResponseModel body = customerService.signUp(noLanguage);
+
+        ArgumentCaptor<Auth0NewUser> auth0User = ArgumentCaptor.forClass(Auth0NewUser.class);
+        verify(auth0ManagementClient).createUser(auth0User.capture());
+        assertThat(auth0User.getValue().language()).isEqualTo(LanguageEnum.EN);
+        assertThat(body.preferredLanguage()).isEqualTo(LanguageEnum.EN);
+    }
+
+    @Test
     void signUp_emailAlreadyUsed_throwsConflictOnEmail_withoutCreatingAnAuth0User() {
         when(userAccountRepository.existsByEmail("alex.martin@email.com")).thenReturn(true);
 
         assertThatThrownBy(() -> customerService.signUp(signupRequest))
                 .isInstanceOf(ConflictException.class)
                 .extracting("field").isEqualTo("email");
-        verifyNoInteractions(auth0ManagementClient);
+        verify(auth0ManagementClient, never()).createUser(any());
     }
 
     @Test
@@ -117,7 +138,7 @@ class CustomerServiceImplTest {
         assertThatThrownBy(() -> customerService.signUp(signupRequest))
                 .isInstanceOf(ConflictException.class)
                 .extracting("field").isEqualTo("phoneNumber");
-        verifyNoInteractions(auth0ManagementClient);
+        verify(auth0ManagementClient, never()).createUser(any());
     }
 
     @Test

@@ -6,13 +6,16 @@ import com.mancave.barberhub.customers.utils.exceptions.ExternalServiceException
 import com.mancave.barberhub.customers.utils.exceptions.FieldValidationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -26,6 +29,10 @@ public class Auth0ManagementClient {
     static final String UNAVAILABLE = "error.auth0.unavailable";
     private static final long TOKEN_EXPIRY_MARGIN_SECONDS = 60;
 
+    // A slow Auth0 must not keep customers-service threads waiting forever.
+    static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
+    static final Duration READ_TIMEOUT = Duration.ofSeconds(10);
+
     private final RestClient restClient;
     private final Auth0Properties properties;
     private final Clock clock;
@@ -33,21 +40,28 @@ public class Auth0ManagementClient {
     private String cachedToken;
     private Instant cachedTokenExpiresAt = Instant.EPOCH;
 
+    @Autowired
     public Auth0ManagementClient(RestClient.Builder restClientBuilder, Auth0Properties properties, Clock clock) {
-        this.restClient = restClientBuilder.build();
+        this(restClientBuilder.requestFactory(requestFactoryWithTimeouts()).build(), properties, clock);
+    }
+
+    // Used by the tests, which give a RestClient bound to a mock server.
+    Auth0ManagementClient(RestClient restClient, Auth0Properties properties, Clock clock) {
+        this.restClient = restClient;
         this.properties = properties;
         this.clock = clock;
     }
 
-    /**
-     * Creates an email + password user in the Auth0 database connection. Auth0 stores the
-     * password and sends the "verify your email" message.
-     *
-     * @return the new user's Auth0 id (e.g. "auth0|6750a1b2...")
-     * @throws ConflictException        (field "email") if Auth0 already has a user with this email
-     * @throws FieldValidationException (field "password") if Auth0's password policy refuses the password
-     * @throws ExternalServiceException if Auth0 can't be reached or answers with another error
-     */
+    static SimpleClientHttpRequestFactory requestFactoryWithTimeouts() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(CONNECT_TIMEOUT);
+        factory.setReadTimeout(READ_TIMEOUT);
+        return factory;
+    }
+
+    
+    // Creates an email + password user in the Auth0 database connection. Auth0 stores the
+    // password and sends the "verify your email" message.
     public String createUser(Auth0NewUser user) {
         requireConfigured();
 
@@ -83,10 +97,9 @@ public class Auth0ManagementClient {
         }
     }
 
-    /**
-     * Deletes an Auth0 user. Used to undo {@link #createUser} when saving the customer fails,
-     * so the person can sign up again with the same email. Never throws: a failure is logged.
-     */
+    
+    // Deletes an Auth0 user. Used to undo {@link #createUser} when saving the customer fails,
+    // so the person can sign up again with the same email. Never throws: a failure is logged.
     public void deleteUser(String auth0UserId) {
         try {
             restClient.delete()
