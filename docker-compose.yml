@@ -87,7 +87,16 @@ services:
   analytics-service:
     build: ./backend/analytics-service
     ports: ["7007:7007"]
-    environment: *service-db
+    environment:
+      <<: *service-db
+      BACKUP_DIR: /backups
+      BACKUP_ALERT_EMAIL: ${BACKUP_ALERT_EMAIL:-}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    volumes:
+      - backups:/backups
     depends_on: *depends-on-db
     healthcheck:
       <<: *spring-healthcheck
@@ -128,3 +137,4 @@ services:
 
 volumes:
   postgres-data:
+  backups:
