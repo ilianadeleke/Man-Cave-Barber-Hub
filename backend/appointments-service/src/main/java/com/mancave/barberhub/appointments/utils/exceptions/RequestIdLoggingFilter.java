@@ -1,4 +1,4 @@
-package com.mancave.barberhub.catalog.utils.exceptions;
+package com.mancave.barberhub.appointments.utils.exceptions;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
-public class RequestContextFilter extends OncePerRequestFilter {
+public class RequestIdLoggingFilter extends OncePerRequestFilter {
 
     public static final String REQUEST_ID_HEADER = "X-Request-Id";
     public static final String USER_ID_HEADER = "X-User-Id";

@@ -30,7 +30,7 @@ class GlobalControllerExceptionHandlerTest {
 
     private final MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new ThrowingController())
             .setControllerAdvice(new GlobalControllerExceptionHandler())
-            .addFilters(new RequestContextFilter())
+            .addFilters(new RequestIdLoggingFilter())
             .build();
 
     @Test

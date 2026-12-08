@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * Turns every exception into an {@link HttpErrorInfo} and logs it. The time, request ID and user ID
- * are added to each log line by the logging pattern (see application.yml and RequestContextFilter).
+ * are added to each log line by the logging pattern (see application.yml and RequestIdLoggingFilter).
  * 4xx errors are logged as WARN without a stack trace; 5xx errors as ERROR with the stack trace.
  */
 @Slf4j
@@ -104,6 +104,6 @@ public class GlobalControllerExceptionHandler {
     }
 
     private static String currentRequestId() {
-        return MDC.get(RequestContextFilter.REQUEST_ID_KEY);
+        return MDC.get(RequestIdLoggingFilter.REQUEST_ID_KEY);
     }
 }

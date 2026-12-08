@@ -17,7 +17,7 @@ import java.security.Principal;
  *   <li>replaces X-User-Id with the user from the validated Auth0 token ("anonymous" when there is none),
  *       so a client can never pretend to be someone else in the logs.</li>
  * </ul>
- * The services put both values on their log lines (RequestContextFilter in each service).
+ * The services put both values on their log lines (RequestIdLoggingFilter in each service).
  */
 @Component
 public class RequestContextGlobalFilter implements GlobalFilter, Ordered {
