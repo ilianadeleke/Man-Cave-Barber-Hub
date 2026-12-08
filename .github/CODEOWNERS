@@ -13,8 +13,8 @@
 /frontend/src/app/core/i18n/ @ilianadeleke
 
 # Auth0 setup and Customer account creation (MCBH-15)
-/backend/customer-service/src/main/java/com/mancave/barberhub/ @LazaroEsV
-/backend/customer-service/src/test/java/com/mancave/barberhub/ @LazaroEsV
+/backend/customers-service/src/main/java/com/mancave/barberhub/ @LazaroEsV
+/backend/customers-service/src/test/java/com/mancave/barberhub/ @LazaroEsV
 /frontend/src/app/core/auth/ @LazaroEsV
 /frontend/src/app/features/auth/auth-shell/ @LazaroEsV
 /frontend/src/app/features/auth/complete-profile-page/ @LazaroEsV
