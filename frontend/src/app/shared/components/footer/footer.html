@@ -1,0 +1,27 @@
+<footer class="footer">
+  <div class="top">
+    <div class="brand">
+      <span class="brand-name">MCBH</span>
+
+      <span class="brand-tagline">{{ 'footer.tagline' | translate }}</span>    </div>
+
+    <nav class="links" aria-label="Footer">
+      @for (link of links; track link.path) {
+        <a [routerLink]="link.path">{{ link.label | translate }}</a>
+      }
+    </nav>
+
+    <div class="social">
+      <a class="social-icon" href="#" aria-label="Instagram">IG</a>
+      <a class="social-icon" href="#" aria-label="TikTok">TT</a>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <div class="bottom">
+
+    <p>{{ 'footer.rights' | translate: { year: year } }}</p>
+    <p>{{ 'footer.address' | translate }}</p>
+  </div>
+</footer>

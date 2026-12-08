@@ -1,0 +1,34 @@
+{
+  "titles": {
+    "home": "Man Cave Barber Hub",
+    "services": "Services",
+    "barbers": "Barbers",
+    "about": "About us",
+    "contact": "Contact us",
+    "book": "Book now",
+    "login": "Log in"
+  },
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "barbers": "Barbers",
+    "about": "About us",
+    "contact": "Contact us",
+    "book": "Book",
+    "login": "Log in"
+  },
+  "header": {
+    "bookNow": "Book now",
+    "logout": "Log out",
+    "greeting": "Hi, {{name}}"
+  },
+  "footer": {
+    "tagline": "Man Cave Barber Studio",
+    "rights": "© {{year}} Man Cave Barber Studio. All rights reserved.",
+    "address": "3678 Ch. de Chambly, Longueuil · (514) 604-2040"
+  },
+  "language": {
+    "switchTo": "FR",
+    "switchToLabel": "Passer au français"
+  }
+}
