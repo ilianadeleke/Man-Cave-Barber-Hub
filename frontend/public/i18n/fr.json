@@ -6,7 +6,8 @@
     "about": "À propos",
     "contact": "Nous joindre",
     "book": "Réserver",
-    "login": "Connexion"
+    "login": "Connexion",
+    "admin": "Tableau de bord administrateur"
   },
   "nav": {
     "home": "Accueil",

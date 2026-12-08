@@ -123,7 +123,7 @@ Key business rules:
 
 ## 💾 Backups
 
-The analytics-service backs up all service schemas daily at 03:00 (Toronto time) and keeps them for 7 days in the `backups` volume. Admins can run one from the admin dashboard. Failures email `BACKUP_ALERT_EMAIL`.
+The analytics-service backs up all service schemas daily at 03:00 (Toronto time) and keeps them for 7 days in the `backups` volume. Admins can run one from the admin dashboard. Failures email `BACKUP_ALERT_EMAIL`. Backups are kept for 8 days, so there are always at least 7 full days of backups.
 
 ### Restore
 ```bash

@@ -45,7 +45,7 @@ public class BackupService {
 
     @Value("${app.backup.dir:./backups}")
     private String backupDir;
-    @Value("${app.backup.retention-days:7}")
+    @Value("${app.backup.retention-days:8}")
     private int retentionDays;
     @Value("${app.backup.schemas:customers,barbers,catalog,appointments,billing,loyalty,analytics}")
     private List<String> schemas;
@@ -109,7 +109,7 @@ public class BackupService {
         return repository.save(run);
     }
 
-    private void deleteOldBackups(Path dir) throws IOException {
+    void deleteOldBackups(Path dir) throws IOException {
         Instant cutoff = Instant.now().minus(Duration.ofDays(retentionDays));
         try (Stream<Path> files = Files.list(dir)) {
             for (Path f : files.filter(p -> p.toString().endsWith(".dump")).toList()) {

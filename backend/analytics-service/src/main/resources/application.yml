@@ -34,7 +34,7 @@ logging:
 app:
   backup:
     dir: ${BACKUP_DIR:./backups}
-    retention-days: 7
+    retention-days: 8
     cron: "0 0 3 * * *"
     zone: America/Toronto
     schemas: customers,barbers,catalog,appointments,billing,loyalty,analytics
