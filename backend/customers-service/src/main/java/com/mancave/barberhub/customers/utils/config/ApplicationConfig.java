@@ -12,7 +12,6 @@ import java.time.ZoneId;
 @EnableConfigurationProperties(Auth0Properties.class)
 public class ApplicationConfig {
 
-    /** The shop's time zone, so "today" (e.g. a customer's registration date) is the shop's today. */
     public static final ZoneId SHOP_ZONE = ZoneId.of("America/Toronto");
 
     // Injected instead of calling LocalDate.now() directly, so tests can use a fixed date.

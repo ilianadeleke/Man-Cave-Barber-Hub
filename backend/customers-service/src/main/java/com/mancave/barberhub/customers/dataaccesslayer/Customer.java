@@ -17,12 +17,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-/**
- * Customer aggregate root (Customer Management sub-domain).
- *
- * <p>The customer's email is not stored here: the login email in {@link UserAccount}
- * is the single source of truth for email (M2 DDD change).</p>
- */
+
 @Entity
 @Table(name = "customers")
 @Getter

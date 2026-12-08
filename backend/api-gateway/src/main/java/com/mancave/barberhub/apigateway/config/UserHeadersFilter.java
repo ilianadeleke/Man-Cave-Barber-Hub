@@ -15,17 +15,7 @@ import reactor.core.publisher.Mono;
 
 import java.util.List;
 
-/**
- * Passes the logged-in user's identity to the microservices as headers, taken from the Auth0
- * token the gateway has already validated. The services don't validate tokens themselves
- * (only the gateway is public), so they read these headers instead.
- *
- * <p>Any X-User-* header sent by the browser is removed first, so nobody can pretend to be
- * another user. The one exception: when security is turned off for local development, the
- * headers are passed through as sent, so you can test the services with curl or Postman.</p>
- *
- * <p>Keep the header names in sync with UserHeaders in each service.</p>
- */
+
 @Component
 public class UserHeadersFilter implements GlobalFilter, Ordered {
 
@@ -93,7 +83,6 @@ public class UserHeadersFilter implements GlobalFilter, Ordered {
         return exchange.mutate().request(request).build();
     }
 
-    // Runs before the routing filters that send the request to the service.
     @Override
     public int getOrder() {
         return Ordered.HIGHEST_PRECEDENCE;

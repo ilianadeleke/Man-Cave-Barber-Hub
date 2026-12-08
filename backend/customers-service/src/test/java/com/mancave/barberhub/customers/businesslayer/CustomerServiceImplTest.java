@@ -66,7 +66,6 @@ class CustomerServiceImplTest {
         customerService = new CustomerServiceImpl(customerRepository, userAccountRepository, auth0ManagementClient, CLOCK);
     }
 
-    // ---------- signUp (email + password form) ----------
 
     private final CustomerSignupRequestModel signupRequest = new CustomerSignupRequestModel(
             "Alex", "Martin", " Alex.Martin@Email.com ", "514-555-0123", "S3cure-pass!", LanguageEnum.FR);
@@ -147,7 +146,6 @@ class CustomerServiceImplTest {
         verify(auth0ManagementClient).deleteUser("auth0|new-user");
     }
 
-    // ---------- registerCurrentCustomer ----------
 
     @Test
     void register_newCustomer_createsTheProfileAndACustomerAccount() {
@@ -234,7 +232,6 @@ class CustomerServiceImplTest {
         verifyNoInteractions(userAccountRepository, customerRepository);
     }
 
-    // ---------- getCurrentCustomer ----------
 
     @Test
     void getCurrentCustomer_withProfile_returnsIt() {
@@ -259,7 +256,6 @@ class CustomerServiceImplTest {
                 .isInstanceOf(NotFoundException.class);
     }
 
-    // ---------- resendVerificationEmail ----------
 
     @Test
     void resendVerificationEmail_unverifiedCustomer_asksAuth0() {

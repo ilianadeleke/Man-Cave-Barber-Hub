@@ -57,7 +57,6 @@ class Auth0ManagementClientTest {
                         MediaType.APPLICATION_JSON));
     }
 
-    // ---------- createUser ----------
 
     @Test
     void createUser_sendsTheUserToTheDatabaseConnection_andReturnsItsId() {
@@ -123,7 +122,6 @@ class Auth0ManagementClientTest {
                 .isInstanceOf(ExternalServiceException.class);
     }
 
-    // ---------- deleteUser ----------
 
     @Test
     void deleteUser_deletesTheUserInAuth0() {
@@ -146,7 +144,6 @@ class Auth0ManagementClientTest {
         assertThatCode(() -> client.deleteUser("auth0|new-user")).doesNotThrowAnyException();
     }
 
-    // ---------- sendVerificationEmail ----------
 
     @Test
     void sendVerificationEmail_getsATokenOnceAndReusesIt() {

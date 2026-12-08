@@ -64,7 +64,6 @@ class UserAccountRepositoryTest {
         assertThat(userAccountRepository.existsByEmail("someone.else@mail.com")).isFalse();
     }
 
-    // AC "If the email is already used": the same email through Google gives a different Auth0 user.
     @Test
     void save_withAnEmailAlreadyUsedByAnotherAuth0User_violatesTheUniqueConstraint() {
         userAccountRepository.saveAndFlush(

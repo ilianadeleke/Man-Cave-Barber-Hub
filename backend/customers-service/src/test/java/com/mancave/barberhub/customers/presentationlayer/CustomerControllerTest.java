@@ -50,7 +50,6 @@ class CustomerControllerTest {
             UUID.randomUUID(), "Alex", "Tremblay", "alex@mail.com", "+15146042040",
             LanguageEnum.FR, LocalDate.of(2026, 12, 4), false);
 
-    /** Adds the headers the gateway would add for a logged-in customer. */
     private static MockHttpServletRequestBuilder asCustomer(MockHttpServletRequestBuilder request) {
         return request
                 .header(UserHeaders.SUB, AUTH0_ID)
@@ -59,7 +58,6 @@ class CustomerControllerTest {
                 .header(UserHeaders.ROLES, "CUSTOMER");
     }
 
-    // ---------- POST /signup (public) ----------
 
     private static final String SIGNUP_BODY = """
             {"firstName":"Alex","lastName":"Martin","email":"alex.martin@email.com",
@@ -126,7 +124,6 @@ class CustomerControllerTest {
                 .andExpect(jsonPath("$.fieldErrors.password").exists());
     }
 
-    // ---------- GET /me ----------
 
     @Test
     void getMe_withoutGatewayHeaders_returns401() throws Exception {
@@ -155,7 +152,6 @@ class CustomerControllerTest {
                 .andExpect(status().isNotFound());
     }
 
-    // ---------- POST /me ----------
 
     @Test
     void postMe_newProfile_returns201() throws Exception {
@@ -218,7 +214,6 @@ class CustomerControllerTest {
                 .andExpect(jsonPath("$.fieldErrors.email").value("An account already uses this email address."));
     }
 
-    // ---------- POST /me/verification-email ----------
 
     @Test
     void postVerificationEmail_returns202() throws Exception {

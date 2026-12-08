@@ -12,10 +12,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Fills controller parameters of type {@link AuthenticatedUser} from the gateway's headers.
- * Returns 401 if the request has no user (it did not go through the gateway, or nobody is logged in).
- */
+
 public class CurrentUserArgumentResolver implements HandlerMethodArgumentResolver {
 
     @Override

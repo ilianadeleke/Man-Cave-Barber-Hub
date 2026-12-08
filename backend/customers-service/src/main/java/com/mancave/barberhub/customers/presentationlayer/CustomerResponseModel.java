@@ -7,12 +7,7 @@ import com.mancave.barberhub.customers.dataaccesslayer.UserAccount;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/**
- * The logged-in customer's profile.
- *
- * @param emailVerified taken from the current token: the frontend uses it to show the
- *                      "verify your email" banner and to block booking until it is true
- */
+
 public record CustomerResponseModel(
         UUID customerId,
         String firstName,

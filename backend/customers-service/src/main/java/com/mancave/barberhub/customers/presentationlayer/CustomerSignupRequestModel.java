@@ -6,14 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/**
- * Body of POST /api/v1/customers/signup (the "Create your account" form, MCBH-15).
- *
- * <p>The password is only passed on to Auth0, which stores it. It is never saved or logged
- * here, and {@link #toString()} hides it.</p>
- *
- * @param preferredLanguage EN or FR (the language the page was shown in); English when missing
- */
+
 public record CustomerSignupRequestModel(
         @NotBlank(message = "{validation.firstName.required}")
         @Size(max = 80, message = "{validation.firstName.size}")

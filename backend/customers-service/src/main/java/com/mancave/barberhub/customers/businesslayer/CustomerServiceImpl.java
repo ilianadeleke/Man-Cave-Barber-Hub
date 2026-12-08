@@ -52,15 +52,12 @@ public class CustomerServiceImpl implements CustomerService {
 
         try {
             Customer savedCustomer = customerRepository.saveAndFlush(customer);
-            // The role is always CUSTOMER here (acceptance criterion: new accounts get the Customer role).
             UserAccount account = userAccountRepository.saveAndFlush(
                     UserAccount.createCustomerAccount(auth0UserId, email, savedCustomer.getCustomerId()));
 
             log.info("Customer {} signed up (Auth0 user {})", savedCustomer.getCustomerId(), auth0UserId);
-            // A new email/password account is never verified yet: Auth0 has just sent the email.
             return CustomerResponseModel.from(savedCustomer, account, false);
         } catch (RuntimeException ex) {
-            // Undo the Auth0 user, otherwise this email could never sign up again.
             auth0ManagementClient.deleteUser(auth0UserId);
             throw ex;
         }
@@ -82,7 +79,6 @@ public class CustomerServiceImpl implements CustomerService {
     public CustomerRegistrationResult registerCurrentCustomer(AuthenticatedUser user, CustomerRequestModel request) {
         requireCustomerRole(user);
 
-        // Same Auth0 user again (double click, page refresh): return what already exists.
         Optional<UserAccount> existingAccount = userAccountRepository.findByAuth0UserId(user.auth0UserId());
         if (existingAccount.isPresent()) {
             UserAccount account = existingAccount.get();
@@ -90,7 +86,6 @@ public class CustomerServiceImpl implements CustomerService {
                     CustomerResponseModel.from(findLinkedCustomer(account), account, user.emailVerified()), false);
         }
 
-        // The email comes from the token, never from the request body.
         if (user.email() == null || user.email().isBlank()) {
             throw new InvalidInputException("error.customer.emailMissing");
         }
@@ -134,7 +129,6 @@ public class CustomerServiceImpl implements CustomerService {
         }
     }
 
-    // The gateway already checks the role; this keeps the service safe if it is ever called directly.
     private static void requireCustomerRole(AuthenticatedUser user) {
         if (!user.hasRole(UserRoleEnum.CUSTOMER.name())) {
             throw new ForbiddenException("error.forbidden.customerOnly");

@@ -17,13 +17,7 @@ import java.time.ZonedDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Turns exceptions into {@link HttpErrorInfo} responses.
- *
- * <p>Exception messages are keys from messages.properties / messages_fr.properties. They are
- * translated here into the request's language (the Accept-Language header the frontend sends).
- * A message that is not a known key is returned as is.</p>
- */
+
 @Slf4j
 @RestControllerAdvice
 @RequiredArgsConstructor

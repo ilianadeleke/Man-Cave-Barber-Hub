@@ -18,11 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Calls the Auth0 Management API with a machine-to-machine (client credentials) token.
- * The token is cached until one minute before it expires, so Auth0 is not asked for a new
- * token on every call (Auth0 limits how many M2M tokens a tenant can get per month).
- */
+
 @Slf4j
 @Component
 public class Auth0ManagementClient {

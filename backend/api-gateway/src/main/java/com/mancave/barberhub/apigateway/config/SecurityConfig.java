@@ -48,15 +48,10 @@ public class SecurityConfig {
             .authorizeExchange(auth -> auth
                 .pathMatchers("/actuator/health").permitAll()
 
-                // MCBH-15: anyone can create a customer account (email + password form).
                 .pathMatchers(HttpMethod.POST, "/api/v1/customers/signup").permitAll()
 
-                // MCBH-15: the logged-in customer's own profile (profile completion after Google,
-                // profile, resend verification email). New accounts get CUSTOMER from the Auth0 Action.
                 .pathMatchers("/api/v1/customers/me", "/api/v1/customers/me/**").hasRole(CUSTOMER)
 
-                // MCBH-15: a customer must verify their email before their first booking.
-                // Holding a slot and confirming a booking (UC-01) need a verified email.
                 .pathMatchers(HttpMethod.POST, "/api/v1/appointments/holds", "/api/v1/appointments")
                     .access(customerWithVerifiedEmail())
 

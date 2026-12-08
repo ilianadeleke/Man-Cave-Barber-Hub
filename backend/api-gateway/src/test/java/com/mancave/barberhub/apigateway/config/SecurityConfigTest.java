@@ -11,11 +11,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.reactive.server.SecurityMockServerConfigurers.mockJwt;
 
-/**
- * Checks the MCBH-15 role rules with security turned on. The services are not running,
- * so a request that passes security fails afterwards with a 5xx when the gateway tries to
- * forward it: "not 401 and not 403" means the rule let it through.
- */
+
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
@@ -38,7 +34,6 @@ class SecurityConfigTest {
                 .authorities(new SimpleGrantedAuthority("ROLE_" + role));
     }
 
-    // ---------- /api/v1/customers/signup ----------
 
     @Test
     void signup_withoutToken_isAllowed() {
@@ -47,7 +42,6 @@ class SecurityConfigTest {
                 .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
     }
 
-    // ---------- /api/v1/customers/me ----------
 
     @Test
     void customersMe_withoutToken_returns401() {
@@ -72,7 +66,6 @@ class SecurityConfigTest {
                 .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
     }
 
-    // ---------- booking needs a verified email ----------
 
     @Test
     void holdSlot_asCustomerWithUnverifiedEmail_returns403() {
