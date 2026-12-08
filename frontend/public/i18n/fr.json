@@ -30,5 +30,23 @@
   "language": {
     "switchTo": "EN",
     "switchToLabel": "Switch to English"
+  },
+  "admin": {
+    "title": "Tableau de bord administrateur"
+  },
+  "backups": {
+    "title": "Sauvegardes",
+    "date": "Date",
+    "time": "Heure",
+    "status": "Statut",
+    "none": "Aucune sauvegarde pour l'instant.",
+    "runNow": "Lancer une sauvegarde",
+    "running": "En cours…",
+    "loadError": "Impossible de charger l'état des sauvegardes.",
+    "runError": "La demande de sauvegarde a échoué.",
+    "result": {
+      "SUCCESS": "Réussie",
+      "FAILED": "Échouée"
+    }
   }
 }

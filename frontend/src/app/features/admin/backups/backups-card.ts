@@ -1,36 +1,37 @@
-import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { LocalDatePipe } from '../../../shared/pipes/local-date.pipe';
 import { BackupRun, BackupService } from './backup.service';
 
 @Component({
   selector: 'app-backups-card',
-  imports: [DatePipe],
+  imports: [TranslatePipe, LocalDatePipe],
   template: `
     <section class="card">
-      <h2>Backups</h2>
+      <h2>{{ 'backups.title' | translate }}</h2>
 
       @if (latest(); as b) {
-        <p>Date: {{ b.finishedAt | date: 'longDate' }}</p>
-        <p>Time: {{ b.finishedAt | date: 'shortTime' }}</p>
+        <p>{{ 'backups.date' | translate }}: {{ b.finishedAt | localDate: 'longDate' }}</p>
+        <p>{{ 'backups.time' | translate }}: {{ b.finishedAt | localDate: 'shortTime' }}</p>
         <p>
-          Status:
+          {{ 'backups.status' | translate }}:
           <strong [class.ok]="b.status === 'SUCCESS'" [class.fail]="b.status === 'FAILED'">
-            {{ b.status }}
+            {{ 'backups.result.' + b.status | translate }}
           </strong>
         </p>
         @if (b.errorMessage) {
           <p class="fail">{{ b.errorMessage }}</p>
         }
       } @else {
-        <p>No backup yet.</p>
+        <p>{{ 'backups.none' | translate }}</p>
       }
 
       <button type="button" (click)="runNow()" [disabled]="running()">
-        {{ running() ? 'Running…' : 'Run backup now' }}
+        {{ (running() ? 'backups.running' : 'backups.runNow') | translate }}
       </button>
 
       @if (error()) {
-        <p class="fail" role="alert">{{ error() }}</p>
+        <p class="fail" role="alert">{{ error()! | translate }}</p>
       }
     </section>
   `,
@@ -50,7 +51,7 @@ export class BackupsCard implements OnInit {
   ngOnInit() {
     this.backupService.getLatest().subscribe({
       next: (run) => this.latest.set(run),
-      error: () => this.error.set('Could not load backup status.'),
+      error: () => this.error.set('backups.loadError'),
     });
   }
 
@@ -63,7 +64,7 @@ export class BackupsCard implements OnInit {
         this.running.set(false);
       },
       error: () => {
-        this.error.set('Backup request failed.');
+        this.error.set('backups.runError');
         this.running.set(false);
       },
     });

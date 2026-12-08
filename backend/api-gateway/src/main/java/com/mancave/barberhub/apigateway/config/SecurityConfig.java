@@ -35,6 +35,7 @@ public class SecurityConfig {
         http
             .authorizeExchange(auth -> auth
                 .pathMatchers("/actuator/health").permitAll()
+                .pathMatchers("/api/v1/backups/**").hasRole("ADMIN")
                 .anyExchange().authenticated())
             .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
 
