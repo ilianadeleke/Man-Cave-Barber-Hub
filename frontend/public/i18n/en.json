@@ -6,7 +6,10 @@
     "about": "About us",
     "contact": "Contact us",
     "book": "Book now",
-    "login": "Log in"
+    "login": "Log in",
+    "signup": "Create an account",
+    "completeProfile": "Complete your profile",
+    "verifyEmail": "Verify your email"
   },
   "nav": {
     "home": "Home",
@@ -30,5 +33,76 @@
   "language": {
     "switchTo": "FR",
     "switchToLabel": "Passer au français"
+  },
+  "common": {
+    "loading": "Loading…",
+    "saving": "Saving…"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "email": "Enter a valid email address.",
+    "minLength": "Enter at least {{min}} characters.",
+    "maxLength": "Enter at most {{max}} characters.",
+    "phone": "Enter a valid phone number, for example 514-555-0123.",
+    "invalid": "This value is not valid."
+  },
+  "auth": {
+    "tabs": {
+      "label": "Log in or sign up",
+      "login": "Log in",
+      "signup": "Sign up"
+    },
+    "fields": {
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "phone": "Phone",
+      "password": "Password"
+    },
+    "placeholders": {
+      "firstName": "Alex",
+      "lastName": "Martin",
+      "email": "alex.martin@email.com",
+      "phone": "514-555-0123",
+      "password": "At least 8 characters"
+    },
+    "signup": {
+      "title": "Create your account",
+      "subtitle": "Join to book online and start earning reward points.",
+      "submit": "Create account",
+      "submitting": "Creating your account…",
+      "or": "or",
+      "google": "Continue with Google",
+      "haveAccount": "Already have an account?",
+      "login": "Log in",
+      "barberNote": "Barber accounts are created by the owner from the admin dashboard.",
+      "emailTaken": "An account already uses this email.",
+      "emailTakenLogin": "Log in instead",
+      "phoneTaken": "An account already uses this phone number.",
+      "successTitle": "Check your inbox",
+      "successText": "We sent a verification link to {{email}}. You need to verify your email before your first booking.",
+      "successLogin": "Go to log in"
+    },
+    "completeProfile": {
+      "title": "Complete your profile",
+      "subtitle": "Add your phone number so we can reach you about your appointments.",
+      "submit": "Save and continue",
+      "emailTakenTitle": "This email already has an account",
+      "emailTakenText": "An account already uses {{email}}. Log in with the method you used to sign up.",
+      "logInInstead": "Log in instead"
+    },
+    "verifyEmail": {
+      "title": "Verify your email",
+      "text": "We sent a verification link to {{email}}. You need to verify your email before your first booking.",
+      "check": "I verified my email",
+      "noEmail": "Didn't get the email?",
+      "resend": "Send it again",
+      "sent": "Email sent. Check your inbox and your spam folder.",
+      "stillUnverified": "Your email isn't verified yet. Open the link in the email, then try again."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "unavailable": "We can't reach our servers right now. Please try again in a few minutes."
+    }
   }
 }

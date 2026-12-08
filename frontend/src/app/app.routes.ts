@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuardFn } from '@auth0/auth0-angular';
 import { HomePage } from './features/home/home-page/home-page';
 import { ServicesPage } from './features/services/services-page/services-page';
 import { BarbersPage } from './features/barbers/barbers-page/barbers-page';
@@ -15,5 +16,27 @@ export const routes: Routes = [
   { path: 'contact', component: ContactPage, title: 'titles.contact' },
   { path: 'book', component: BookingPage, title: 'titles.book' },
   { path: 'login', component: LoginPage, title: 'titles.login' },
+  {
+    path: 'signup',
+    loadComponent: () =>
+      import('./features/auth/signup-page/signup-page').then((m) => m.SignupPage),
+    title: 'titles.signup',
+  },
+  {
+    path: 'signup/complete',
+    loadComponent: () =>
+      import('./features/auth/complete-profile-page/complete-profile-page').then(
+        (m) => m.CompleteProfilePage,
+      ),
+    title: 'titles.completeProfile',
+    canActivate: [authGuardFn],
+  },
+  {
+    path: 'verify-email',
+    loadComponent: () =>
+      import('./features/auth/verify-email-page/verify-email-page').then((m) => m.VerifyEmailPage),
+    title: 'titles.verifyEmail',
+    canActivate: [authGuardFn],
+  },
   { path: '**', redirectTo: '' },
 ];

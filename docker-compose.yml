@@ -35,7 +35,6 @@ services:
     ports: ["7001:7001"]
     environment:
       <<: *service-db
-      # Auth0 Management API (M2M app): creates accounts at signup, resends the verification email (MCBH-15)
       AUTH0_DOMAIN: ${AUTH0_DOMAIN:-}
       AUTH0_MGMT_CLIENT_ID: ${AUTH0_MGMT_CLIENT_ID:-}
       AUTH0_MGMT_CLIENT_SECRET: ${AUTH0_MGMT_CLIENT_SECRET:-}

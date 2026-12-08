@@ -1,0 +1,46 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { applyApiFieldErrors, fieldError, generalErrorKey, readApiError } from './form-errors';
+
+describe('form errors', () => {
+  it('shows nothing until the field is touched', () => {
+    const control = new FormControl('', Validators.required);
+    expect(fieldError(control)).toBeNull();
+
+    control.markAsTouched();
+    expect(fieldError(control)).toEqual({ key: 'validation.required' });
+  });
+
+  it('gives the minimum length to the translation', () => {
+    const control = new FormControl('short', Validators.minLength(8));
+    control.markAsTouched();
+    expect(fieldError(control)).toEqual({ key: 'validation.minLength', params: { min: 8 } });
+  });
+
+  it('reads the field errors of a backend error', () => {
+    const error = new HttpErrorResponse({
+      status: 422,
+      error: { message: 'Some fields are invalid.', fieldErrors: { password: 'Too weak' } },
+    });
+    expect(readApiError(error)).toEqual({ status: 422, fieldErrors: { password: 'Too weak' } });
+  });
+
+  it('puts a 409 on email as a "taken" error and a 422 as the backend text', () => {
+    const form = new FormGroup({ email: new FormControl('a@b.c'), password: new FormControl('x') });
+
+    applyApiFieldErrors(
+      form,
+      { status: 409, fieldErrors: { email: 'used' } },
+      { email: 'auth.signup.emailTaken' },
+    );
+    expect(fieldError(form.controls.email)).toEqual({ key: 'auth.signup.emailTaken' });
+
+    applyApiFieldErrors(form, { status: 422, fieldErrors: { password: 'Trop faible' } }, {});
+    expect(fieldError(form.controls.password)).toEqual({ text: 'Trop faible' });
+  });
+
+  it('says the servers are unavailable when the request never got an answer', () => {
+    expect(generalErrorKey({ status: 0, fieldErrors: {} })).toBe('auth.errors.unavailable');
+    expect(generalErrorKey({ status: 500, fieldErrors: {} })).toBe('auth.errors.generic');
+  });
+});
