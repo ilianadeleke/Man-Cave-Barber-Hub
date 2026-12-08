@@ -30,5 +30,19 @@
   "language": {
     "switchTo": "FR",
     "switchToLabel": "Passer au français"
+  },
+  "errors": {
+    "network": "We couldn't reach the server. Check your internet connection and try again.",
+    "sessionExpired": "Your session has expired. Please log in again.",
+    "forbidden": "You don't have access to this. If you think this is a mistake, contact the shop.",
+    "notFound": "We couldn't find what you were looking for. It may have been removed. Refresh the page and try again.",
+    "conflict": "This was changed by someone else in the meantime. Refresh the page and try again.",
+    "invalidInput": "Some information wasn't accepted. Check what you entered and try again.",
+    "validationFailed": "Some fields need your attention. Fix the highlighted fields and try again.",
+    "tooManyRequests": "Too many attempts. Wait a minute and try again.",
+    "unavailable": "The service is temporarily unavailable. Please try again in a few minutes.",
+    "unexpected": "Something went wrong on our side. Please try again. If it keeps happening, contact the shop.",
+    "reference": "Reference: {{ref}}",
+    "dismiss": "Dismiss this message"
   }
 }

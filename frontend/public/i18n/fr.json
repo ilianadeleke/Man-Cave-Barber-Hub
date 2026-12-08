@@ -30,5 +30,19 @@
   "language": {
     "switchTo": "EN",
     "switchToLabel": "Switch to English"
+  },
+  "errors": {
+    "network": "Impossible de joindre le serveur. Vérifiez votre connexion Internet et réessayez.",
+    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "forbidden": "Vous n'avez pas accès à cette page. Si vous croyez qu'il s'agit d'une erreur, communiquez avec le salon.",
+    "notFound": "Nous n'avons pas trouvé ce que vous cherchez. Il a peut-être été supprimé. Actualisez la page et réessayez.",
+    "conflict": "Ces informations ont été modifiées par quelqu'un d'autre entre-temps. Actualisez la page et réessayez.",
+    "invalidInput": "Certaines informations n'ont pas été acceptées. Vérifiez ce que vous avez saisi et réessayez.",
+    "validationFailed": "Certains champs sont à corriger. Corrigez les champs indiqués et réessayez.",
+    "tooManyRequests": "Trop de tentatives. Attendez une minute et réessayez.",
+    "unavailable": "Le service est temporairement indisponible. Veuillez réessayer dans quelques minutes.",
+    "unexpected": "Une erreur s'est produite de notre côté. Veuillez réessayer. Si le problème persiste, communiquez avec le salon.",
+    "reference": "Référence : {{ref}}",
+    "dismiss": "Fermer ce message"
   }
 }

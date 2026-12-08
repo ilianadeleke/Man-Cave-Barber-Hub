@@ -62,6 +62,9 @@ com.mancave.barberhub.<service>
 └── utils/exceptions    exceptions + GlobalControllerExceptionHandler (same error format in every service)
 ```
 
+Errors: throw `NotFoundException`, `InvalidInputException` or `ConflictException` (optionally with a code
+such as `"SLOT_TAKEN"`) and let the handler build the response. See [`docs/error-handling.md`](../docs/error-handling.md).
+
 A service only reads and writes **its own schema**. If it needs data owned by another service, call
 that service's API (by ID), never its tables.
 
