@@ -22,16 +22,28 @@ public class UnreachableServiceGlobalFilter implements GlobalFilter, Ordered {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         return chain.filter(exchange)
-                .onErrorMap(UnreachableServiceGlobalFilter::isUnreachable, ex -> {
-                    log.warn("503 on {} {}: service unreachable [requestId={}]", exchange.getRequest().getMethod(),
-                            exchange.getRequest().getPath(),
-                            exchange.getRequest().getHeaders().getFirst(RequestIds.REQUEST_ID_HEADER));
-                    return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Service unavailable", ex);
-                })
-                .doOnError(UnreachableServiceGlobalFilter::isTimeout, ex ->
-                        log.warn("504 on {} {}: service did not answer in time [requestId={}]",
-                                exchange.getRequest().getMethod(), exchange.getRequest().getPath(),
-                                exchange.getRequest().getHeaders().getFirst(RequestIds.REQUEST_ID_HEADER)));
+                .onErrorMap(UnreachableServiceGlobalFilter::isUnreachable,
+                        ex -> new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Service unavailable", ex))
+                .doOnError(ex -> logFailure(exchange, ex));
+    }
+
+    private static void logFailure(ServerWebExchange exchange, Throwable error) {
+        int status = error instanceof ResponseStatusException statusException
+                ? statusException.getStatusCode().value()
+                : HttpStatus.INTERNAL_SERVER_ERROR.value();
+        String reason = switch (status) {
+            case 503 -> "service unreachable";
+            case 504 -> "service did not answer in time";
+            default -> "request to the service failed (" + error.getClass().getSimpleName() + ")";
+        };
+        String requestId = exchange.getRequest().getHeaders().getFirst(RequestIds.REQUEST_ID_HEADER);
+        if (status == 503 || status == 504 || status < 500) {
+            log.warn("{} on {} {}: {} [requestId={}]", status, exchange.getRequest().getMethod(),
+                    exchange.getRequest().getPath(), reason, requestId);
+        } else {
+            log.error("{} on {} {}: {} [requestId={}]", status, exchange.getRequest().getMethod(),
+                    exchange.getRequest().getPath(), reason, requestId);
+        }
     }
 
     static boolean isUnreachable(Throwable error) {
@@ -41,11 +53,6 @@ public class UnreachableServiceGlobalFilter implements GlobalFilter, Ordered {
             }
         }
         return false;
-    }
-
-    static boolean isTimeout(Throwable error) {
-        return error instanceof ResponseStatusException statusException
-                && statusException.getStatusCode().value() == HttpStatus.GATEWAY_TIMEOUT.value();
     }
 
     @Override

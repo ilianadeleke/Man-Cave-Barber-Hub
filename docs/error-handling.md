@@ -119,7 +119,7 @@ Log IDs, not names, emails, phone numbers or form contents (Quebec Law 25). The 
 
 **Gateway (`logging/`)**
 - `RequestIdWebFilter` (a `WebFilter` that runs before Spring Security): keeps the `X-Request-Id` the frontend sent (or makes one), forwards it and returns it on every response. When the gateway answers with an error itself (not a service's answer), it logs the status, path and request ID.
-- `UnreachableServiceGlobalFilter`: when a service is down (connection refused, or its container name doesn't resolve), the gateway answers **503** instead of Spring Cloud Gateway's default 500, so the frontend shows "unavailable, try again in a few minutes". It also logs a **504** when a service doesn't answer within the gateway's 30-second response timeout (`spring.cloud.gateway.httpclient` in the gateway's `application.yml`; connect timeout 5 seconds).
+- `UnreachableServiceGlobalFilter`: when a service is down (connection refused, or its container name doesn't resolve), the gateway answers **503** instead of Spring Cloud Gateway's default 500, so the frontend shows "unavailable, try again in a few minutes". It logs every failure of a request sent to a service with its request ID: **503** (unreachable), **504** when a service doesn't answer within the gateway's 30-second response timeout, and any other failure (for example a dropped connection) with its type (`spring.cloud.gateway.httpclient` in the gateway's `application.yml`; connect timeout 5 seconds).
 - `GatewayErrorAttributes`: puts our request ID (not Spring's internal one) in the body of errors the gateway makes itself.
 - `ClientErrorController` (`POST /api/v1/client-errors`): writes browser errors to the gateway log with the time, user and request ID. The user is known when they're logged in, because the report sends their access token. Fields are cut to a fixed length and all control and line-separator characters are removed, so one report is one log line. It's open before login (`SecurityConfig`), since crashes can happen on public pages.
 - `CorsConfig` exposes `X-Request-Id` so the frontend can read it.
@@ -127,10 +127,10 @@ Log IDs, not names, emails, phone numbers or form contents (Quebec Law 25). The 
 **Frontend (`core/errors/`, `shared/components/`)**
 - `toAppError()` turns an `HttpErrorResponse` into what the toast and banner show: the service's `message` for a 4xx error from a service, otherwise our own message key from the status.
 - `errorInterceptor`: only touches calls to `environment.apiUrl`, and runs after Auth0's interceptor.
-- `ErrorService`: the same message is never shown twice at once (a duplicate is dropped, with its reference), and at most 3 are shown. Messages stay until the user closes them.
+- `ErrorService`: the same message is never shown twice at once; a repeat updates the toast to the newest reference. At most 3 are shown. Messages stay until the user closes them.
 - `GlobalErrorHandler` also recognises Auth0 session errors (`login_required`, `missing_refresh_token`, `invalid_grant`…, e.g. a refresh token that expired): it shows "Your session has expired" and sends no crash report.
 - `<app-error-banner>` is a building block for forms; no page uses it yet.
-- `GlobalErrorHandler`: skips `HttpErrorResponse` (the interceptor handled it). Reports go through `HttpBackend`, so a failed report can't trigger another one; the access token is added by hand when the user is logged in. At most 5 per minute, and only the page path, the error name and the stack frames are sent.
+- `GlobalErrorHandler`: skips `HttpErrorResponse` (the interceptor handled it). The toast for a crash shows the same reference as the report sent to the gateway. Reports go through `HttpBackend`, so a failed report can't trigger another one; the access token is added by hand when the user is logged in. At most 5 per minute, and only the page path, the error name and the stack frames are sent.
 
 ## Known limits
 
@@ -145,6 +145,7 @@ These are known and accepted for now; each one has a reason or an owner.
 | Unexpected 500 errors are logged with the full stack trace | Exception messages from libraries could contain data. Don't put personal data in exception messages you throw (rule 4). |
 | The request ID is kept per thread (logging MDC) | Work on another thread (`@Async`, `CompletableFuture`, scheduled jobs) logs without it. Copy the MDC into the task if you add async work. |
 | Some general messages from MCBH-15 don't say what to do next ("The request is invalid.", "This record already exists.") | Wording to agree with the customers-service owner. |
+| The signup, profile and verify-email pages (MCBH-15) show their own messages, without a reference | They use `silentErrors()` so there's no double message. Showing the reference there is a follow-up with the page owner. |
 | A wrong parameter type (e.g. a non-UUID in a path) returns 422, like an unreadable body | Kept from MCBH-15 for consistency. |
 | The error handler, filter and tests are copied in all 7 services | Each service is built on its own in Docker. A shared `common-errors` module would stop the copies drifting apart. Follow-up ticket. |
 

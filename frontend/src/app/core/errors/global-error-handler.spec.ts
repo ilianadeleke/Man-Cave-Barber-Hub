@@ -40,6 +40,7 @@ describe('GlobalErrorHandler', () => {
     expect(errors.notices()[0].messageKey).toBe('errors.unexpected');
     const req = backend.expectOne('/api/v1/client-errors');
     expect(req.request.method).toBe('POST');
+    expect(errors.notices()[0].requestId).toBe(req.request.headers.get('X-Request-Id'));
     expect(req.request.body.message).toBe('TypeError');
     expect(req.request.body.stack).toBe('    at signUp (main.js:10:5)');
     expect(JSON.stringify(req.request.body)).not.toContain('alex@mail.com');

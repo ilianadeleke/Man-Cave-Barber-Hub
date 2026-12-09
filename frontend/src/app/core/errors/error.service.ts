@@ -17,13 +17,21 @@ export class ErrorService {
 
   readonly notices = this.list.asReadonly();
 
-  show(error: AppError | string): void {
+  show(error: AppError | string, requestId: string | null = null): void {
     const notice =
       typeof error === 'string'
-        ? { messageKey: error, message: null, requestId: null }
+        ? { messageKey: error, message: null, requestId }
         : { messageKey: error.messageKey, message: error.message, requestId: error.requestId };
     const text = notice.message ?? notice.messageKey;
-    if (this.list().some((n) => (n.message ?? n.messageKey) === text)) return;
+    const existing = this.list().find((n) => (n.message ?? n.messageKey) === text);
+    if (existing) {
+      if (notice.requestId) {
+        this.list.update((notices) =>
+          notices.map((n) => (n.id === existing.id ? { ...n, requestId: notice.requestId } : n)),
+        );
+      }
+      return;
+    }
 
     this.list.update((notices) => [...notices, { id: this.nextId++, ...notice }].slice(-MAX_NOTICES));
   }

@@ -49,5 +49,6 @@ describe('ErrorService', () => {
     service.show(conflict);
     service.show({ ...conflict, requestId: 'other' });
     expect(service.notices().length).toBe(1);
+    expect(service.notices()[0].requestId).toBe('other');
   });
 });

@@ -57,12 +57,22 @@ class UnreachableServiceGlobalFilterTest {
     }
 
     @Test
-    void otherErrors_areLeftAlone() {
+    void otherErrors_arePassedOnAndLoggedWithTheRequestId(CapturedOutput output) {
         IllegalStateException bug = new IllegalStateException("bug");
         GatewayFilterChain chain = ex -> Mono.error(bug);
+        MockServerWebExchange withId = MockServerWebExchange.from(
+                MockServerHttpRequest.get("/api/v1/customers/me").header("X-Request-Id", "req-500"));
 
-        StepVerifier.create(filter.filter(exchange, chain))
+        StepVerifier.create(filter.filter(withId, chain))
                 .expectErrorMatches(error -> error == bug)
                 .verify();
+        assertThat(output.getOut())
+                .contains("500 on GET /api/v1/customers/me: request to the service failed (IllegalStateException) [requestId=req-500]");
+    }
+
+    @Test
+    void connectionRefused_isLoggedAs503(CapturedOutput output) {
+        expect503(new ConnectException("Connection refused"));
+        assertThat(output.getOut()).contains("503 on GET /api/v1/customers/me: service unreachable");
     }
 }

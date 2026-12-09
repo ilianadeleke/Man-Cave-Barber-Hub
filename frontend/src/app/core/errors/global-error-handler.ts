@@ -34,15 +34,17 @@ export class GlobalErrorHandler implements ErrorHandler {
       return;
     }
 
-    this.errors.show('errors.unexpected');
-    this.report(error);
+    const requestId = this.report(error);
+    this.errors.show('errors.unexpected', requestId);
   }
 
-  private report(error: unknown): void {
+  private report(error: unknown): string | null {
     const now = Date.now();
     this.reportTimes = this.reportTimes.filter((time) => now - time < 60_000);
-    if (this.reportTimes.length >= MAX_REPORTS_PER_MINUTE) return;
+    if (this.reportTimes.length >= MAX_REPORTS_PER_MINUTE) return null;
     this.reportTimes.push(now);
+
+    const requestId = newRequestId();
 
     const body = {
       message: error instanceof Error ? error.name : typeof error,
@@ -50,12 +52,13 @@ export class GlobalErrorHandler implements ErrorHandler {
       url: typeof location !== 'undefined' ? location.pathname : null,
     };
     this.accessToken().subscribe((token) => {
-      const headers: Record<string, string> = { [REQUEST_ID_HEADER]: newRequestId() };
+      const headers: Record<string, string> = { [REQUEST_ID_HEADER]: requestId };
       if (token) headers['Authorization'] = `Bearer ${token}`;
       this.http
         .post(`${environment.apiUrl}/client-errors`, body, { headers })
         .subscribe({ error: () => undefined });
     });
+    return requestId;
   }
 
   private accessToken(): Observable<string | null> {

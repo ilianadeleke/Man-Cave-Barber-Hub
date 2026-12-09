@@ -54,6 +54,15 @@ class SecurityConfigTest {
     }
 
     @Test
+    void unauthorized_stillHasTheRequestId() {
+        webTestClient.get().uri("/api/v1/customers/me")
+                .header("X-Request-Id", "test-401")
+                .exchange()
+                .expectStatus().isUnauthorized()
+                .expectHeader().valueEquals("X-Request-Id", "test-401");
+    }
+
+    @Test
     void customersMe_withoutToken_isUnauthorized() {
         webTestClient.get().uri("/api/v1/customers/me")
                 .exchange()
