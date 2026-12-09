@@ -21,7 +21,8 @@ import static org.springframework.security.test.web.reactive.server.SecurityMock
                 "APPOINTMENTS_SERVICE_URL=http://localhost:1",
                 "BILLING_SERVICE_URL=http://localhost:1"
         })
-@AutoConfigureWebTestClient
+// Forwarding to a closed port is slow on Windows (~2 s per retry), so allow more than the 5 s default.
+@AutoConfigureWebTestClient(timeout = "30s")
 class SecurityConfigTest {
 
     private static final String EMAIL_VERIFIED = "https://mancave-barberhub/email_verified";
