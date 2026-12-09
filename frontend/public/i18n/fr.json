@@ -7,6 +7,7 @@
     "contact": "Nous joindre",
     "book": "Réserver",
     "login": "Connexion",
+    "admin": "Tableau de bord administrateur",
     "signup": "Créer un compte",
     "completeProfile": "Compléter votre profil",
     "verifyEmail": "Vérifier votre courriel"
@@ -33,6 +34,24 @@
   "language": {
     "switchTo": "EN",
     "switchToLabel": "Switch to English"
+  },
+  "admin": {
+    "title": "Tableau de bord administrateur"
+  },
+  "backups": {
+    "title": "Sauvegardes",
+    "date": "Date",
+    "time": "Heure",
+    "status": "Statut",
+    "none": "Aucune sauvegarde pour l'instant.",
+    "runNow": "Lancer une sauvegarde",
+    "running": "En cours…",
+    "loadError": "Impossible de charger l'état des sauvegardes.",
+    "runError": "La demande de sauvegarde a échoué.",
+    "result": {
+      "SUCCESS": "Réussie",
+      "FAILED": "Échouée"
+    }
   },
   "common": {
     "loading": "Chargement…",

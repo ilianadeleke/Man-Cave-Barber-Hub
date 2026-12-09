@@ -37,7 +37,7 @@ spring:
         - id: analytics-service
           uri: ${ANALYTICS_SERVICE_URL:http://localhost:7007}
           predicates:
-            - Path=/api/v1/analytics_summary/**
+            - Path=/api/v1/analytics_summary/**,/api/v1/backups/**
   security:
     oauth2:
       resourceserver:

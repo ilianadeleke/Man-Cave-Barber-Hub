@@ -9,7 +9,8 @@
     "login": "Log in",
     "signup": "Create an account",
     "completeProfile": "Complete your profile",
-    "verifyEmail": "Verify your email"
+    "verifyEmail": "Verify your email",
+    "admin": "Admin dashboard"
   },
   "nav": {
     "home": "Home",
@@ -33,6 +34,24 @@
   "language": {
     "switchTo": "FR",
     "switchToLabel": "Passer au français"
+  },
+  "admin": {
+    "title": "Admin dashboard"
+  },
+  "backups": {
+    "title": "Backups",
+    "date": "Date",
+    "time": "Time",
+    "status": "Status",
+    "none": "No backup yet.",
+    "runNow": "Run backup now",
+    "running": "Running…",
+    "loadError": "Could not load backup status.",
+    "runError": "Backup request failed.",
+    "result": {
+      "SUCCESS": "Success",
+      "FAILED": "Failed"
+    }
   },
   "common": {
     "loading": "Loading…",
