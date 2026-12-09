@@ -51,9 +51,7 @@
     "result": {
       "SUCCESS": "Success",
       "FAILED": "Failed"
-    },
-    "login": "Log in",
-    "admin": "Admin dashboard"
+    }
   },
   "common": {
     "loading": "Loading…",
