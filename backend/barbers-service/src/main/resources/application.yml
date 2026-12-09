@@ -2,6 +2,7 @@ server:
   port: 7002
 
 spring:
+
   application:
     name: barbers-service
   datasource:
@@ -21,7 +22,12 @@ spring:
     schemas: barbers
     default-schema: barbers
     validate-migration-naming: true
-
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${AUTH0_ISSUER_URI}
+          audiences: ${AUTH0_AUDIENCE:https://api.mancave-barberhub}
 logging:
   level:
     com.mancave.barberhub: DEBUG

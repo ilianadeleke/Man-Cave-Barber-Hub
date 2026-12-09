@@ -1,4 +1,187 @@
+
 package com.mancave.barberhub.barbers.presentationlayer;
 
-public class BarberControllerIntegrationTest {
+import jakarta.persistence.EntityManager;
+
+import org.junit.jupiter.api.Test;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("shop02-local")
+@Transactional
+@WithMockUser(roles = "ADMIN")
+class BarberControllerIntegrationTest {
+
+    @MockBean
+    private JwtDecoder jwtDecoder;
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private EntityManager entityManager;
+
+    private final String BASE_URL = "/api/v1/barbers";
+
+    private String employeeJson(String email) {
+
+        return """
+                {
+                    "firstName": "Leo",
+                    "lastName": "Tremblay",
+                    "email": "%s",
+                    "phoneNumber": "5145550100",
+                    "role": "BARBER",
+                    "barberPercentage": 60,
+                    "shopPercentage": 40,
+                    "barberStatus": "ACTIVE",
+                    "bio": "Experienced barber",
+                    "profilePhotoUrl": null,
+                    "serviceIds": [
+                        "37b8f97a-0000-4000-8000-000000000001"
+                    ]
+                }
+                """.formatted(email);
+    }
+
+    @Test
+    void shouldCreateBarber() throws Exception {
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson("leo@example.com")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.barberId").isNotEmpty())
+                .andExpect(jsonPath("$.firstName").value("Leo"))
+                .andExpect(jsonPath("$.lastName").value("Tremblay"))
+                .andExpect(jsonPath("$.email").value("leo@example.com"))
+                .andExpect(jsonPath("$.barberStatus").value("ACTIVE"))
+                .andExpect(jsonPath("$.barberPercentage").value(60))
+                .andExpect(jsonPath("$.shopPercentage").value(40));
+
+        entityManager.flush();
+    }
+
+
+    @Test
+    @WithAnonymousUser
+    void shouldRejectUnauthenticatedEmployeeCreation()
+            throws Exception {
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson(
+                                "unauthenticated@example.com"
+                        )))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(roles = "CUSTOMER")
+    void shouldPreventCustomerFromAddingEmployee()
+            throws Exception {
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson(
+                                "customer@example.com"
+                        )))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "BARBER")
+    void shouldPreventBarberFromAddingEmployee()
+            throws Exception {
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson(
+                                "barber@example.com"
+                        )))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "CUSTOMER")
+    void shouldPreventCustomerFromReadingPrivateEmployeeData()
+            throws Exception {
+
+        mockMvc.perform(get(BASE_URL))
+                .andExpect(status().isForbidden());
+    }
+
+
+    @Test
+    void shouldRejectDuplicateEmail() throws Exception {
+
+        String request = employeeJson("duplicate@example.com");
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isCreated());
+
+        entityManager.flush();
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void shouldRejectInvalidEmail() throws Exception {
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson("invalid-email")))
+                .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    void shouldRejectInvalidCommission() throws Exception {
+
+        String request = employeeJson("commission@example.com")
+                .replace("\"shopPercentage\": 40",
+                        "\"shopPercentage\": 20");
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    void shouldRetrieveCreatedBarber() throws Exception {
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson("booking@example.com")))
+                .andExpect(status().isCreated());
+
+        entityManager.flush();
+        entityManager.clear();
+
+        mockMvc.perform(get(BASE_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(
+                        "$[?(@.email == 'booking@example.com')]"
+                ).isNotEmpty());
+    }
 }
