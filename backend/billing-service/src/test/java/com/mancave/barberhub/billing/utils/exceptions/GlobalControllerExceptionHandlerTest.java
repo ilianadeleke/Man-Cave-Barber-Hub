@@ -3,6 +3,9 @@ package com.mancave.barberhub.billing.utils.exceptions;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -16,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
@@ -26,6 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@ExtendWith(OutputCaptureExtension.class)
 class GlobalControllerExceptionHandlerTest {
 
     private static final String REQUEST_ID = "3f2b8c1e-0000-4000-8000-000000000001";
@@ -98,6 +103,14 @@ class GlobalControllerExceptionHandlerTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("This record already exists."))
                 .andExpect(content().string(not(containsString("duplicate key"))));
+    }
+
+    @Test
+    void dataIntegrityViolation_isLoggedOnceWithTheConstraintOnly(CapturedOutput output) throws Exception {
+        mockMvc.perform(get("/test/integrity"));
+
+        assertThat(output.getOut().split("409 on GET /test/integrity", -1)).hasSize(2);
+        assertThat(output.getOut()).doesNotContain("duplicate key");
     }
 
     @Test

@@ -72,9 +72,9 @@ public class GlobalControllerExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<HttpErrorInfo> handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
-        log.warn("Data integrity violation on {} {} (constraint: {})", request.getMethod(), request.getRequestURI(),
+        log.warn("409 on {} {}: error.conflict.duplicate (constraint: {})", request.getMethod(), request.getRequestURI(),
                 constraintName(ex));
-        return build(HttpStatus.CONFLICT, request, "error.conflict.duplicate", null);
+        return respond(HttpStatus.CONFLICT, request, "error.conflict.duplicate", null);
     }
 
     @ExceptionHandler(ConcurrencyFailureException.class)
@@ -93,6 +93,11 @@ public class GlobalControllerExceptionHandler {
         if (status.is4xxClientError()) {
             log.warn("{} on {} {}: {}", status.value(), request.getMethod(), request.getRequestURI(), messageKey);
         }
+        return respond(status, request, messageKey, fieldErrors);
+    }
+
+    private ResponseEntity<HttpErrorInfo> respond(HttpStatus status, HttpServletRequest request,
+                                                  String messageKey, Map<String, String> fieldErrors) {
         HttpErrorInfo body = new HttpErrorInfo(ZonedDateTime.now(), status.value(), request.getRequestURI(),
                 translate(messageKey), fieldErrors == null ? Map.of() : fieldErrors,
                 MDC.get(RequestIdLoggingFilter.REQUEST_ID_KEY));
