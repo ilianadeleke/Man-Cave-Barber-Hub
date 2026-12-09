@@ -126,7 +126,7 @@ The `CUSTOMER` role and the email claims are added to the access token by the Au
 
 | Endpoint | Who | What it does |
 |---|---|---|
-| `POST /api/v1/client-errors` | anyone | the frontend reports an unexpected browser error; the gateway logs it with the time, user and request ID and returns 202 (see [`docs/error-handling.md`](../docs/error-handling.md)) |
+| `POST /api/v1/client-errors` | anyone | the frontend reports an unexpected browser error; the gateway logs it with the time, request ID and the user (when logged in) and returns 202 (see [`docs/error-handling.md`](../docs/error-handling.md)) |
 
 ### Customer accounts (MCBH-15)
 

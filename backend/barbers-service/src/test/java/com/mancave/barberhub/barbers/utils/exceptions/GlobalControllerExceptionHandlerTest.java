@@ -10,14 +10,19 @@ import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.sql.SQLException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -114,6 +119,38 @@ class GlobalControllerExceptionHandlerTest {
     }
 
     @Test
+    void otherConstraintErrors_are500AndKeepPersonalDataOutOfTheResponseAndLog(CapturedOutput output) throws Exception {
+        mockMvc.perform(get("/test/not-null").header("Accept-Language", "en"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.message").value("Something went wrong. Please try again."))
+                .andExpect(content().string(not(containsString("alex@mail.com"))));
+
+        assertThat(output.getOut()).contains("SQLState: 23502").doesNotContain("alex@mail.com");
+    }
+
+    @Test
+    void wrongContentType_returns415InsteadOf500() throws Exception {
+        mockMvc.perform(post("/test/validate").header("Accept-Language", "en")
+                        .contentType(MediaType.TEXT_PLAIN).content("name"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.message").value("The request is invalid."));
+    }
+
+    @Test
+    void missingParameter_returns400InsteadOf500() throws Exception {
+        mockMvc.perform(get("/test/param").header("Accept-Language", "en"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("The request is invalid."));
+    }
+
+    @Test
+    void responseStatusException_keepsItsStatus() throws Exception {
+        mockMvc.perform(get("/test/status").header("Accept-Language", "en"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("This page or resource does not exist."));
+    }
+
+    @Test
     void concurrentEdit_returns409() throws Exception {
         mockMvc.perform(get("/test/concurrent").header("Accept-Language", "en"))
                 .andExpect(status().isConflict())
@@ -169,7 +206,23 @@ class GlobalControllerExceptionHandlerTest {
 
         @GetMapping("/test/integrity")
         void integrity() {
-            throw new DataIntegrityViolationException("ERROR: duplicate key value violates unique constraint");
+            throw new DataIntegrityViolationException("could not execute statement",
+                    new SQLException("ERROR: duplicate key value violates unique constraint", "23505"));
+        }
+
+        @GetMapping("/test/not-null")
+        void notNull() {
+            throw new DataIntegrityViolationException("could not execute statement",
+                    new SQLException("ERROR: null value in column \"phone\". Failing row contains (alex@mail.com)", "23502"));
+        }
+
+        @GetMapping("/test/param")
+        void param(@RequestParam String q) {
+        }
+
+        @GetMapping("/test/status")
+        void responseStatus() {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
         @GetMapping("/test/concurrent")

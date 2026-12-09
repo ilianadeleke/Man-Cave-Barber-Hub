@@ -14,7 +14,7 @@ Angular ──X-Request-Id──▶ API gateway ──X-Request-Id + X-User-Sub�
 ```
 
 1. The frontend's `errorInterceptor` adds an `X-Request-Id` to every API call.
-2. The gateway keeps it (`RequestIdGlobalFilter`). `UserHeadersFilter` (MCBH-15) adds `X-User-Sub` from the Auth0 token.
+2. The gateway keeps it (`RequestIdWebFilter`, which runs before security, so every response gets one). `UserHeadersFilter` (MCBH-15) adds `X-User-Sub` from the Auth0 token. Errors the gateway makes itself (401, 403, unknown route, service down) are logged there with the request ID.
 3. If the service fails, `GlobalControllerExceptionHandler` returns the error body with `message` already translated (from `messages.properties` / `messages_fr.properties`, picked by `Accept-Language`) and logs the error. The time, request ID and user are on the log line automatically:
    ```
    2026-12-08T14:02:11 WARN [requestId=3f2b8c1e-… user=auth0|abc123] … 409 on POST /api/v1/customers/signup: error.customer.emailTaken
@@ -44,9 +44,11 @@ To find what happened for a user: ask for the reference shown in the message, th
 | `ConflictException("error.…")`, or `ConflictException("error.…", "field")` to put it on a field | 409 |
 | `@Valid` failure (automatic, SEC-01) | 422, with `fieldErrors` |
 | Unreadable JSON or a wrong parameter type (automatic) | 422 |
-| Database constraint broken (automatic) | 409 |
+| Duplicate value, i.e. a unique constraint (automatic) | 409 |
+| Any other database constraint: NOT NULL, foreign key, value too long (automatic) | 500 (it's a bug); logged as ERROR with the SQL state, constraint and code location |
+| Other Spring request errors: wrong `Content-Type`, missing parameter or header, `ResponseStatusException` (automatic) | their own 4xx status |
 | Two people saved the same record at once (automatic) | 409 |
-| Unknown path (automatic) | 404 |
+| Unknown path (automatic) | 404, logged at DEBUG |
 | Anything else (automatic) | 500, stack trace only in the log |
 
 customers-service also has `FieldValidationException`, `UnauthorizedException`, `ForbiddenException` and `ExternalServiceException` (503).
@@ -103,7 +105,7 @@ If one action writes more than one row or table, put the writes in **one `@Trans
 
 ### 4. Don't put personal data in logs
 
-Log IDs, not names, emails, phone numbers or form contents (Quebec Law 25). The request ID and user are added for you. Database constraint errors are logged with the constraint name only, because the database's message contains the duplicate value.
+Log IDs, not names, emails, phone numbers or form contents (Quebec Law 25). The request ID and user are added for you. Database constraint errors are logged with the constraint name and SQL state only, because the database's message contains the row's values. Frontend crash reports send only the error's name and stack frames, because the message can contain user input.
 
 ## Implementation notes
 
@@ -112,16 +114,16 @@ Log IDs, not names, emails, phone numbers or form contents (Quebec Law 25). The 
 - `GlobalControllerExceptionHandler`: translates the message key with `MessageSource` (a key that isn't found is returned as is). 4xx errors are logged as WARN with the key, 5xx as ERROR with the stack trace. `spring.messages.fallback-to-system-locale: false` keeps English as the default on a computer set to French.
 
 **Gateway (`logging/`)**
-- `RequestIdGlobalFilter`: keeps the `X-Request-Id` the frontend sent (or makes one) and returns it.
+- `RequestIdWebFilter` (a `WebFilter` that runs before Spring Security): keeps the `X-Request-Id` the frontend sent (or makes one), forwards it and returns it on every response. When the gateway answers with an error itself (not a service's answer), it logs the status, path and request ID.
 - `UnreachableServiceGlobalFilter`: when a service is down (connection refused, or its container name doesn't resolve), the gateway answers **503** instead of Spring Cloud Gateway's default 500, so the frontend shows "unavailable, try again in a few minutes".
-- `ClientErrorController` (`POST /api/v1/client-errors`): writes browser errors to the gateway log with the time, user and request ID. Fields are cut to a fixed length and line breaks are removed, so one report is one log line. It's open before login (`SecurityConfig`), since crashes can happen on public pages.
+- `ClientErrorController` (`POST /api/v1/client-errors`): writes browser errors to the gateway log with the time, user and request ID. The user is known when they're logged in, because the report sends their access token. Fields are cut to a fixed length and all control and line-separator characters are removed, so one report is one log line. It's open before login (`SecurityConfig`), since crashes can happen on public pages.
 - `CorsConfig` exposes `X-Request-Id` so the frontend can read it.
 
 **Frontend (`core/errors/`, `shared/components/`)**
 - `toAppError()` turns an `HttpErrorResponse` into what the toast and banner show: the service's `message` for a 4xx error from a service, otherwise our own message key from the status.
 - `errorInterceptor`: only touches calls to `environment.apiUrl`, and runs after Auth0's interceptor.
 - `ErrorService`: the same message is never shown twice at once, and at most 3 are shown. Messages stay until the user closes them.
-- `GlobalErrorHandler`: skips `HttpErrorResponse` (the interceptor handled it). Reports go through `HttpBackend`, so a failed report can't trigger another one. At most 5 per minute, and only the page path is sent.
+- `GlobalErrorHandler`: skips `HttpErrorResponse` (the interceptor handled it). Reports go through `HttpBackend`, so a failed report can't trigger another one; the access token is added by hand when the user is logged in. At most 5 per minute, and only the page path, the error name and the stack frames are sent.
 
 ## Where things are
 

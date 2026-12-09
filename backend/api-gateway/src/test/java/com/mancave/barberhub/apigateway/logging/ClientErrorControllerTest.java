@@ -25,5 +25,7 @@ class ClientErrorControllerTest {
         assertThat(ClientErrorController.clean("line 1\nFAKE LOG LINE", 100)).doesNotContain("\n");
         assertThat(ClientErrorController.clean("x".repeat(600), 500)).hasSize(501);
         assertThat(ClientErrorController.clean(null, 10)).isEqualTo("-");
+        assertThat(ClientErrorController.clean("a\u2028b\u0085c\u001b[31md", 100))
+                .doesNotContain("\u2028").doesNotContain("\u0085").doesNotContain("\u001b");
     }
 }

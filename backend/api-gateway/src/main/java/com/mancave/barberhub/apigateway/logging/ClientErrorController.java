@@ -49,7 +49,7 @@ public class ClientErrorController {
         if (value == null) {
             return "-";
         }
-        String oneLine = value.replaceAll("[\\r\\n\\t]+", " / ");
+        String oneLine = value.replaceAll("[\\p{Cc}\\p{Zl}\\p{Zp}]+", " / ");
         return oneLine.length() > maxLength ? oneLine.substring(0, maxLength) + "…" : oneLine;
     }
 }

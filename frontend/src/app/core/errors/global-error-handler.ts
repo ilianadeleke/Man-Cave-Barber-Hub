@@ -1,14 +1,19 @@
 import { HttpBackend, HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { ErrorHandler, Injectable, inject } from '@angular/core';
+import { ErrorHandler, Injectable, Injector, inject } from '@angular/core';
+import { AuthService } from '@auth0/auth0-angular';
+import { Observable, catchError, of, switchMap, take } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { REQUEST_ID_HEADER, newRequestId } from './app-error';
 import { ErrorService } from './error.service';
 
 const MAX_REPORTS_PER_MINUTE = 5;
+const V8_FRAME = /^\s+at\s/;
+const FIREFOX_FRAME = /^[^\s@]*@\S+:\d+:\d+$/;
 
 @Injectable()
 export class GlobalErrorHandler implements ErrorHandler {
   private readonly errors = inject(ErrorService);
+  private readonly injector = inject(Injector);
   private readonly http = new HttpClient(inject(HttpBackend));
   private reportTimes: number[] = [];
 
@@ -28,14 +33,42 @@ export class GlobalErrorHandler implements ErrorHandler {
     this.reportTimes.push(now);
 
     const body = {
-      message: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
-      stack: error instanceof Error ? (error.stack ?? null) : null,
+      message: error instanceof Error ? error.name : typeof error,
+      stack: error instanceof Error ? stackFrames(error) : null,
       url: typeof location !== 'undefined' ? location.pathname : null,
     };
-    this.http
-      .post(`${environment.apiUrl}/client-errors`, body, {
-        headers: { [REQUEST_ID_HEADER]: newRequestId() },
-      })
-      .subscribe({ error: () => undefined });
+    this.accessToken().subscribe((token) => {
+      const headers: Record<string, string> = { [REQUEST_ID_HEADER]: newRequestId() };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      this.http
+        .post(`${environment.apiUrl}/client-errors`, body, { headers })
+        .subscribe({ error: () => undefined });
+    });
   }
+
+  private accessToken(): Observable<string | null> {
+    const auth = this.authService();
+    if (!auth) return of(null);
+    return auth.isAuthenticated$.pipe(
+      take(1),
+      switchMap((loggedIn) => (loggedIn ? auth.getAccessTokenSilently() : of(null))),
+      catchError(() => of(null)),
+    );
+  }
+
+  private authService(): AuthService | null {
+    try {
+      return this.injector.get(AuthService, null);
+    } catch {
+      return null;
+    }
+  }
+}
+
+function stackFrames(error: Error): string | null {
+  if (!error.stack) return null;
+  return error.stack
+    .split('\n')
+    .filter((line) => V8_FRAME.test(line) || FIREFOX_FRAME.test(line))
+    .join('\n');
 }

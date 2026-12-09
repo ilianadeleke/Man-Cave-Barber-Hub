@@ -12,6 +12,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -19,14 +20,19 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import java.sql.SQLException;
 import java.time.ZonedDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 @Slf4j
 @RestControllerAdvice
 @RequiredArgsConstructor
 public class GlobalControllerExceptionHandler {
+
+    private static final String UNIQUE_VIOLATION = "23505";
+    private static final String APP_PACKAGE = "com.mancave.barberhub";
 
     private final MessageSource messageSource;
 
@@ -37,7 +43,8 @@ public class GlobalControllerExceptionHandler {
 
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<HttpErrorInfo> handleNoResource(NoResourceFoundException ex, HttpServletRequest request) {
-        return build(HttpStatus.NOT_FOUND, request, "error.request.notFound", null);
+        log.debug("404 on {} {}: no such endpoint", request.getMethod(), request.getRequestURI());
+        return respond(HttpStatus.NOT_FOUND, request, "error.request.notFound", null);
     }
 
     @ExceptionHandler(InvalidInputException.class)
@@ -72,6 +79,12 @@ public class GlobalControllerExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<HttpErrorInfo> handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
+        String sqlState = sqlState(ex);
+        if (!UNIQUE_VIOLATION.equals(sqlState)) {
+            log.error("500 on {} {}: data integrity violation (SQLState: {}, constraint: {}) at {}", request.getMethod(),
+                    request.getRequestURI(), sqlState, constraintName(ex), firstAppFrame(ex));
+            return respond(HttpStatus.INTERNAL_SERVER_ERROR, request, "error.unexpected", null);
+        }
         log.warn("409 on {} {}: error.conflict.duplicate (constraint: {})", request.getMethod(), request.getRequestURI(),
                 constraintName(ex));
         return respond(HttpStatus.CONFLICT, request, "error.conflict.duplicate", null);
@@ -84,8 +97,15 @@ public class GlobalControllerExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<HttpErrorInfo> handleUnexpected(Exception ex, HttpServletRequest request) {
+        HttpStatus status = ex instanceof ErrorResponse errorResponse
+                ? Objects.requireNonNullElse(HttpStatus.resolve(errorResponse.getStatusCode().value()),
+                        HttpStatus.INTERNAL_SERVER_ERROR)
+                : HttpStatus.INTERNAL_SERVER_ERROR;
+        if (status.is4xxClientError()) {
+            return build(status, request, clientErrorKey(status), null);
+        }
         log.error("Unexpected error on {} {}", request.getMethod(), request.getRequestURI(), ex);
-        return build(HttpStatus.INTERNAL_SERVER_ERROR, request, "error.unexpected", null);
+        return respond(status, request, "error.unexpected", null);
     }
 
     private ResponseEntity<HttpErrorInfo> build(HttpStatus status, HttpServletRequest request,
@@ -109,6 +129,34 @@ public class GlobalControllerExceptionHandler {
             return null;
         }
         return messageSource.getMessage(keyOrText, null, keyOrText, LocaleContextHolder.getLocale());
+    }
+
+    private static String clientErrorKey(HttpStatus status) {
+        return switch (status) {
+            case NOT_FOUND -> "error.request.notFound";
+            case METHOD_NOT_ALLOWED -> "error.request.methodNotAllowed";
+            default -> "error.request.invalidBody";
+        };
+    }
+
+    private static String sqlState(Throwable ex) {
+        for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
+            if (cause instanceof SQLException sqlException && sqlException.getSQLState() != null) {
+                return sqlException.getSQLState();
+            }
+        }
+        return null;
+    }
+
+    private static String firstAppFrame(Throwable ex) {
+        for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
+            for (StackTraceElement frame : cause.getStackTrace()) {
+                if (frame.getClassName().startsWith(APP_PACKAGE) && !frame.getClassName().contains(".utils.exceptions.")) {
+                    return frame.toString();
+                }
+            }
+        }
+        return "unknown";
     }
 
     private static String constraintName(DataIntegrityViolationException ex) {
