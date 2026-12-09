@@ -90,3 +90,55 @@ and API exist, set `SECURITY_ENABLED=true`, `AUTH0_ISSUER_URI` and `AUTH0_AUDIEN
 and add the role rule for each endpoint in `config/SecurityConfig.java`. Roles are read from the
 `https://mancave-barberhub/roles` claim, which an Auth0 Action must add to the access token.
 Only the gateway is exposed publicly in deployment, so the services don't validate tokens themselves.
+
+### Who is calling? (identity headers)
+
+After validating the token, the gateway's `UserHeadersFilter` removes any `X-User-*` header sent by the
+browser and adds these from the token:
+
+| Header | Value |
+|---|---|
+| `X-User-Sub` | Auth0 user id (`sub`), e.g. `auth0|abc…` or `google-oauth2|123…` |
+| `X-User-Email` | login email (`https://mancave-barberhub/email` claim) |
+| `X-User-Email-Verified` | `true` / `false` (`https://mancave-barberhub/email_verified` claim) |
+| `X-User-Roles` | comma-separated roles, e.g. `CUSTOMER` |
+
+In customers-service, add an `AuthenticatedUser` parameter to a controller method to receive them
+(see `utils/security`). Other services can copy that package.
+
+With `SECURITY_ENABLED=false`, the gateway forwards these headers as sent, so you can test locally without Auth0:
+
+```
+curl -X POST http://localhost:8080/api/v1/customers/me \
+  -H "Content-Type: application/json" \
+  -H "X-User-Sub: auth0|local-test" -H "X-User-Email: alex@mail.com" \
+  -H "X-User-Email-Verified: false" -H "X-User-Roles: CUSTOMER" \
+  -d '{"firstName":"Alex","lastName":"Tremblay","phoneNumber":"514-604-2040","preferredLanguage":"FR"}'
+```
+
+The `CUSTOMER` role and the email claims are added to the access token by the Auth0 Post-Login Action
+(MCBH-15).
+
+### Customer accounts (MCBH-15)
+
+| Endpoint | Who | What it does |
+|---|---|---|
+| `POST /api/v1/customers/signup` | anyone | "Create your account" form: creates the Auth0 user (Auth0 sends the verification email), the customer profile and a `CUSTOMER` account |
+| `GET /api/v1/customers/me` | `CUSTOMER` | the logged-in customer's profile (404 if a Google user hasn't completed it yet) |
+| `POST /api/v1/customers/me` | `CUSTOMER` | completes the profile of someone who signed up with Google |
+| `POST /api/v1/customers/me/verification-email` | `CUSTOMER` | resends the verification email |
+| `POST /api/v1/appointments/holds`, `POST /api/v1/appointments` | `CUSTOMER` with a verified email | booking (blocked at the gateway until the email is verified) |
+
+Signup and resend call the Auth0 Management API, so customers-service needs `AUTH0_DOMAIN`,
+`AUTH0_MGMT_CLIENT_ID` and `AUTH0_MGMT_CLIENT_SECRET` (an M2M app with the `create:users`, `delete:users`
+and `update:users` scopes, see `.env.example`). Without them, these endpoints return 503.
+
+Error messages are in English and French: customers-service picks `messages.properties` or
+`messages_fr.properties` from the `Accept-Language` header the frontend sends.
+
+**Where the `CUSTOMER` role comes from.** The roles, `email` and `email_verified` claims are added by an
+Auth0 Post-Login Action. Its code, how it picks the role and how to set it up are in
+[`docs/auth0/post-login-action.js`](../docs/auth0/post-login-action.js). In short: a user with no Auth0
+role gets `CUSTOMER`, and a user who already has a role keeps it, so barber accounts must get `BARBER`
+in Auth0 before their first login. customers-service also saves `CUSTOMER` as the role of every account
+it creates (`user_accounts.role`).

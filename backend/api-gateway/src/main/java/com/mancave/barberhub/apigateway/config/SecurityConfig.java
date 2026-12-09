@@ -3,23 +3,35 @@ package com.mancave.barberhub.apigateway.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.ReactiveAuthorizationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverterAdapter;
 import org.springframework.security.web.server.SecurityWebFilterChain;
+import org.springframework.security.web.server.authorization.AuthorizationContext;
 
 @Configuration
 @EnableWebFluxSecurity
 public class SecurityConfig {
+
+    // Role names as they appear in the Auth0 roles claim (the converter below adds "ROLE_").
+    static final String CUSTOMER = "CUSTOMER";
 
     @Value("${app.security.enabled}")
     private boolean securityEnabled;
 
     @Value("${app.security.roles-claim}")
     private String rolesClaim;
+
+    @Value("${app.security.email-verified-claim}")
+    private String emailVerifiedClaim;
 
     @Bean
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
@@ -35,10 +47,36 @@ public class SecurityConfig {
         http
             .authorizeExchange(auth -> auth
                 .pathMatchers("/actuator/health").permitAll()
+                .pathMatchers("/api/v1/backups/**").hasRole("ADMIN")
+
+                .pathMatchers(HttpMethod.POST, "/api/v1/customers/signup").permitAll()
+
+                .pathMatchers("/api/v1/customers/me", "/api/v1/customers/me/**").hasRole(CUSTOMER)
+
+                .pathMatchers(HttpMethod.POST, "/api/v1/appointments/holds", "/api/v1/appointments")
+                    .access(customerWithVerifiedEmail())
+
                 .anyExchange().authenticated())
             .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
 
         return http.build();
+    }
+
+    /** Allows the request only for a CUSTOMER whose token says the email is verified. */
+    private ReactiveAuthorizationManager<AuthorizationContext> customerWithVerifiedEmail() {
+        return (authentication, context) -> authentication
+            .filter(Authentication::isAuthenticated)
+            .filter(JwtAuthenticationToken.class::isInstance)
+            .cast(JwtAuthenticationToken.class)
+            .map(token -> hasRole(token, CUSTOMER)
+                && Boolean.TRUE.equals(token.getToken().getClaimAsBoolean(emailVerifiedClaim)))
+            .map(AuthorizationDecision::new)
+            .defaultIfEmpty(new AuthorizationDecision(false));
+    }
+
+    private static boolean hasRole(Authentication authentication, String role) {
+        return authentication.getAuthorities().stream()
+            .anyMatch(authority -> ("ROLE_" + role).equals(authority.getAuthority()));
     }
 
     private ReactiveJwtAuthenticationConverterAdapter jwtAuthenticationConverter() {
