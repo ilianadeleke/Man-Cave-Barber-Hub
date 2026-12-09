@@ -1,0 +1,148 @@
+<app-auth-shell>
+  <nav class="tabs" [attr.aria-label]="'auth.tabs.label' | translate">
+    <a class="tab" routerLink="/login">{{ 'auth.tabs.login' | translate }}</a>
+    <a class="tab active" routerLink="/signup" aria-current="page">{{
+      'auth.tabs.signup' | translate
+    }}</a>
+  </nav>
+
+  @if (createdEmail(); as email) {
+    <div class="success" role="status">
+      <h1 class="title">{{ 'auth.signup.successTitle' | translate }}</h1>
+      <p class="subtitle">{{ 'auth.signup.successText' | translate: { email } }}</p>
+      <a class="btn btn-primary btn-block" routerLink="/login" [queryParams]="{ email }">{{
+        'auth.signup.successLogin' | translate
+      }}</a>
+    </div>
+  } @else {
+    <h1 class="title">{{ 'auth.signup.title' | translate }}</h1>
+    <p class="subtitle">{{ 'auth.signup.subtitle' | translate }}</p>
+
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="row">
+        <div class="field">
+          <label for="signup-first-name">{{ 'auth.fields.firstName' | translate }}</label>
+          <input
+            id="signup-first-name"
+            type="text"
+            formControlName="firstName"
+            autocomplete="given-name"
+            [placeholder]="'auth.placeholders.firstName' | translate"
+            [attr.aria-invalid]="!!errors().firstName"
+            [attr.aria-describedby]="errors().firstName ? 'signup-first-name-error' : null"
+          />
+          @if (errors().firstName; as error) {
+            <p class="field-error" id="signup-first-name-error">
+              {{ error.text || (error.key | translate: error.params) }}
+            </p>
+          }
+        </div>
+
+        <div class="field">
+          <label for="signup-last-name">{{ 'auth.fields.lastName' | translate }}</label>
+          <input
+            id="signup-last-name"
+            type="text"
+            formControlName="lastName"
+            autocomplete="family-name"
+            [placeholder]="'auth.placeholders.lastName' | translate"
+            [attr.aria-invalid]="!!errors().lastName"
+            [attr.aria-describedby]="errors().lastName ? 'signup-last-name-error' : null"
+          />
+          @if (errors().lastName; as error) {
+            <p class="field-error" id="signup-last-name-error">
+              {{ error.text || (error.key | translate: error.params) }}
+            </p>
+          }
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="signup-email">{{ 'auth.fields.email' | translate }}</label>
+        <input
+          id="signup-email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          [placeholder]="'auth.placeholders.email' | translate"
+          [attr.aria-invalid]="!!errors().email"
+          [attr.aria-describedby]="errors().email ? 'signup-email-error' : null"
+        />
+        @if (emailTaken()) {
+          <p class="field-error" id="signup-email-error">
+            {{ 'auth.signup.emailTaken' | translate }}
+            <a
+              class="link"
+              routerLink="/login"
+              [queryParams]="{ email: form.controls.email.value }"
+              >{{ 'auth.signup.emailTakenLogin' | translate }}</a
+            >
+          </p>
+        } @else if (errors().email; as error) {
+          <p class="field-error" id="signup-email-error">
+            {{ error.text || (error.key | translate: error.params) }}
+          </p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="signup-phone">{{ 'auth.fields.phone' | translate }}</label>
+        <input
+          id="signup-phone"
+          type="tel"
+          formControlName="phoneNumber"
+          autocomplete="tel"
+          [placeholder]="'auth.placeholders.phone' | translate"
+          [attr.aria-invalid]="!!errors().phoneNumber"
+          [attr.aria-describedby]="errors().phoneNumber ? 'signup-phone-error' : null"
+        />
+        @if (errors().phoneNumber; as error) {
+          <p class="field-error" id="signup-phone-error">
+            {{ error.text || (error.key | translate: error.params) }}
+          </p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="signup-password">{{ 'auth.fields.password' | translate }}</label>
+        <input
+          id="signup-password"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          [placeholder]="'auth.placeholders.password' | translate"
+          [attr.aria-invalid]="!!errors().password"
+          [attr.aria-describedby]="errors().password ? 'signup-password-error' : null"
+        />
+        @if (errors().password; as error) {
+          <p class="field-error" id="signup-password-error">
+            {{ error.text || (error.key | translate: error.params) }}
+          </p>
+        }
+      </div>
+
+      @if (formError(); as errorKey) {
+        <p class="form-error" role="alert">{{ errorKey | translate }}</p>
+      }
+
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="submitting()">
+        {{ (submitting() ? 'auth.signup.submitting' : 'auth.signup.submit') | translate }}
+      </button>
+    </form>
+
+    <div class="divider">
+      <span>{{ 'auth.signup.or' | translate }}</span>
+    </div>
+
+    <button type="button" class="btn btn-secondary btn-block google" (click)="signUpWithGoogle()">
+      {{ 'auth.signup.google' | translate }}
+    </button>
+
+    <p class="switch">
+      {{ 'auth.signup.haveAccount' | translate }}
+      <a class="link" routerLink="/login">{{ 'auth.signup.login' | translate }}</a>
+    </p>
+
+    <p class="note">{{ 'auth.signup.barberNote' | translate }}</p>
+  }
+</app-auth-shell>

@@ -6,7 +6,10 @@
     "about": "À propos",
     "contact": "Nous joindre",
     "book": "Réserver",
-    "login": "Connexion"
+    "login": "Connexion",
+    "signup": "Créer un compte",
+    "completeProfile": "Compléter votre profil",
+    "verifyEmail": "Vérifier votre courriel"
   },
   "nav": {
     "home": "Accueil",
@@ -30,5 +33,76 @@
   "language": {
     "switchTo": "EN",
     "switchToLabel": "Switch to English"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "saving": "Enregistrement…"
+  },
+  "validation": {
+    "required": "Ce champ est obligatoire.",
+    "email": "Entrez une adresse courriel valide.",
+    "minLength": "Entrez au moins {{min}} caractères.",
+    "maxLength": "Entrez au plus {{max}} caractères.",
+    "phone": "Entrez un numéro de téléphone valide, par exemple 514-555-0123.",
+    "invalid": "Cette valeur n'est pas valide."
+  },
+  "auth": {
+    "tabs": {
+      "label": "Se connecter ou s'inscrire",
+      "login": "Connexion",
+      "signup": "Inscription"
+    },
+    "fields": {
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "email": "Courriel",
+      "phone": "Téléphone",
+      "password": "Mot de passe"
+    },
+    "placeholders": {
+      "firstName": "Alex",
+      "lastName": "Martin",
+      "email": "alex.martin@email.com",
+      "phone": "514-555-0123",
+      "password": "Au moins 8 caractères"
+    },
+    "signup": {
+      "title": "Créez votre compte",
+      "subtitle": "Inscrivez-vous pour réserver en ligne et accumuler des points de récompense.",
+      "submit": "Créer mon compte",
+      "submitting": "Création de votre compte…",
+      "or": "ou",
+      "google": "Continuer avec Google",
+      "haveAccount": "Vous avez déjà un compte?",
+      "login": "Connectez-vous",
+      "barberNote": "Les comptes des barbiers sont créés par le propriétaire depuis le tableau de bord administrateur.",
+      "emailTaken": "Un compte utilise déjà ce courriel.",
+      "emailTakenLogin": "Connectez-vous plutôt",
+      "phoneTaken": "Un compte utilise déjà ce numéro de téléphone.",
+      "successTitle": "Consultez votre boîte de réception",
+      "successText": "Nous avons envoyé un lien de vérification à {{email}}. Vous devez vérifier votre courriel avant votre première réservation.",
+      "successLogin": "Aller à la connexion"
+    },
+    "completeProfile": {
+      "title": "Complétez votre profil",
+      "subtitle": "Ajoutez votre numéro de téléphone pour que nous puissions vous joindre au sujet de vos rendez-vous.",
+      "submit": "Enregistrer et continuer",
+      "emailTakenTitle": "Ce courriel a déjà un compte",
+      "emailTakenText": "Un compte utilise déjà {{email}}. Connectez-vous avec la méthode utilisée lors de votre inscription.",
+      "logInInstead": "Connectez-vous plutôt"
+    },
+    "verifyEmail": {
+      "title": "Vérifiez votre courriel",
+      "text": "Nous avons envoyé un lien de vérification à {{email}}. Vous devez vérifier votre courriel avant votre première réservation.",
+      "check": "J'ai vérifié mon courriel",
+      "noEmail": "Vous n'avez pas reçu le courriel?",
+      "resend": "L'envoyer de nouveau",
+      "sent": "Courriel envoyé. Consultez votre boîte de réception et vos courriels indésirables.",
+      "stillUnverified": "Votre courriel n'est pas encore vérifié. Ouvrez le lien dans le courriel, puis réessayez."
+    },
+    "errors": {
+      "generic": "Une erreur est survenue. Veuillez réessayer.",
+      "unavailable": "Nous n'arrivons pas à joindre nos serveurs pour le moment. Veuillez réessayer dans quelques minutes."
+    }
   }
 }
