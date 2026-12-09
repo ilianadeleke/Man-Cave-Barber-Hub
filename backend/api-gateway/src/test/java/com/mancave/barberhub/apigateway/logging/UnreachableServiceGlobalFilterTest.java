@@ -1,0 +1,53 @@
+package com.mancave.barberhub.apigateway.logging;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.cloud.gateway.filter.GatewayFilterChain;
+import org.springframework.http.HttpStatus;
+import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
+import org.springframework.mock.web.server.MockServerWebExchange;
+import org.springframework.web.server.ResponseStatusException;
+import reactor.core.publisher.Mono;
+import reactor.test.StepVerifier;
+
+import java.net.ConnectException;
+import java.net.UnknownHostException;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class UnreachableServiceGlobalFilterTest {
+
+    private final UnreachableServiceGlobalFilter filter = new UnreachableServiceGlobalFilter();
+    private final MockServerWebExchange exchange =
+            MockServerWebExchange.from(MockServerHttpRequest.get("/api/v1/customers/me"));
+
+    private void expect503(Throwable downstreamError) {
+        GatewayFilterChain chain = ex -> Mono.error(downstreamError);
+
+        StepVerifier.create(filter.filter(exchange, chain))
+                .expectErrorSatisfies(error -> {
+                    assertThat(error).isInstanceOf(ResponseStatusException.class);
+                    assertThat(((ResponseStatusException) error).getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+                })
+                .verify();
+    }
+
+    @Test
+    void connectionRefused_becomes503() {
+        expect503(new ConnectException("Connection refused"));
+    }
+
+    @Test
+    void stoppedContainerName_becomes503() {
+        expect503(new RuntimeException(new UnknownHostException("customers-service")));
+    }
+
+    @Test
+    void otherErrors_areLeftAlone() {
+        IllegalStateException bug = new IllegalStateException("bug");
+        GatewayFilterChain chain = ex -> Mono.error(bug);
+
+        StepVerifier.create(filter.filter(exchange, chain))
+                .expectErrorMatches(error -> error == bug)
+                .verify();
+    }
+}

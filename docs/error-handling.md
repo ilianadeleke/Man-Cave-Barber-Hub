@@ -113,6 +113,7 @@ Log IDs, not names, emails, phone numbers or form contents (Quebec Law 25). The 
 
 **Gateway (`logging/`)**
 - `RequestIdGlobalFilter`: keeps the `X-Request-Id` the frontend sent (or makes one) and returns it.
+- `UnreachableServiceGlobalFilter`: when a service is down (connection refused, or its container name doesn't resolve), the gateway answers **503** instead of Spring Cloud Gateway's default 500, so the frontend shows "unavailable, try again in a few minutes".
 - `ClientErrorController` (`POST /api/v1/client-errors`): writes browser errors to the gateway log with the time, user and request ID. Fields are cut to a fixed length and line breaks are removed, so one report is one log line. It's open before login (`SecurityConfig`), since crashes can happen on public pages.
 - `CorsConfig` exposes `X-Request-Id` so the frontend can read it.
 
