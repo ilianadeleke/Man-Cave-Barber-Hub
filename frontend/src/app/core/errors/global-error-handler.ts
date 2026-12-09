@@ -1,7 +1,7 @@
 import { HttpBackend, HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ErrorHandler, Injectable, Injector, inject } from '@angular/core';
 import { AuthService } from '@auth0/auth0-angular';
-import { Observable, catchError, of, switchMap, take } from 'rxjs';
+import { Observable, catchError, map, of, switchMap, take } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { REQUEST_ID_HEADER, newRequestId } from './app-error';
 import { ErrorService } from './error.service';
@@ -52,6 +52,7 @@ export class GlobalErrorHandler implements ErrorHandler {
     return auth.isAuthenticated$.pipe(
       take(1),
       switchMap((loggedIn) => (loggedIn ? auth.getAccessTokenSilently() : of(null))),
+      map((token) => token ?? null),
       catchError(() => of(null)),
     );
   }
