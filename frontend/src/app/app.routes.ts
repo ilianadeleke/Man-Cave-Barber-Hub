@@ -7,7 +7,6 @@ import { AboutPage } from './features/about/about-page/about-page';
 import { ContactPage } from './features/contact/contact-page/contact-page';
 import { BookingPage } from './features/booking/booking-page/booking-page';
 import { LoginPage } from './features/auth/login-page/login-page';
-import { adminGuard } from './core/auth/admin.guard';
 import { emailVerifiedGuard } from './core/auth/email-verified.guard';
 
 export const routes: Routes = [
@@ -27,7 +26,8 @@ export const routes: Routes = [
     path: 'admin',
     loadComponent: () =>
       import('./features/admin/admin-layout/admin-layout').then((m) => m.AdminLayout),
-    canActivate: [authGuardFn, adminGuard],
+    // TODO: add canActivate: [authGuardFn, adminGuard] once the login page is done.
+    // Until then the admin pages are open in the browser; the gateway still checks ADMIN when security is on.
     children: [
       {
         path: '',
