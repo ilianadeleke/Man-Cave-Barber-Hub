@@ -21,6 +21,27 @@ spring:
     schemas: analytics
     default-schema: analytics
 
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
 logging:
   level:
     com.mancave.barberhub: DEBUG
+app:
+  backup:
+    dir: ${BACKUP_DIR:./backups}
+    retention-days: 8
+    cron: "0 0 3 * * *"
+    zone: America/Toronto
+    schemas: customers,barbers,catalog,appointments,billing,loyalty,analytics
+    alert-email: ${BACKUP_ALERT_EMAIL:}
+    mail-from: ${MAIL_FROM:noreply@mancave-barberhub.com}
+
+management:
+  health:
+    mail:
+      enabled: false

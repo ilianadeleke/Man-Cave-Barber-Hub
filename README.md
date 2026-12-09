@@ -121,6 +121,20 @@ Key business rules:
 - A walk-in always creates (or finds) a customer profile by phone number.
 - A review is only allowed on a completed appointment, with a rating from 1 to 5.
 
+## 💾 Backups
+
+The analytics-service backs up all service schemas daily at 03:00 (Toronto time). Admins can run one from the admin dashboard. Failures email `BACKUP_ALERT_EMAIL`. Backups are kept for 8 days, so there are always at least 7 full days of backups.
+
+### Restore
+```bash
+docker compose cp analytics-service:/backups/<file>.dump ./restore.dump
+docker compose cp ./restore.dump postgres:/tmp/restore.dump
+docker compose exec postgres pg_restore -U barberhub -d barberhub --clean --if-exists --no-owner /tmp/restore.dump
+```
+To test without touching real data, run `createdb -U barberhub restore_test` in the postgres container first and restore into `restore_test` instead.
+
+> Git Bash: run `export MSYS_NO_PATHCONV=1` first.
+
 ## 📁 Repository structure
 
 ```

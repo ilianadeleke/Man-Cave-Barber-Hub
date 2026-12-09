@@ -10,7 +10,6 @@ import { LoginPage } from './features/auth/login-page/login-page';
 import { emailVerifiedGuard } from './core/auth/email-verified.guard';
 
 export const routes: Routes = [
-
   { path: '', component: HomePage, title: 'titles.home' },
   { path: 'services', component: ServicesPage, title: 'titles.services' },
   { path: 'barbers', component: BarbersPage, title: 'titles.barbers' },
@@ -23,6 +22,11 @@ export const routes: Routes = [
     canActivate: [authGuardFn, emailVerifiedGuard],
   },
   { path: 'login', component: LoginPage, title: 'titles.login' },
+  {
+    path: 'admin',
+    loadComponent: () => import('./features/admin/admin-dashboard').then((m) => m.AdminDashboard),
+    title: 'titles.admin',
+  },
   {
     path: 'signup',
     loadComponent: () =>
