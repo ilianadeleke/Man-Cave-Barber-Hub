@@ -33,7 +33,12 @@ services:
   customers-service:
     build: ./backend/customers-service
     ports: ["7001:7001"]
-    environment: *service-db
+    environment:
+      <<: *service-db
+      AUTH0_DOMAIN: ${AUTH0_DOMAIN:-}
+      AUTH0_MGMT_CLIENT_ID: ${AUTH0_MGMT_CLIENT_ID:-}
+      AUTH0_MGMT_CLIENT_SECRET: ${AUTH0_MGMT_CLIENT_SECRET:-}
+      AUTH0_DB_CONNECTION: ${AUTH0_DB_CONNECTION:-Username-Password-Authentication}
     depends_on: *depends-on-db
     healthcheck:
       <<: *spring-healthcheck

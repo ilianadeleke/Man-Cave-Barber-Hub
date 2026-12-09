@@ -20,6 +20,19 @@ spring:
   flyway:
     schemas: customers
     default-schema: customers
+  messages:
+    # Error messages come from messages.properties / messages_fr.properties, picked by Accept-Language.
+    # Without this, a request in English on a computer set to French would get French messages.
+    fallback-to-system-locale: false
+
+app:
+  auth0:
+    # Auth0 Management API (MCBH-15): creates the Auth0 user at signup and resends the verification email.
+    # Without these, signup and resend return 503.
+    domain: ${AUTH0_DOMAIN:}
+    management-client-id: ${AUTH0_MGMT_CLIENT_ID:}
+    management-client-secret: ${AUTH0_MGMT_CLIENT_SECRET:}
+    database-connection: ${AUTH0_DB_CONNECTION:Username-Password-Authentication}
 
 logging:
   level:

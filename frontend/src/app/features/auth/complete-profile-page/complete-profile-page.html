@@ -1,0 +1,96 @@
+<app-auth-shell>
+  @switch (state()) {
+    @case ('loading') {
+      <p class="subtitle" role="status">{{ 'common.loading' | translate }}</p>
+    }
+
+    @case ('emailTaken') {
+      <h1 class="title">{{ 'auth.completeProfile.emailTakenTitle' | translate }}</h1>
+      <p class="subtitle">
+        {{ 'auth.completeProfile.emailTakenText' | translate: { email: user()?.email } }}
+      </p>
+      <button type="button" class="btn btn-primary btn-block" (click)="logInWithAnotherAccount()">
+        {{ 'auth.completeProfile.logInInstead' | translate }}
+      </button>
+    }
+
+    @case ('error') {
+      <h1 class="title">{{ 'auth.completeProfile.title' | translate }}</h1>
+      <p class="form-error" role="alert">{{ formError() ?? 'auth.errors.generic' | translate }}</p>
+    }
+
+    @default {
+      <h1 class="title">{{ 'auth.completeProfile.title' | translate }}</h1>
+      <p class="subtitle">{{ 'auth.completeProfile.subtitle' | translate }}</p>
+
+      <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="row">
+          <div class="field">
+            <label for="profile-first-name">{{ 'auth.fields.firstName' | translate }}</label>
+            <input
+              id="profile-first-name"
+              type="text"
+              formControlName="firstName"
+              autocomplete="given-name"
+              [attr.aria-invalid]="!!errors().firstName"
+              [attr.aria-describedby]="errors().firstName ? 'profile-first-name-error' : null"
+            />
+            @if (errors().firstName; as error) {
+              <p class="field-error" id="profile-first-name-error">
+                {{ error.text || (error.key | translate: error.params) }}
+              </p>
+            }
+          </div>
+
+          <div class="field">
+            <label for="profile-last-name">{{ 'auth.fields.lastName' | translate }}</label>
+            <input
+              id="profile-last-name"
+              type="text"
+              formControlName="lastName"
+              autocomplete="family-name"
+              [attr.aria-invalid]="!!errors().lastName"
+              [attr.aria-describedby]="errors().lastName ? 'profile-last-name-error' : null"
+            />
+            @if (errors().lastName; as error) {
+              <p class="field-error" id="profile-last-name-error">
+                {{ error.text || (error.key | translate: error.params) }}
+              </p>
+            }
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="profile-email">{{ 'auth.fields.email' | translate }}</label>
+          <input id="profile-email" type="email" [value]="user()?.email ?? ''" readonly />
+        </div>
+
+        <div class="field">
+          <label for="profile-phone">{{ 'auth.fields.phone' | translate }}</label>
+          <input
+            id="profile-phone"
+            type="tel"
+            formControlName="phoneNumber"
+            autocomplete="tel"
+            [placeholder]="'auth.placeholders.phone' | translate"
+            [attr.aria-invalid]="!!errors().phoneNumber"
+            [attr.aria-describedby]="errors().phoneNumber ? 'profile-phone-error' : null"
+          />
+          @if (errors().phoneNumber; as error) {
+            <p class="field-error" id="profile-phone-error">
+              {{ error.text || (error.key | translate: error.params) }}
+            </p>
+          }
+        </div>
+
+        @if (formError(); as errorKey) {
+          <p class="form-error" role="alert">{{ errorKey | translate }}</p>
+        }
+
+        <button type="submit" class="btn btn-primary btn-block" [disabled]="submitting()">
+          {{ (submitting() ? 'common.saving' : 'auth.completeProfile.submit') | translate }}
+        </button>
+      </form>
+    }
+  }
+</app-auth-shell>
