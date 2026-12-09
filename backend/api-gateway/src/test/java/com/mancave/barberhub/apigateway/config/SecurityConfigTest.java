@@ -18,7 +18,8 @@ import static org.springframework.security.test.web.reactive.server.SecurityMock
                 "app.security.enabled=true",
                 // Nothing listens here, so forwarding fails fast instead of hanging.
                 "CUSTOMERS_SERVICE_URL=http://localhost:1",
-                "APPOINTMENTS_SERVICE_URL=http://localhost:1"
+                "APPOINTMENTS_SERVICE_URL=http://localhost:1",
+                "BILLING_SERVICE_URL=http://localhost:1"
         })
 @AutoConfigureWebTestClient
 class SecurityConfigTest {
@@ -97,5 +98,36 @@ class SecurityConfigTest {
                 .post().uri("/api/v1/appointments/holds")
                 .exchange()
                 .expectStatus().isForbidden();
+    }
+
+    @Test
+    void billingSettings_withoutToken_isUnauthorized() {
+        webTestClient.get().uri("/api/v1/invoices/settings")
+                .exchange()
+                .expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void billingSettings_asBarber_isForbidden() {
+        webTestClient.mutateWith(user("BARBER", true))
+                .put().uri("/api/v1/invoices/settings")
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
+    @Test
+    void billingSettings_asCustomer_isForbidden() {
+        webTestClient.mutateWith(user("CUSTOMER", true))
+                .get().uri("/api/v1/invoices/settings")
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
+    @Test
+    void billingSettings_asAdmin_isAllowed() {
+        webTestClient.mutateWith(user("ADMIN", true))
+                .put().uri("/api/v1/invoices/settings")
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
     }
 }
