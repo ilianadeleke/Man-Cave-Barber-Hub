@@ -30,11 +30,24 @@ describe('ErrorService', () => {
   it('keeps the request ID of an AppError', () => {
     service.show({
       status: 500,
-      code: 'UNEXPECTED',
       messageKey: 'errors.unexpected',
+      message: null,
       fieldErrors: {},
       requestId: 'abc',
     });
     expect(service.notices()[0].requestId).toBe('abc');
+  });
+
+  it('does not show the same server message twice at once', () => {
+    const conflict = {
+      status: 409,
+      messageKey: 'errors.conflict',
+      message: 'This record already exists.',
+      fieldErrors: {},
+      requestId: null,
+    };
+    service.show(conflict);
+    service.show({ ...conflict, requestId: 'other' });
+    expect(service.notices().length).toBe(1);
   });
 });

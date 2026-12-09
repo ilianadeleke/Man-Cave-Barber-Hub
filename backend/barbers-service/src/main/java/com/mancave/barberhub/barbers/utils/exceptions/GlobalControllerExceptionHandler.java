@@ -1,8 +1,12 @@
 package com.mancave.barberhub.barbers.utils.exceptions;
 
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.MDC;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -21,21 +25,24 @@ import java.util.Map;
 
 @Slf4j
 @RestControllerAdvice
+@RequiredArgsConstructor
 public class GlobalControllerExceptionHandler {
+
+    private final MessageSource messageSource;
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<HttpErrorInfo> handleNotFound(NotFoundException ex, HttpServletRequest request) {
-        return build(HttpStatus.NOT_FOUND, ex.getCode(), request, ex.getMessage());
+        return build(HttpStatus.NOT_FOUND, request, ex.getMessage(), null);
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<HttpErrorInfo> handleNoResource(NoResourceFoundException ex, HttpServletRequest request) {
-        return build(HttpStatus.NOT_FOUND, ErrorCodes.NOT_FOUND, request, "No endpoint for this path");
+        return build(HttpStatus.NOT_FOUND, request, "error.request.notFound", null);
     }
 
     @ExceptionHandler(InvalidInputException.class)
     public ResponseEntity<HttpErrorInfo> handleInvalidInput(InvalidInputException ex, HttpServletRequest request) {
-        return build(HttpStatus.UNPROCESSABLE_ENTITY, ex.getCode(), request, ex.getMessage());
+        return build(HttpStatus.UNPROCESSABLE_ENTITY, request, ex.getMessage(), null);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -43,60 +50,66 @@ public class GlobalControllerExceptionHandler {
         Map<String, String> fieldErrors = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors()
                 .forEach(e -> fieldErrors.putIfAbsent(e.getField(), e.getDefaultMessage()));
-
-        HttpStatus status = HttpStatus.UNPROCESSABLE_ENTITY;
-        log.warn("{} {} on {} {}: invalid fields {}", status.value(), ErrorCodes.VALIDATION_FAILED,
-                request.getMethod(), request.getRequestURI(), fieldErrors.keySet());
-        HttpErrorInfo body = new HttpErrorInfo(ZonedDateTime.now(), status.value(), ErrorCodes.VALIDATION_FAILED,
-                request.getRequestURI(), "Some fields are invalid", fieldErrors, currentRequestId());
-        return ResponseEntity.status(status).body(body);
-    }
-
-    @ExceptionHandler(ConflictException.class)
-    public ResponseEntity<HttpErrorInfo> handleConflict(ConflictException ex, HttpServletRequest request) {
-        return build(HttpStatus.CONFLICT, ex.getCode(), request, ex.getMessage());
-    }
-
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<HttpErrorInfo> handleDataIntegrity(DataIntegrityViolationException ex,
-                                                             HttpServletRequest request) {
-        log.warn("Data integrity violation on {} {}: {}", request.getMethod(), request.getRequestURI(),
-                ex.getMostSpecificCause().getMessage());
-        return build(HttpStatus.CONFLICT, ErrorCodes.CONFLICT, request, "The data conflicts with existing data");
-    }
-
-    @ExceptionHandler(ConcurrencyFailureException.class)
-    public ResponseEntity<HttpErrorInfo> handleConcurrency(ConcurrencyFailureException ex, HttpServletRequest request) {
-        return build(HttpStatus.CONFLICT, ErrorCodes.CONFLICT, request, "The data was changed by someone else");
+        return build(HttpStatus.UNPROCESSABLE_ENTITY, request, "error.validation.invalidFields", fieldErrors);
     }
 
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
-    public ResponseEntity<HttpErrorInfo> handleMalformed(Exception ex, HttpServletRequest request) {
-        return build(HttpStatus.BAD_REQUEST, ErrorCodes.MALFORMED_REQUEST, request, "The request could not be read");
+    public ResponseEntity<HttpErrorInfo> handleUnreadableBody(Exception ex, HttpServletRequest request) {
+        return build(HttpStatus.UNPROCESSABLE_ENTITY, request, "error.request.invalidBody", null);
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<HttpErrorInfo> handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex,
                                                                 HttpServletRequest request) {
-        return build(HttpStatus.METHOD_NOT_ALLOWED, ErrorCodes.METHOD_NOT_ALLOWED, request, ex.getMessage());
+        return build(HttpStatus.METHOD_NOT_ALLOWED, request, "error.request.methodNotAllowed", null);
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<HttpErrorInfo> handleConflict(ConflictException ex, HttpServletRequest request) {
+        Map<String, String> fieldErrors = ex.getField() == null ? null : Map.of(ex.getField(), translate(ex.getMessage()));
+        return build(HttpStatus.CONFLICT, request, ex.getMessage(), fieldErrors);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<HttpErrorInfo> handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
+        log.warn("Data integrity violation on {} {} (constraint: {})", request.getMethod(), request.getRequestURI(),
+                constraintName(ex));
+        return build(HttpStatus.CONFLICT, request, "error.conflict.duplicate", null);
+    }
+
+    @ExceptionHandler(ConcurrencyFailureException.class)
+    public ResponseEntity<HttpErrorInfo> handleConcurrency(ConcurrencyFailureException ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, request, "error.conflict.changed", null);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<HttpErrorInfo> handleUnexpected(Exception ex, HttpServletRequest request) {
-        log.error("500 {} on {} {}", ErrorCodes.UNEXPECTED, request.getMethod(), request.getRequestURI(), ex);
-        HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
-        return ResponseEntity.status(status).body(HttpErrorInfo.of(status.value(), ErrorCodes.UNEXPECTED,
-                request.getRequestURI(), "Something went wrong. Please try again.", currentRequestId()));
+        log.error("Unexpected error on {} {}", request.getMethod(), request.getRequestURI(), ex);
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, request, "error.unexpected", null);
     }
 
-    private ResponseEntity<HttpErrorInfo> build(HttpStatus status, String code, HttpServletRequest request,
-                                                String message) {
-        log.warn("{} {} on {} {}: {}", status.value(), code, request.getMethod(), request.getRequestURI(), message);
-        return ResponseEntity.status(status)
-                .body(HttpErrorInfo.of(status.value(), code, request.getRequestURI(), message, currentRequestId()));
+    private ResponseEntity<HttpErrorInfo> build(HttpStatus status, HttpServletRequest request,
+                                                String messageKey, Map<String, String> fieldErrors) {
+        if (status.is4xxClientError()) {
+            log.warn("{} on {} {}: {}", status.value(), request.getMethod(), request.getRequestURI(), messageKey);
+        }
+        HttpErrorInfo body = new HttpErrorInfo(ZonedDateTime.now(), status.value(), request.getRequestURI(),
+                translate(messageKey), fieldErrors == null ? Map.of() : fieldErrors,
+                MDC.get(RequestIdLoggingFilter.REQUEST_ID_KEY));
+        return ResponseEntity.status(status).body(body);
     }
 
-    private static String currentRequestId() {
-        return MDC.get(RequestIdLoggingFilter.REQUEST_ID_KEY);
+    private String translate(String keyOrText) {
+        if (keyOrText == null) {
+            return null;
+        }
+        return messageSource.getMessage(keyOrText, null, keyOrText, LocaleContextHolder.getLocale());
+    }
+
+    private static String constraintName(DataIntegrityViolationException ex) {
+        if (ex.getCause() instanceof ConstraintViolationException violation && violation.getConstraintName() != null) {
+            return violation.getConstraintName();
+        }
+        return "unknown";
     }
 }

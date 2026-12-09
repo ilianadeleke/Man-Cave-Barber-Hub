@@ -1,19 +1,19 @@
 package com.mancave.barberhub.analytics.utils.exceptions;
 
+import lombok.Getter;
+
+
+@Getter
 public class ConflictException extends RuntimeException {
 
-    private final String code;
+    private final String field;
 
     public ConflictException(String message) {
-        this(ErrorCodes.CONFLICT, message);
+        this(message, null);
     }
 
-    public ConflictException(String code, String message) {
+    public ConflictException(String message, String field) {
         super(message);
-        this.code = code;
-    }
-
-    public String getCode() {
-        return code;
+        this.field = field;
     }
 }

@@ -1,55 +1,55 @@
 import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { isAppError, newRequestId, shortReference, toAppError } from './app-error';
+import { newRequestId, shortReference, toAppError } from './app-error';
 
 describe('toAppError', () => {
-  it('reads the code, field errors and request ID from a service error', () => {
+  it('keeps the message and field errors translated by the service', () => {
     const error = new HttpErrorResponse({
-      status: 422,
+      status: 409,
       headers: new HttpHeaders({ 'X-Request-Id': 'from-header' }),
       error: {
-        status: 422,
-        code: 'VALIDATION_FAILED',
-        message: 'Some fields are invalid',
-        fieldErrors: { email: 'must be a well-formed email address' },
+        status: 409,
+        path: '/api/v1/customers/signup',
+        message: 'An account already uses this email address.',
+        fieldErrors: { email: 'An account already uses this email address.' },
         requestId: 'from-body',
       },
     });
 
     const appError = toAppError(error, 'sent-id');
 
-    expect(appError.code).toBe('VALIDATION_FAILED');
-    expect(appError.messageKey).toBe('errors.validationFailed');
-    expect(appError.fieldErrors).toEqual({ email: 'must be a well-formed email address' });
+    expect(appError.message).toBe('An account already uses this email address.');
+    expect(appError.messageKey).toBe('errors.conflict');
+    expect(appError.fieldErrors).toEqual({ email: 'An account already uses this email address.' });
     expect(appError.requestId).toBe('from-header');
   });
 
-  it('uses the request ID we sent when the server could not be reached', () => {
+  it('uses our own message when the server could not be reached', () => {
     const appError = toAppError(new HttpErrorResponse({ status: 0 }), 'sent-id');
 
-    expect(appError.code).toBe('NETWORK');
+    expect(appError.message).toBeNull();
     expect(appError.messageKey).toBe('errors.network');
     expect(appError.requestId).toBe('sent-id');
   });
 
-  it('falls back on the status for gateway errors without a code', () => {
+  it('uses our own message for gateway errors, which have no translated message', () => {
     const appError = toAppError(
       new HttpErrorResponse({ status: 503, error: { error: 'Service Unavailable' } }),
     );
 
-    expect(appError.code).toBe('UNAVAILABLE');
+    expect(appError.message).toBeNull();
     expect(appError.messageKey).toBe('errors.unavailable');
   });
 
-  it('uses the status message for an unknown feature code', () => {
-    const appError = toAppError(new HttpErrorResponse({ status: 409, error: { code: 'NEW_CODE' } }));
+  it('uses our own message for server errors, which tells the user what to do next', () => {
+    const appError = toAppError(
+      new HttpErrorResponse({
+        status: 500,
+        error: { message: 'Something went wrong. Please try again.', fieldErrors: {} },
+      }),
+    );
 
-    expect(appError.code).toBe('NEW_CODE');
-    expect(appError.messageKey).toBe('errors.conflict');
-  });
-
-  it('is recognised by isAppError', () => {
-    expect(isAppError(toAppError(new HttpErrorResponse({ status: 500 })))).toBe(true);
-    expect(isAppError(new Error('x'))).toBe(false);
+    expect(appError.message).toBeNull();
+    expect(appError.messageKey).toBe('errors.unexpected');
   });
 });
 

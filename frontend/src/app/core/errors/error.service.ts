@@ -4,6 +4,7 @@ import { AppError } from './app-error';
 export interface ErrorNotice {
   id: number;
   messageKey: string;
+  message: string | null;
   requestId: string | null;
 }
 
@@ -17,13 +18,14 @@ export class ErrorService {
   readonly notices = this.list.asReadonly();
 
   show(error: AppError | string): void {
-    const messageKey = typeof error === 'string' ? error : error.messageKey;
-    const requestId = typeof error === 'string' ? null : error.requestId;
-    if (this.list().some((notice) => notice.messageKey === messageKey)) return;
+    const notice =
+      typeof error === 'string'
+        ? { messageKey: error, message: null, requestId: null }
+        : { messageKey: error.messageKey, message: error.message, requestId: error.requestId };
+    const text = notice.message ?? notice.messageKey;
+    if (this.list().some((n) => (n.message ?? n.messageKey) === text)) return;
 
-    this.list.update((notices) =>
-      [...notices, { id: this.nextId++, messageKey, requestId }].slice(-MAX_NOTICES),
-    );
+    this.list.update((notices) => [...notices, { id: this.nextId++, ...notice }].slice(-MAX_NOTICES));
   }
 
   dismiss(id: number): void {

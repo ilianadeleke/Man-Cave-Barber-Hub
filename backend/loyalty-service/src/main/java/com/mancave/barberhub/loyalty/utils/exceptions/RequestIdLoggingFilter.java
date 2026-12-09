@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 public class RequestIdLoggingFilter extends OncePerRequestFilter {
 
     public static final String REQUEST_ID_HEADER = "X-Request-Id";
-    public static final String USER_ID_HEADER = "X-User-Id";
+    public static final String USER_ID_HEADER = "X-User-Sub";
     public static final String REQUEST_ID_KEY = "requestId";
     public static final String USER_ID_KEY = "userId";
     public static final String ANONYMOUS = "anonymous";

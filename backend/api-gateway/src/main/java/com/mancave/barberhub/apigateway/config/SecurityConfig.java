@@ -50,6 +50,8 @@ public class SecurityConfig {
 
                 .pathMatchers(HttpMethod.POST, "/api/v1/customers/signup").permitAll()
 
+                .pathMatchers(HttpMethod.POST, "/api/v1/client-errors").permitAll()
+
                 .pathMatchers("/api/v1/customers/me", "/api/v1/customers/me/**").hasRole(CUSTOMER)
 
                 .pathMatchers(HttpMethod.POST, "/api/v1/appointments/holds", "/api/v1/appointments")

@@ -24,11 +24,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req.clone({ setHeaders: { [REQUEST_ID_HEADER]: requestId } })).pipe(
     catchError((error: unknown) => {
-      if (!(error instanceof HttpErrorResponse)) return throwError(() => error);
-
-      const appError = toAppError(error, requestId);
-      if (!req.context.get(SILENT_ERRORS)) errors.show(appError);
-      return throwError(() => appError);
+      if (error instanceof HttpErrorResponse && !req.context.get(SILENT_ERRORS)) {
+        errors.show(toAppError(error, requestId));
+      }
+      return throwError(() => error);
     }),
   );
 };

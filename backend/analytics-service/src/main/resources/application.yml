@@ -20,6 +20,8 @@ spring:
   flyway:
     schemas: analytics
     default-schema: analytics
+  messages:
+    fallback-to-system-locale: false
 
 logging:
   level:

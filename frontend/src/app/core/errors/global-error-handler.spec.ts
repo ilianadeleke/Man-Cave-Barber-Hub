@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ErrorService } from './error.service';
@@ -35,13 +35,7 @@ describe('GlobalErrorHandler', () => {
   });
 
   it('ignores API errors, which the interceptor already showed', () => {
-    handler.handleError({
-      status: 404,
-      code: 'NOT_FOUND',
-      messageKey: 'errors.notFound',
-      fieldErrors: {},
-      requestId: null,
-    });
+    handler.handleError(new HttpErrorResponse({ status: 404 }));
 
     expect(errors.notices()).toEqual([]);
     backend.expectNone('/api/v1/client-errors');

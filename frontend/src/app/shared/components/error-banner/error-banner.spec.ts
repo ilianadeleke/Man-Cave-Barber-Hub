@@ -5,8 +5,8 @@ import { ErrorBanner } from './error-banner';
 
 const saveFailed: AppError = {
   status: 500,
-  code: 'UNEXPECTED',
   messageKey: 'errors.unexpected',
+  message: null,
   fieldErrors: {},
   requestId: '3f2b8c1e-0000-4000-8000-000000000001',
 };
@@ -41,6 +41,18 @@ describe('ErrorBanner', () => {
     const alert: HTMLElement = fixture.nativeElement.querySelector('[role="alert"]');
     expect(alert.textContent).toContain('Something went wrong.');
     expect(alert.textContent).toContain('Reference: 3F2B8C1E');
+  });
+
+  it('shows the message translated by the server when there is one', async () => {
+    fixture.componentRef.setInput('error', {
+      ...saveFailed,
+      status: 409,
+      message: 'This record already exists.',
+    });
+    await fixture.whenStable();
+
+    const alert: HTMLElement = fixture.nativeElement.querySelector('[role="alert"]');
+    expect(alert.textContent).toContain('This record already exists.');
   });
 
   it('tells the parent when the user closes it', async () => {

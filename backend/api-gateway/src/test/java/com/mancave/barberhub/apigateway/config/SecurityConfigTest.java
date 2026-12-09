@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.web.reactive.server.SecurityMockServerConfigurers;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -42,6 +43,15 @@ class SecurityConfigTest {
                 .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
     }
 
+
+    @Test
+    void clientErrorReport_withoutToken_isAllowed() {
+        webTestClient.post().uri("/api/v1/client-errors")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue("{\"message\":\"test crash\",\"url\":\"/\"}")
+                .exchange()
+                .expectStatus().isAccepted();
+    }
 
     @Test
     void customersMe_withoutToken_isUnauthorized() {

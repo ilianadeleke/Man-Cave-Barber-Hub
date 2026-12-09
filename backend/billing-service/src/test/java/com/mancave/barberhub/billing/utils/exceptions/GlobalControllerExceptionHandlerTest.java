@@ -3,7 +3,9 @@ package com.mancave.barberhub.billing.utils.exceptions;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -29,16 +31,23 @@ class GlobalControllerExceptionHandlerTest {
     private static final String REQUEST_ID = "3f2b8c1e-0000-4000-8000-000000000001";
 
     private final MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new ThrowingController())
-            .setControllerAdvice(new GlobalControllerExceptionHandler())
+            .setControllerAdvice(new GlobalControllerExceptionHandler(messageSource()))
             .addFilters(new RequestIdLoggingFilter())
             .build();
 
+    private static ResourceBundleMessageSource messageSource() {
+        ResourceBundleMessageSource messageSource = new ResourceBundleMessageSource();
+        messageSource.setBasename("messages");
+        messageSource.setDefaultEncoding("UTF-8");
+        messageSource.setFallbackToSystemLocale(false);
+        return messageSource;
+    }
+
     @Test
-    void notFound_returns404WithCodeAndRequestId() throws Exception {
+    void notFound_returns404WithRequestId() throws Exception {
         mockMvc.perform(get("/test/not-found").header("X-Request-Id", REQUEST_ID))
                 .andExpect(status().isNotFound())
                 .andExpect(header().string("X-Request-Id", REQUEST_ID))
-                .andExpect(jsonPath("$.code").value("NOT_FOUND"))
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.path").value("/test/not-found"))
                 .andExpect(jsonPath("$.requestId").value(REQUEST_ID));
@@ -46,53 +55,64 @@ class GlobalControllerExceptionHandlerTest {
 
     @Test
     void unknownPath_returns404InsteadOf500() throws Exception {
-        mockMvc.perform(get("/test/no-resource"))
+        mockMvc.perform(get("/test/no-resource").header("Accept-Language", "en"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+                .andExpect(jsonPath("$.message").value("This page or resource does not exist."));
     }
 
     @Test
-    void invalidInput_keepsTheFeatureSpecificCode() throws Exception {
-        mockMvc.perform(get("/test/invalid"))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.code").value("PRICE_TOO_LOW"));
+    void messages_followAcceptLanguage() throws Exception {
+        mockMvc.perform(get("/test/boom").header("Accept-Language", "fr"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.message").value("Une erreur est survenue. Veuillez réessayer."));
     }
 
     @Test
     void validation_returnsFieldErrors() throws Exception {
-        mockMvc.perform(post("/test/validate").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"\"}"))
+        mockMvc.perform(post("/test/validate").header("Accept-Language", "en")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"\"}"))
                 .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.message").value("Some fields are invalid."))
                 .andExpect(jsonPath("$.fieldErrors.name").exists());
     }
 
     @Test
-    void malformedJson_returns400() throws Exception {
-        mockMvc.perform(post("/test/validate").contentType(MediaType.APPLICATION_JSON).content("{not json"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
+    void malformedJson_returns422() throws Exception {
+        mockMvc.perform(post("/test/validate").header("Accept-Language", "en")
+                        .contentType(MediaType.APPLICATION_JSON).content("{not json"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value("The request is invalid."));
     }
 
     @Test
-    void conflict_returns409() throws Exception {
-        mockMvc.perform(get("/test/conflict"))
+    void conflictOnAField_returns409WithTheFieldError() throws Exception {
+        mockMvc.perform(get("/test/conflict").header("Accept-Language", "en"))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("SLOT_TAKEN"));
+                .andExpect(jsonPath("$.message").value("This record already exists."))
+                .andExpect(jsonPath("$.fieldErrors.name").value("This record already exists."));
     }
 
     @Test
     void dataIntegrityViolation_returns409WithoutSqlDetails() throws Exception {
-        mockMvc.perform(get("/test/integrity"))
+        mockMvc.perform(get("/test/integrity").header("Accept-Language", "en"))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("CONFLICT"))
+                .andExpect(jsonPath("$.message").value("This record already exists."))
                 .andExpect(content().string(not(containsString("duplicate key"))));
     }
 
     @Test
-    void unexpected_returns500WithGenericMessage() throws Exception {
-        mockMvc.perform(get("/test/boom"))
+    void concurrentEdit_returns409() throws Exception {
+        mockMvc.perform(get("/test/concurrent").header("Accept-Language", "en"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(
+                        "This was changed by someone else in the meantime. Refresh the page and try again."));
+    }
+
+    @Test
+    void unexpected_returns500WithoutDetails() throws Exception {
+        mockMvc.perform(get("/test/boom").header("Accept-Language", "en"))
                 .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.code").value("UNEXPECTED"))
+                .andExpect(jsonPath("$.message").value("Something went wrong. Please try again."))
                 .andExpect(content().string(not(containsString("secret detail"))));
     }
 
@@ -125,23 +145,23 @@ class GlobalControllerExceptionHandlerTest {
             throw new NoResourceFoundException(HttpMethod.GET, "test/no-resource");
         }
 
-        @GetMapping("/test/invalid")
-        void invalid() {
-            throw new InvalidInputException("PRICE_TOO_LOW", "Price must be above 0");
-        }
-
         @PostMapping("/test/validate")
         void validate(@Valid @RequestBody NameRequest request) {
         }
 
         @GetMapping("/test/conflict")
         void conflict() {
-            throw new ConflictException("SLOT_TAKEN", "Slot already booked");
+            throw new ConflictException("error.conflict.duplicate", "name");
         }
 
         @GetMapping("/test/integrity")
         void integrity() {
             throw new DataIntegrityViolationException("ERROR: duplicate key value violates unique constraint");
+        }
+
+        @GetMapping("/test/concurrent")
+        void concurrent() {
+            throw new OptimisticLockingFailureException("Row was updated by another transaction");
         }
 
         @GetMapping("/test/boom")

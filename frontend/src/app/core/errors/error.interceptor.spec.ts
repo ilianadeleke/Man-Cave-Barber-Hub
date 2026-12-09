@@ -1,7 +1,11 @@
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpErrorResponse,
+  provideHttpClient,
+  withInterceptors,
+} from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { AppError } from './app-error';
 import { errorInterceptor, silentErrors } from './error.interceptor';
 import { ErrorService } from './error.service';
 
@@ -40,30 +44,35 @@ describe('errorInterceptor', () => {
     req.flush({});
   });
 
-  it('shows a toast and gives the caller an AppError', () => {
-    let received: AppError | undefined;
-    http.post('/api/v1/appointments', {}).subscribe({ error: (e: AppError) => (received = e) });
+  it('shows a toast and passes the original HttpErrorResponse on', () => {
+    let received: unknown;
+    http.get('/api/v1/services/42').subscribe({ error: (e) => (received = e) });
 
-    const req = backend.expectOne('/api/v1/appointments');
+    const req = backend.expectOne('/api/v1/services/42');
     const sentId = req.request.headers.get('X-Request-Id');
-    req.flush({ code: 'NOT_FOUND' }, { status: 404, statusText: 'Not Found' });
+    req.flush(
+      { message: 'Service not found.', fieldErrors: {} },
+      { status: 404, statusText: 'Not Found' },
+    );
 
-    expect(received?.messageKey).toBe('errors.notFound');
-    expect(received?.requestId).toBe(sentId);
-    expect(errors.notices().map((n) => n.messageKey)).toEqual(['errors.notFound']);
+    expect(received).toBeInstanceOf(HttpErrorResponse);
+    expect((received as HttpErrorResponse).status).toBe(404);
+    expect(errors.notices()).toEqual([
+      expect.objectContaining({ message: 'Service not found.', requestId: sentId }),
+    ]);
   });
 
   it('does not show a toast when the caller asked for silentErrors()', () => {
-    let received: AppError | undefined;
+    let received: unknown;
     http
-      .post('/api/v1/appointments', {}, { context: silentErrors() })
-      .subscribe({ error: (e: AppError) => (received = e) });
+      .post('/api/v1/customers/signup', {}, { context: silentErrors() })
+      .subscribe({ error: (e) => (received = e) });
 
     backend
-      .expectOne('/api/v1/appointments')
-      .flush({ code: 'UNEXPECTED' }, { status: 500, statusText: 'Server Error' });
+      .expectOne('/api/v1/customers/signup')
+      .flush({ message: 'x', fieldErrors: {} }, { status: 409, statusText: 'Conflict' });
 
-    expect(received?.code).toBe('UNEXPECTED');
+    expect(received).toBeInstanceOf(HttpErrorResponse);
     expect(errors.notices()).toEqual([]);
   });
 });

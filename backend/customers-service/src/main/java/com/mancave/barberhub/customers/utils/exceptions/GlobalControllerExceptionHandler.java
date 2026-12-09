@@ -3,15 +3,21 @@ package com.mancave.barberhub.customers.utils.exceptions;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.exception.ConstraintViolationException;
+import org.slf4j.MDC;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.ZonedDateTime;
 import java.util.LinkedHashMap;
@@ -28,6 +34,11 @@ public class GlobalControllerExceptionHandler {
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<HttpErrorInfo> handleNotFound(NotFoundException ex, HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, request, ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<HttpErrorInfo> handleNoResource(NoResourceFoundException ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, request, "error.request.notFound", null);
     }
 
     @ExceptionHandler(InvalidInputException.class)
@@ -51,9 +62,15 @@ public class GlobalControllerExceptionHandler {
     }
 
     // Malformed JSON or an unknown enum value (e.g. "preferredLanguage": "DE").
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<HttpErrorInfo> handleUnreadableBody(HttpMessageNotReadableException ex, HttpServletRequest request) {
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<HttpErrorInfo> handleUnreadableBody(Exception ex, HttpServletRequest request) {
         return build(HttpStatus.UNPROCESSABLE_ENTITY, request, "error.request.invalidBody", null);
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<HttpErrorInfo> handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex,
+                                                                HttpServletRequest request) {
+        return build(HttpStatus.METHOD_NOT_ALLOWED, request, "error.request.methodNotAllowed", null);
     }
 
     @ExceptionHandler(ConflictException.class)
@@ -65,9 +82,14 @@ public class GlobalControllerExceptionHandler {
     // Two identical requests at the same time: the database unique constraints stop the second one.
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<HttpErrorInfo> handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
-        log.warn("Data integrity violation on {} {}: {}", request.getMethod(), request.getRequestURI(),
-                ex.getMostSpecificCause().getMessage());
+        log.warn("Data integrity violation on {} {} (constraint: {})", request.getMethod(), request.getRequestURI(),
+                constraintName(ex));
         return build(HttpStatus.CONFLICT, request, "error.conflict.duplicate", null);
+    }
+
+    @ExceptionHandler(ConcurrencyFailureException.class)
+    public ResponseEntity<HttpErrorInfo> handleConcurrency(ConcurrencyFailureException ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, request, "error.conflict.changed", null);
     }
 
     @ExceptionHandler(UnauthorizedException.class)
@@ -94,10 +116,12 @@ public class GlobalControllerExceptionHandler {
 
     private ResponseEntity<HttpErrorInfo> build(HttpStatus status, HttpServletRequest request,
                                                 String messageKey, Map<String, String> fieldErrors) {
-        String message = translate(messageKey);
-        log.debug("Returning {} for {}: {}", status, request.getRequestURI(), message);
+        if (status.is4xxClientError()) {
+            log.warn("{} on {} {}: {}", status.value(), request.getMethod(), request.getRequestURI(), messageKey);
+        }
         HttpErrorInfo body = new HttpErrorInfo(ZonedDateTime.now(), status.value(), request.getRequestURI(),
-                message, fieldErrors == null ? Map.of() : fieldErrors);
+                translate(messageKey), fieldErrors == null ? Map.of() : fieldErrors,
+                MDC.get(RequestIdLoggingFilter.REQUEST_ID_KEY));
         return ResponseEntity.status(status).body(body);
     }
 
@@ -106,5 +130,12 @@ public class GlobalControllerExceptionHandler {
             return null;
         }
         return messageSource.getMessage(keyOrText, null, keyOrText, LocaleContextHolder.getLocale());
+    }
+
+    private static String constraintName(DataIntegrityViolationException ex) {
+        if (ex.getCause() instanceof ConstraintViolationException violation && violation.getConstraintName() != null) {
+            return violation.getConstraintName();
+        }
+        return "unknown";
     }
 }

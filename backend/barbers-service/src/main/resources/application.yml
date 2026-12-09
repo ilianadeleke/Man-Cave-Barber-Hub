@@ -20,6 +20,8 @@ spring:
   flyway:
     schemas: barbers
     default-schema: barbers
+  messages:
+    fallback-to-system-locale: false
 
 logging:
   level:

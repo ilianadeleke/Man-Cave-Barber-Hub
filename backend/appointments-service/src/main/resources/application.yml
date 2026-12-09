@@ -20,6 +20,8 @@ spring:
   flyway:
     schemas: appointments
     default-schema: appointments
+  messages:
+    fallback-to-system-locale: false
 
 logging:
   level:

@@ -1,7 +1,7 @@
 @if (error(); as err) {
   <div class="banner" role="alert">
     <div class="text">
-      <p class="message">{{ err.messageKey | translate }}</p>
+      <p class="message">{{ err.message ?? (err.messageKey | translate) }}</p>
       @if (reference(); as ref) {
         <p class="reference">{{ 'errors.reference' | translate: { ref } }}</p>
       }

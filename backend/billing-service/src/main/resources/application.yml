@@ -20,6 +20,8 @@ spring:
   flyway:
     schemas: billing
     default-schema: billing
+  messages:
+    fallback-to-system-locale: false
 
 logging:
   level:

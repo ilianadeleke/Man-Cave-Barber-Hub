@@ -1,7 +1,7 @@
-import { HttpBackend, HttpClient } from '@angular/common/http';
+import { HttpBackend, HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ErrorHandler, Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { REQUEST_ID_HEADER, isAppError, newRequestId } from './app-error';
+import { REQUEST_ID_HEADER, newRequestId } from './app-error';
 import { ErrorService } from './error.service';
 
 const MAX_REPORTS_PER_MINUTE = 5;
@@ -15,7 +15,7 @@ export class GlobalErrorHandler implements ErrorHandler {
   handleError(error: unknown): void {
     console.error(error);
 
-    if (isAppError(error)) return;
+    if (error instanceof HttpErrorResponse) return;
 
     this.errors.show('errors.unexpected');
     this.report(error);

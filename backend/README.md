@@ -62,8 +62,8 @@ com.mancave.barberhub.<service>
 └── utils/exceptions    exceptions + GlobalControllerExceptionHandler (same error format in every service)
 ```
 
-Errors: throw `NotFoundException`, `InvalidInputException` or `ConflictException` (optionally with a code
-such as `"SLOT_TAKEN"`) and let the handler build the response. See [`docs/error-handling.md`](../docs/error-handling.md).
+Errors: throw `NotFoundException`, `InvalidInputException` or `ConflictException` with a message key from
+`messages.properties` / `messages_fr.properties`, and let the handler build the response. See [`docs/error-handling.md`](../docs/error-handling.md).
 
 A service only reads and writes **its own schema**. If it needs data owned by another service, call
 that service's API (by ID), never its tables.
@@ -136,7 +136,7 @@ Signup and resend call the Auth0 Management API, so customers-service needs `AUT
 `AUTH0_MGMT_CLIENT_ID` and `AUTH0_MGMT_CLIENT_SECRET` (an M2M app with the `create:users`, `delete:users`
 and `update:users` scopes, see `.env.example`). Without them, these endpoints return 503.
 
-Error messages are in English and French: customers-service picks `messages.properties` or
+Error messages are in English and French: every service picks `messages.properties` or
 `messages_fr.properties` from the `Accept-Language` header the frontend sends.
 
 **Where the `CUSTOMER` role comes from.** The roles, `email` and `email_verified` claims are added by an
