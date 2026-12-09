@@ -1,5 +1,6 @@
 import { authGuardFn } from '@auth0/auth0-angular';
 import { routes } from './app.routes';
+import { adminGuard } from './core/auth/admin.guard';
 import { emailVerifiedGuard } from './core/auth/email-verified.guard';
 
 describe('routes', () => {
@@ -16,5 +17,11 @@ describe('routes', () => {
 
   it('keeps the sign-up page public', () => {
     expect(route('signup').canActivate).toBeUndefined();
+  });
+
+  it('lets only logged-in admins open the admin pages, settings included', () => {
+    const admin = route('admin');
+    expect(admin.canActivate).toEqual([authGuardFn, adminGuard]);
+    expect(admin.children!.map((child) => child.path)).toEqual(['', 'settings']);
   });
 });

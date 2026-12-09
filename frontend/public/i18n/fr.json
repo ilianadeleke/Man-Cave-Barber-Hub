@@ -10,7 +10,8 @@
     "admin": "Tableau de bord administrateur",
     "signup": "Créer un compte",
     "completeProfile": "Compléter votre profil",
-    "verifyEmail": "Vérifier votre courriel"
+    "verifyEmail": "Vérifier votre courriel",
+    "settings": "Paramètres"
   },
   "nav": {
     "home": "Accueil",
@@ -36,7 +37,13 @@
     "switchToLabel": "Switch to English"
   },
   "admin": {
-    "title": "Tableau de bord administrateur"
+    "title": "Tableau de bord administrateur",
+    "nav": {
+      "label": "Menu administrateur",
+      "section": "Admin",
+      "dashboard": "Tableau de bord",
+      "settings": "Paramètres"
+    }
   },
   "backups": {
     "title": "Sauvegardes",
@@ -122,6 +129,99 @@
     "errors": {
       "generic": "Une erreur est survenue. Veuillez réessayer.",
       "unavailable": "Nous n'arrivons pas à joindre nos serveurs pour le moment. Veuillez réessayer dans quelques minutes."
+    }
+  },
+  "settings": {
+    "title": "Paramètres",
+    "subtitle": "Gérez le fonctionnement de votre salon.",
+    "billing": {
+      "title": "Facturation",
+      "description": "Factures, taxes et partage des commissions."
+    },
+    "invoices": {
+      "title": "Factures",
+      "description": "Les informations de facturation du salon, imprimées sur chaque facture."
+    }
+  },
+  "billing": {
+    "sections": {
+      "business": "Entreprise",
+      "address": "Adresse de facturation",
+      "taxes": "Taxes",
+      "split": "Partage des commissions",
+      "invoice": "Facture"
+    },
+    "fields": {
+      "businessName": "Nom de l’entreprise",
+      "email": "Courriel de facturation",
+      "phone": "Téléphone",
+      "street": "Adresse",
+      "city": "Ville",
+      "province": "Province ou territoire",
+      "postalCode": "Code postal",
+      "gstNumber": "Numéro de TPS",
+      "qstNumber": "Numéro de TVQ",
+      "gstRate": "Taux de TPS (%)",
+      "qstRate": "Taux de TVQ (%)",
+      "barberPercentage": "Part du barbier (%)",
+      "shopPercentage": "Part du salon (%)",
+      "invoicePrefix": "Préfixe des numéros de facture",
+      "invoiceNote": "Note au bas des factures (facultatif)"
+    },
+    "hints": {
+      "gstNumber": "Par exemple 123456789RT0001",
+      "qstNumber": "Par exemple 1234567890TQ0001",
+      "rates": "Taux du Québec : TPS 5 %, TVQ 9,975 %.",
+      "split": "Utilisé pour les barbiers qui n’ont pas leur propre taux dans Employés. Le salon reçoit le reste.",
+      "invoicePrefix": "Les factures seront numérotées comme INV-1049."
+    },
+    "provinces": {
+      "AB": "Alberta",
+      "BC": "Colombie-Britannique",
+      "MB": "Manitoba",
+      "NB": "Nouveau-Brunswick",
+      "NL": "Terre-Neuve-et-Labrador",
+      "NS": "Nouvelle-Écosse",
+      "NT": "Territoires du Nord-Ouest",
+      "NU": "Nunavut",
+      "ON": "Ontario",
+      "PE": "Île-du-Prince-Édouard",
+      "QC": "Québec",
+      "SK": "Saskatchewan",
+      "YT": "Yukon"
+    },
+    "errors": {
+      "phone": "Entrez un numéro de téléphone valide, par exemple 514-555-0123.",
+      "province": "Choisissez une province ou un territoire.",
+      "postalCode": "Entrez un code postal valide, par exemple H2X 1Y4.",
+      "gstNumber": "Entrez un numéro de TPS comme 123456789RT0001 (9 chiffres, RT, 4 chiffres).",
+      "qstNumber": "Entrez un numéro de TVQ comme 1234567890TQ0001 (10 chiffres, TQ, 4 chiffres).",
+      "rate": "Entrez un taux entre 0 et 100, avec au plus 3 décimales.",
+      "percentage": "Entrez un pourcentage entre 0 et 100, avec au plus 2 décimales.",
+      "invoicePrefix": "Utilisez jusqu’à 10 lettres, chiffres ou tirets.",
+      "invalid": "Certains champs ne sont pas valides. Vérifiez les champs en surbrillance.",
+      "load": "Impossible de charger les informations de facturation. Actualisez la page pour réessayer.",
+      "save": "Impossible d’enregistrer les informations de facturation. Réessayez dans un moment."
+    },
+    "save": "Enregistrer les informations de facturation",
+    "saved": "Informations de facturation enregistrées.",
+    "unsaved": "Vous avez des modifications non enregistrées. L’aperçu montre les informations enregistrées.",
+    "firstTime": "Aucune information de facturation pour l’instant. Remplissez le formulaire et enregistrez-le pour voir un aperçu de facture.",
+    "preview": {
+      "title": "Aperçu de la facture",
+      "caption": "Une facture type pour une coupe à 35,00 $, avec les informations enregistrées.",
+      "invoice": "Facture {{number}}",
+      "date": "Date",
+      "sampleItem": "Coupe de cheveux (exemple)",
+      "subtotal": "Sous-total",
+      "gst": "TPS ({{rate}} %)",
+      "qst": "TVQ ({{rate}} %)",
+      "total": "Total",
+      "gstNumber": "No de TPS {{number}}",
+      "qstNumber": "No de TVQ {{number}}",
+      "splitTitle": "Partage des commissions (non imprimé sur la facture)",
+      "barberShare": "Barbier {{rate}} %",
+      "shopShare": "Salon {{rate}} %"
     }
   }
 }

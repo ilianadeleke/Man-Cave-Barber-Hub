@@ -7,6 +7,7 @@ import { AboutPage } from './features/about/about-page/about-page';
 import { ContactPage } from './features/contact/contact-page/contact-page';
 import { BookingPage } from './features/booking/booking-page/booking-page';
 import { LoginPage } from './features/auth/login-page/login-page';
+import { adminGuard } from './core/auth/admin.guard';
 import { emailVerifiedGuard } from './core/auth/email-verified.guard';
 
 export const routes: Routes = [
@@ -24,8 +25,23 @@ export const routes: Routes = [
   { path: 'login', component: LoginPage, title: 'titles.login' },
   {
     path: 'admin',
-    loadComponent: () => import('./features/admin/admin-dashboard').then((m) => m.AdminDashboard),
-    title: 'titles.admin',
+    loadComponent: () =>
+      import('./features/admin/admin-layout/admin-layout').then((m) => m.AdminLayout),
+    canActivate: [authGuardFn, adminGuard],
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/admin/admin-dashboard').then((m) => m.AdminDashboard),
+        title: 'titles.admin',
+      },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./features/admin/settings/settings-page').then((m) => m.SettingsPage),
+        title: 'titles.settings',
+      },
+    ],
   },
   {
     path: 'signup',
