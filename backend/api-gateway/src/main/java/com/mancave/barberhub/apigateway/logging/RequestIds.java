@@ -7,6 +7,7 @@ public final class RequestIds {
 
     public static final String REQUEST_ID_HEADER = "X-Request-Id";
     public static final String ANONYMOUS = "anonymous";
+    public static final String REQUEST_ID_ATTRIBUTE = RequestIds.class.getName() + ".requestId";
 
     private static final Pattern SAFE_ID = Pattern.compile("[A-Za-z0-9._@|:-]{1,128}");
 

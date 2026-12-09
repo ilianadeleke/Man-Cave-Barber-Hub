@@ -9,6 +9,13 @@ import { ErrorService } from './error.service';
 const MAX_REPORTS_PER_MINUTE = 5;
 const V8_FRAME = /^\s+at\s/;
 const FIREFOX_FRAME = /^[^\s@]*@\S+:\d+:\d+$/;
+const AUTH0_SESSION_ERRORS = new Set([
+  'login_required',
+  'consent_required',
+  'interaction_required',
+  'missing_refresh_token',
+  'invalid_grant',
+]);
 
 @Injectable()
 export class GlobalErrorHandler implements ErrorHandler {
@@ -21,6 +28,11 @@ export class GlobalErrorHandler implements ErrorHandler {
     console.error(error);
 
     if (error instanceof HttpErrorResponse) return;
+
+    if (isAuth0SessionError(error)) {
+      this.errors.show('errors.sessionExpired');
+      return;
+    }
 
     this.errors.show('errors.unexpected');
     this.report(error);
@@ -64,6 +76,12 @@ export class GlobalErrorHandler implements ErrorHandler {
       return null;
     }
   }
+}
+
+function isAuth0SessionError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null || !('error' in error)) return false;
+  const code = (error as { error: unknown }).error;
+  return typeof code === 'string' && AUTH0_SESSION_ERRORS.has(code);
 }
 
 function stackFrames(error: Error): string | null {

@@ -1,6 +1,9 @@
 package com.mancave.barberhub.apigateway.logging;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
@@ -14,6 +17,7 @@ import java.net.UnknownHostException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@ExtendWith(OutputCaptureExtension.class)
 class UnreachableServiceGlobalFilterTest {
 
     private final UnreachableServiceGlobalFilter filter = new UnreachableServiceGlobalFilter();
@@ -39,6 +43,17 @@ class UnreachableServiceGlobalFilterTest {
     @Test
     void stoppedContainerName_becomes503() {
         expect503(new RuntimeException(new UnknownHostException("customers-service")));
+    }
+
+    @Test
+    void timeouts_arePassedOnAndLogged(CapturedOutput output) {
+        ResponseStatusException timeout = new ResponseStatusException(HttpStatus.GATEWAY_TIMEOUT);
+        GatewayFilterChain chain = ex -> Mono.error(timeout);
+
+        StepVerifier.create(filter.filter(exchange, chain))
+                .expectErrorMatches(error -> error == timeout)
+                .verify();
+        assertThat(output.getOut()).contains("504 on GET /api/v1/customers/me");
     }
 
     @Test

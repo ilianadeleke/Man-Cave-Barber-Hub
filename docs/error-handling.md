@@ -26,6 +26,8 @@ To find what happened for a user: ask for the reference shown in the message, th
 
 ## The error body (every service)
 
+Errors made by the gateway itself (404 for an unknown route, 503 when a service is down, 504 when it doesn't answer in time) use Spring Boot's format instead: `{ timestamp, path, status, error, requestId }`, with our request ID. 401 and 403 from the gateway have an empty body. The frontend shows its own message for all of these.
+
 ```json
 {
   "timestamp": "2026-12-08T14:02:11.123-05:00",
@@ -47,7 +49,9 @@ To find what happened for a user: ask for the reference shown in the message, th
 | Duplicate value, i.e. a unique constraint (automatic) | 409 |
 | Any other database constraint: NOT NULL, foreign key, value too long (automatic) | 500 (it's a bug); logged as ERROR with the SQL state, constraint and code location |
 | Other Spring request errors: wrong `Content-Type`, missing parameter or header, `ResponseStatusException` (automatic) | their own 4xx status |
-| Two people saved the same record at once (automatic) | 409 |
+| Two people saved the same record at once, i.e. an optimistic lock (automatic) | 409 |
+| A database lock timeout or deadlock (automatic) | 500, with the stack trace |
+| The browser disconnected before the answer was sent (automatic) | nothing sent, logged at DEBUG |
 | Unknown path (automatic) | 404, logged at DEBUG |
 | Anything else (automatic) | 500, stack trace only in the log |
 
@@ -115,15 +119,34 @@ Log IDs, not names, emails, phone numbers or form contents (Quebec Law 25). The 
 
 **Gateway (`logging/`)**
 - `RequestIdWebFilter` (a `WebFilter` that runs before Spring Security): keeps the `X-Request-Id` the frontend sent (or makes one), forwards it and returns it on every response. When the gateway answers with an error itself (not a service's answer), it logs the status, path and request ID.
-- `UnreachableServiceGlobalFilter`: when a service is down (connection refused, or its container name doesn't resolve), the gateway answers **503** instead of Spring Cloud Gateway's default 500, so the frontend shows "unavailable, try again in a few minutes".
+- `UnreachableServiceGlobalFilter`: when a service is down (connection refused, or its container name doesn't resolve), the gateway answers **503** instead of Spring Cloud Gateway's default 500, so the frontend shows "unavailable, try again in a few minutes". It also logs a **504** when a service doesn't answer within the gateway's 30-second response timeout (`spring.cloud.gateway.httpclient` in the gateway's `application.yml`; connect timeout 5 seconds).
+- `GatewayErrorAttributes`: puts our request ID (not Spring's internal one) in the body of errors the gateway makes itself.
 - `ClientErrorController` (`POST /api/v1/client-errors`): writes browser errors to the gateway log with the time, user and request ID. The user is known when they're logged in, because the report sends their access token. Fields are cut to a fixed length and all control and line-separator characters are removed, so one report is one log line. It's open before login (`SecurityConfig`), since crashes can happen on public pages.
 - `CorsConfig` exposes `X-Request-Id` so the frontend can read it.
 
 **Frontend (`core/errors/`, `shared/components/`)**
 - `toAppError()` turns an `HttpErrorResponse` into what the toast and banner show: the service's `message` for a 4xx error from a service, otherwise our own message key from the status.
 - `errorInterceptor`: only touches calls to `environment.apiUrl`, and runs after Auth0's interceptor.
-- `ErrorService`: the same message is never shown twice at once, and at most 3 are shown. Messages stay until the user closes them.
+- `ErrorService`: the same message is never shown twice at once (a duplicate is dropped, with its reference), and at most 3 are shown. Messages stay until the user closes them.
+- `GlobalErrorHandler` also recognises Auth0 session errors (`login_required`, `missing_refresh_token`, `invalid_grant`…, e.g. a refresh token that expired): it shows "Your session has expired" and sends no crash report.
+- `<app-error-banner>` is a building block for forms; no page uses it yet.
 - `GlobalErrorHandler`: skips `HttpErrorResponse` (the interceptor handled it). Reports go through `HttpBackend`, so a failed report can't trigger another one; the access token is added by hand when the user is logged in. At most 5 per minute, and only the page path, the error name and the stack frames are sent.
+
+## Known limits
+
+These are known and accepted for now; each one has a reason or an owner.
+
+| Limit | Why / follow-up |
+|---|---|
+| `POST /api/v1/client-errors` has no server-side rate limit | The browser sends at most 5 reports a minute and each field is cut to a fixed length. A per-IP limit needs Redis (Spring Cloud Gateway's limiter) or a custom counter. Follow-up ticket. |
+| The gateway logs a refused request (401/403) with its request ID, but not the user | Spring Security answers before the logging filter can see who the user is. A 401 has no user anyway. |
+| A 401 shows "Your session has expired. Please log in again." | Even for someone who never logged in. To be agreed with AUTH-03 (MCBH-46, session timeout), which will redirect to login. |
+| With `SECURITY_ENABLED=false`, the user in the logs is whatever `X-User-Sub` the client sent | Development only. Deployment must set `SECURITY_ENABLED=true` (see `.env.example`). The services' ports are also published on the host in `docker-compose.yml`, so the gateway can be bypassed; follow-up `conf/` ticket to bind them to `127.0.0.1`. |
+| Unexpected 500 errors are logged with the full stack trace | Exception messages from libraries could contain data. Don't put personal data in exception messages you throw (rule 4). |
+| The request ID is kept per thread (logging MDC) | Work on another thread (`@Async`, `CompletableFuture`, scheduled jobs) logs without it. Copy the MDC into the task if you add async work. |
+| Some general messages from MCBH-15 don't say what to do next ("The request is invalid.", "This record already exists.") | Wording to agree with the customers-service owner. |
+| A wrong parameter type (e.g. a non-UUID in a path) returns 422, like an unreadable body | Kept from MCBH-15 for consistency. |
+| The error handler, filter and tests are copied in all 7 services | Each service is built on its own in Docker. A shared `common-errors` module would stop the copies drifting apart. Follow-up ticket. |
 
 ## Where things are
 

@@ -26,6 +26,7 @@ public class RequestIdWebFilter implements WebFilter {
                 .headers(headers -> headers.set(RequestIds.REQUEST_ID_HEADER, requestId))
                 .build();
         ServerWebExchange withRequestId = exchange.mutate().request(request).build();
+        withRequestId.getAttributes().put(RequestIds.REQUEST_ID_ATTRIBUTE, requestId);
 
         withRequestId.getResponse().getHeaders().set(RequestIds.REQUEST_ID_HEADER, requestId);
         withRequestId.getResponse().beforeCommit(() -> {

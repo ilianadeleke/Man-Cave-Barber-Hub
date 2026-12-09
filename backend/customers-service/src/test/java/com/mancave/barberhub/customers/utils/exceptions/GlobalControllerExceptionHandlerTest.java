@@ -8,6 +8,7 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import java.io.IOException;
 import java.sql.SQLException;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -159,6 +161,20 @@ class GlobalControllerExceptionHandlerTest {
     }
 
     @Test
+    void lockTimeout_isA500NotSomeoneElsesChange() throws Exception {
+        mockMvc.perform(get("/test/lock-timeout").header("Accept-Language", "en"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.message").value("Something went wrong. Please try again."));
+    }
+
+    @Test
+    void clientDisconnect_isNotLoggedAsAnError(CapturedOutput output) throws Exception {
+        mockMvc.perform(get("/test/client-gone"));
+
+        assertThat(output.getOut()).doesNotContain("Unexpected error on GET /test/client-gone");
+    }
+
+    @Test
     void unexpected_returns500WithoutDetails() throws Exception {
         mockMvc.perform(get("/test/boom").header("Accept-Language", "en"))
                 .andExpect(status().isInternalServerError())
@@ -228,6 +244,16 @@ class GlobalControllerExceptionHandlerTest {
         @GetMapping("/test/concurrent")
         void concurrent() {
             throw new OptimisticLockingFailureException("Row was updated by another transaction");
+        }
+
+        @GetMapping("/test/lock-timeout")
+        void lockTimeout() {
+            throw new CannotAcquireLockException("lock timeout");
+        }
+
+        @GetMapping("/test/client-gone")
+        void clientGone() throws IOException {
+            throw new IOException("Broken pipe");
         }
 
         @GetMapping("/test/boom")

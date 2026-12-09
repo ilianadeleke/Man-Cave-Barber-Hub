@@ -21,12 +21,17 @@ public class UnreachableServiceGlobalFilter implements GlobalFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        return chain.filter(exchange).onErrorMap(UnreachableServiceGlobalFilter::isUnreachable, ex -> {
-            log.warn("503 on {} {}: service unreachable [requestId={}]", exchange.getRequest().getMethod(),
-                    exchange.getRequest().getPath(),
-                    exchange.getRequest().getHeaders().getFirst(RequestIds.REQUEST_ID_HEADER));
-            return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Service unavailable", ex);
-        });
+        return chain.filter(exchange)
+                .onErrorMap(UnreachableServiceGlobalFilter::isUnreachable, ex -> {
+                    log.warn("503 on {} {}: service unreachable [requestId={}]", exchange.getRequest().getMethod(),
+                            exchange.getRequest().getPath(),
+                            exchange.getRequest().getHeaders().getFirst(RequestIds.REQUEST_ID_HEADER));
+                    return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Service unavailable", ex);
+                })
+                .doOnError(UnreachableServiceGlobalFilter::isTimeout, ex ->
+                        log.warn("504 on {} {}: service did not answer in time [requestId={}]",
+                                exchange.getRequest().getMethod(), exchange.getRequest().getPath(),
+                                exchange.getRequest().getHeaders().getFirst(RequestIds.REQUEST_ID_HEADER)));
     }
 
     static boolean isUnreachable(Throwable error) {
@@ -36,6 +41,11 @@ public class UnreachableServiceGlobalFilter implements GlobalFilter, Ordered {
             }
         }
         return false;
+    }
+
+    static boolean isTimeout(Throwable error) {
+        return error instanceof ResponseStatusException statusException
+                && statusException.getStatusCode().value() == HttpStatus.GATEWAY_TIMEOUT.value();
     }
 
     @Override

@@ -7,8 +7,8 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.MDC;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
-import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -20,11 +20,14 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import java.io.EOFException;
 import java.sql.SQLException;
 import java.time.ZonedDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 
 
 @Slf4j
@@ -34,6 +37,8 @@ public class GlobalControllerExceptionHandler {
 
     private static final String UNIQUE_VIOLATION = "23505";
     private static final String APP_PACKAGE = "com.mancave.barberhub";
+    private static final Set<String> CLIENT_GONE = Set.of("ClientAbortException", "AsyncRequestNotUsableException",
+            "AbortedException", "EofException");
 
     private final MessageSource messageSource;
 
@@ -100,8 +105,8 @@ public class GlobalControllerExceptionHandler {
         return respond(HttpStatus.CONFLICT, request, "error.conflict.duplicate", null);
     }
 
-    @ExceptionHandler(ConcurrencyFailureException.class)
-    public ResponseEntity<HttpErrorInfo> handleConcurrency(ConcurrencyFailureException ex, HttpServletRequest request) {
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<HttpErrorInfo> handleConcurrency(OptimisticLockingFailureException ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, request, "error.conflict.changed", null);
     }
 
@@ -123,6 +128,10 @@ public class GlobalControllerExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<HttpErrorInfo> handleUnexpected(Exception ex, HttpServletRequest request) {
+        if (clientDisconnected(ex)) {
+            log.debug("Client disconnected during {} {}", request.getMethod(), request.getRequestURI());
+            return null;
+        }
         HttpStatus status = ex instanceof ErrorResponse errorResponse
                 ? Objects.requireNonNullElse(HttpStatus.resolve(errorResponse.getStatusCode().value()),
                         HttpStatus.INTERNAL_SERVER_ERROR)
@@ -163,6 +172,19 @@ public class GlobalControllerExceptionHandler {
             case METHOD_NOT_ALLOWED -> "error.request.methodNotAllowed";
             default -> "error.request.invalidBody";
         };
+    }
+
+    private static boolean clientDisconnected(Throwable ex) {
+        for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
+            if (cause instanceof EOFException || CLIENT_GONE.contains(cause.getClass().getSimpleName())) {
+                return true;
+            }
+            String message = cause.getMessage() == null ? "" : cause.getMessage().toLowerCase(Locale.ROOT);
+            if (message.contains("broken pipe") || message.contains("connection reset by peer")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String sqlState(Throwable ex) {

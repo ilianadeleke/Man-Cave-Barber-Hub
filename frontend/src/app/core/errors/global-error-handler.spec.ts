@@ -70,6 +70,15 @@ describe('GlobalErrorHandler', () => {
     req.flush(null, { status: 202, statusText: 'Accepted' });
   });
 
+  it('shows "session expired" for an Auth0 session error and sends no crash report', () => {
+    const handler = setUp();
+
+    handler.handleError({ error: 'login_required', error_description: 'Login required' });
+
+    expect(errors.notices()[0].messageKey).toBe('errors.sessionExpired');
+    backend.expectNone('/api/v1/client-errors');
+  });
+
   it('ignores API errors, which the interceptor already showed', () => {
     const handler = setUp();
 

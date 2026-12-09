@@ -49,6 +49,7 @@ class RequestIdWebFilterTest {
 
         assertThat(forwarded.get().getRequest().getHeaders().getFirst("X-Request-Id")).isEqualTo(REQUEST_ID);
         assertThat(exchange.getResponse().getHeaders().getFirst("X-Request-Id")).isEqualTo(REQUEST_ID);
+        assertThat((String) exchange.getAttribute(RequestIds.REQUEST_ID_ATTRIBUTE)).isEqualTo(REQUEST_ID);
     }
 
     @Test
