@@ -18,6 +18,7 @@
 /frontend/src/app/core/auth/ @LazaroEsV
 /frontend/src/app/features/auth/auth-shell/ @LazaroEsV
 /frontend/src/app/features/auth/complete-profile-page/ @LazaroEsV
+/frontend/src/app/features/auth/verify-email-page/ @LazaroEsV
 /frontend/src/app/features/auth/signup-page/ @LazaroEsV
 /frontend/src/app/features/auth/auth-form.css @LazaroEsV
 
