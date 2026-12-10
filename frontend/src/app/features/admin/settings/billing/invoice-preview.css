@@ -1,0 +1,87 @@
+.preview {
+  margin: 0;
+}
+
+h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.caption {
+  margin: 2px 0 var(--space-12);
+  font-size: 13px;
+  color: #55524d;
+}
+
+p {
+  margin: 0;
+}
+
+.invoice {
+  padding: var(--space-24);
+  border: 1px solid #e3dfd8;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  font-size: 13px;
+}
+
+.invoice-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding-bottom: var(--space-16);
+  border-bottom: 1px solid #e3dfd8;
+}
+
+.business,
+.number {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.meta {
+  text-align: right;
+}
+
+table {
+  width: 100%;
+  margin: var(--space-12) 0;
+  border-collapse: collapse;
+}
+
+th {
+  font-weight: 400;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 6px 0;
+}
+
+td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sub th,
+.sub td {
+  border-top: 1px solid #e3dfd8;
+}
+
+.total th,
+.total td {
+  border-top: 2px solid var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.invoice-foot {
+  color: #55524d;
+}
+
+.note {
+  margin-top: var(--space-12);
+  font-style: italic;
+}

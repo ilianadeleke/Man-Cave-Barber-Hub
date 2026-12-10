@@ -1,0 +1,56 @@
+<figure class="preview">
+  <figcaption>
+    <h3 id="invoice-preview-title">{{ 'billing.preview.title' | translate }}</h3>
+    <p class="caption">{{ 'billing.preview.caption' | translate }}</p>
+  </figcaption>
+
+  @let s = settings();
+  @let t = totals();
+  <article class="invoice">
+    <header class="invoice-head">
+      <div>
+        <p class="business">{{ s.businessName }}</p>
+        <p>{{ s.street }}</p>
+        <p>{{ s.city }} ({{ s.province }}) {{ s.postalCode }}</p>
+        <p>{{ phone() }} · {{ s.email }}</p>
+      </div>
+      <div class="meta">
+        <p class="number">{{ 'billing.preview.invoice' | translate: { number: number() } }}</p>
+        <p>{{ 'billing.preview.date' | translate }}: {{ today | localDate: 'longDate' }}</p>
+      </div>
+    </header>
+
+    <table>
+      <tbody>
+        <tr>
+          <th scope="row">{{ 'billing.preview.sampleItem' | translate }}</th>
+          <td>{{ t.subtotal | localCurrency }}</td>
+        </tr>
+        <tr class="sub">
+          <th scope="row">{{ 'billing.preview.subtotal' | translate }}</th>
+          <td>{{ t.subtotal | localCurrency }}</td>
+        </tr>
+        <tr>
+          <th scope="row">{{ 'billing.preview.gst' | translate: { rate: percent(s.gstRate) } }}</th>
+          <td>{{ t.gst | localCurrency }}</td>
+        </tr>
+        <tr>
+          <th scope="row">{{ 'billing.preview.qst' | translate: { rate: percent(s.qstRate) } }}</th>
+          <td>{{ t.qst | localCurrency }}</td>
+        </tr>
+        <tr class="total">
+          <th scope="row">{{ 'billing.preview.total' | translate }}</th>
+          <td>{{ t.total | localCurrency }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <footer class="invoice-foot">
+      <p>{{ 'billing.preview.gstNumber' | translate: { number: s.gstNumber } }}</p>
+      <p>{{ 'billing.preview.qstNumber' | translate: { number: s.qstNumber } }}</p>
+      @if (s.invoiceNote) {
+        <p class="note">{{ s.invoiceNote }}</p>
+      }
+    </footer>
+  </article>
+</figure>

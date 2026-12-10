@@ -17,4 +17,8 @@ describe('routes', () => {
   it('keeps the sign-up page public', () => {
     expect(route('signup').canActivate).toBeUndefined();
   });
+
+  it('has the admin dashboard and settings pages', () => {
+    expect(route('admin').children!.map((child) => child.path)).toEqual(['', 'settings']);
+  });
 });
