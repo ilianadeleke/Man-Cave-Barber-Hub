@@ -93,6 +93,51 @@ class Auth0ManagementClientTest {
     }
 
     @Test
+    void createBarberUser_skipsInitialVerificationEmail() {
+        expectToken();
+        server.expect(requestTo(BASE + "/api/v2/users"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(jsonPath("$.verify_email").value(false))
+                .andRespond(withSuccess("{\"user_id\":\"auth0|barber\"}", MediaType.APPLICATION_JSON));
+        assertThat(client.createUser(ALEX, false)).isEqualTo("auth0|barber");
+        server.verify();
+    }
+
+    @Test
+    void assignRole_sendsConfiguredRoleId() {
+        expectToken();
+        server.expect(requestTo(BASE + "/api/v2/users/auth0%7Cbarber/roles"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(header("Authorization", "Bearer mgmt-token"))
+                .andExpect(jsonPath("$.roles[0]").value("rol_test_barber"))
+                .andRespond(withStatus(HttpStatus.NO_CONTENT));
+        client.assignRole("auth0|barber", "rol_test_barber");
+        server.verify();
+    }
+
+    @Test
+    void assignRole_whenAuth0Refuses_throws() {
+        expectToken();
+        server.expect(requestTo(BASE + "/api/v2/users/auth0%7Cbarber/roles"))
+                .andRespond(withStatus(HttpStatus.FORBIDDEN));
+        assertThatThrownBy(() -> client.assignRole("auth0|barber", "rol_test_barber"))
+                .isInstanceOf(ExternalServiceException.class);
+        server.verify();
+    }
+
+    @Test
+    void sendPasswordSetupEmail_requestsEmailFromAuthenticationApi() {
+        server.expect(requestTo(BASE + "/dbconnections/change_password"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(jsonPath("$.client_id").value("spa-test"))
+                .andExpect(jsonPath("$.email").value("alex@mail.com"))
+                .andExpect(jsonPath("$.connection").value(Auth0Properties.DEFAULT_DATABASE_CONNECTION))
+                .andRespond(withSuccess("Email requested", MediaType.TEXT_PLAIN));
+        client.sendPasswordSetupEmail("alex@mail.com", "spa-test");
+        server.verify();
+    }
+
+    @Test
     void createUser_whenAuth0AlreadyHasTheEmail_throwsConflictOnEmail() {
         expectToken();
         server.expect(requestTo(BASE + "/api/v2/users"))

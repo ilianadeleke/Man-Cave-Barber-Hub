@@ -30,11 +30,18 @@ const mockAuth = {
   ...mock,
   loginWithRedirect: () => { location.assign('/login'); return of(undefined); },
 };
-// No backend or Auth0 requests from this test build. Translation assets are local.
+// No real backend or Auth0 requests from this test build. The e2e proxy is empty.
+// SHOP-02 routes below are allowed only to the local server for Playwright interception.
 const mockHttp: HttpInterceptorFn = (request, next) => {
   const url = new URL(request.url, location.origin);
   if (url.origin === location.origin && url.pathname === '/api/v1/backups/latest' && request.method === 'GET') {
     return of(new HttpResponse({ status: 200, body: null }));
+  }
+  if (url.origin === location.origin && (
+    (request.method === 'GET' && ['/api/v1/services', '/api/v1/barbers', '/api/v1/barbers/active'].includes(url.pathname)) ||
+    (request.method === 'POST' && url.pathname === '/api/v1/barbers')
+  )) {
+    return next(request);
   }
   if (url.origin === location.origin && url.pathname.startsWith('/i18n/') && request.method === 'GET') {
     return next(request);

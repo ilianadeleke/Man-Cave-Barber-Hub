@@ -58,11 +58,12 @@ describe('routes', () => {
     expect(canAccess('/admin/services', null)).toBe(false);
   });
 
-  it('has the admin dashboard, settings and services pages', () => {
+  it('has the admin dashboard, settings, services and employees pages', () => {
     expect(route('admin').children!.map((child) => child.path)).toEqual([
       '',
       'settings',
       'services',
+      'employees',
     ]);
   });
 
@@ -77,5 +78,11 @@ describe('routes', () => {
     const settings = route('admin').children!.find((child) => child.path === 'settings');
 
     expect(settings?.canActivate).toEqual([authGuardFn, roleGuard]);
+  });
+
+  it('protects the employee management child route', () => {
+    const employees = route('admin').children!.find((child) => child.path === 'employees');
+    expect(employees?.canActivate).toContain(authGuardFn);
+    expect(employees?.canActivate).toContain(roleGuard);
   });
 });

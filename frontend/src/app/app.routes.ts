@@ -29,8 +29,7 @@ const pages: Routes = [
     path: 'admin',
     loadComponent: () =>
       import('./features/admin/admin-layout/admin-layout').then((m) => m.AdminLayout),
-    // TODO: add canActivate: [authGuardFn, adminGuard] once the login page is done.
-    // Until then the admin pages are open in the browser; the gateway still checks ADMIN when security is on.
+    // Admin routes are protected by withPageAccess.
     children: [
       {
         path: '',
@@ -51,6 +50,14 @@ const pages: Routes = [
             (m) => m.ManageServicesPage,
           ),
         title: 'titles.adminServices',
+      },
+      {
+        path: 'employees',
+        loadComponent: () =>
+          import('./features/employees/employee-management/employee-management').then(
+            (m) => m.EmployeeManagement,
+          ),
+        title: 'titles.employees',
       },
     ],
   },

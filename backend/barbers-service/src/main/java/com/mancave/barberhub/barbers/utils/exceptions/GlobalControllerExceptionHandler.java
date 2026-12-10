@@ -40,6 +40,22 @@ public class GlobalControllerExceptionHandler {
             "AbortedException", "EofException");
 
     private final MessageSource messageSource;
+    @ExceptionHandler(EmployeeIntegrationException.class)
+    public ResponseEntity<HttpErrorInfo> handleEmployeeIntegration(EmployeeIntegrationException ex, HttpServletRequest request) {
+        return build(HttpStatus.SERVICE_UNAVAILABLE, request, ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(DuplicateBarberException.class)
+    public ResponseEntity<HttpErrorInfo> handleDuplicateBarber(
+            DuplicateBarberException ex,
+            HttpServletRequest request) {
+        return build(
+                HttpStatus.CONFLICT,
+                request,
+                ex.getMessage(),
+                null
+        );
+    }
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<HttpErrorInfo> handleNotFound(NotFoundException ex, HttpServletRequest request) {

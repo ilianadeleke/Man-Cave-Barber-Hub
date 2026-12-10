@@ -17,5 +17,6 @@ export class AdminLayout {
   readonly links = [
     { label: 'admin.nav.dashboard', path: '/admin' },
     { label: 'admin.nav.services', path: '/admin/services' },
+    { label: 'admin.nav.employees', path: '/admin/employees' },
   ];
 }
