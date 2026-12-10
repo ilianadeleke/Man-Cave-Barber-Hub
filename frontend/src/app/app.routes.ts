@@ -8,6 +8,8 @@ import { BookingPage } from './features/booking/booking-page/booking-page';
 import { LoginPage } from './features/auth/login-page/login-page';
 import { emailVerifiedGuard } from './core/auth/email-verified.guard';
 import { withPageAccess } from './core/auth/role.guard';
+import { postLoginGuard } from './core/auth/post-login.guard';
+
 
 const pages: Routes = [
   { path: '', component: HomePage, title: 'titles.home' },
@@ -15,6 +17,7 @@ const pages: Routes = [
   { path: 'barbers', component: BarbersPage, title: 'titles.barbers' },
   { path: 'about', component: AboutPage, title: 'titles.about' },
   { path: 'contact', component: ContactPage, title: 'titles.contact' },
+  { path: 'welcome', canActivate: [postLoginGuard], children: [] },
   {
     path: 'book',
     component: BookingPage,
