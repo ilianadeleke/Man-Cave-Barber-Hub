@@ -44,6 +44,14 @@ const pages: Routes = [
           import('./features/admin/settings/settings-page').then((m) => m.SettingsPage),
         title: 'titles.settings',
       },
+      {
+        path: 'services',
+        loadComponent: () =>
+          import('./features/admin/manage-services-page/manage-services-page').then(
+            (m) => m.ManageServicesPage,
+          ),
+        title: 'titles.adminServices',
+      },
     ],
   },
   {

@@ -1,0 +1,148 @@
+<section class="page">
+  <div class="page-inner">
+    <div class="page-header">
+      <div>
+        <h1 class="title">{{ 'admin.services.title' | translate }}</h1>
+        @if (!loading() && !loadError()) {
+          <p class="subtitle">
+            {{
+              (services().length === 1 ? 'admin.services.countOne' : 'admin.services.countOther')
+                | translate: { count: services().length }
+            }}
+          </p>
+        }
+      </div>
+      <button type="button" class="btn btn-primary add" (click)="openAdd()">
+        {{ 'admin.services.add' | translate }}
+      </button>
+    </div>
+
+    @if (loading()) {
+      <p class="message" role="status">{{ 'common.loading' | translate }}</p>
+    } @else if (loadError(); as errorKey) {
+      <p class="form-error" role="alert">{{ errorKey | translate }}</p>
+    } @else if (services().length === 0) {
+      <p class="message">{{ 'admin.services.empty' | translate }}</p>
+    } @else {
+      <div class="table-card">
+        <table class="table">
+          <thead>
+          <tr>
+            <th scope="col">{{ 'admin.services.columns.service' | translate }}</th>
+            <th scope="col">{{ 'admin.services.columns.category' | translate }}</th>
+            <th scope="col">{{ 'admin.services.columns.price' | translate }}</th>
+            <th scope="col">{{ 'admin.services.columns.duration' | translate }}</th>
+            <th scope="col">{{ 'admin.services.columns.status' | translate }}</th>
+            <th scope="col" class="actions">
+              {{ 'admin.services.columns.actions' | translate }}
+            </th>
+          </tr>
+          </thead>
+          <tbody>
+            @for (service of services(); track service.serviceId) {
+              <tr>
+                <td>
+                  <div class="service">
+                    <div class="thumb" aria-hidden="true"></div>
+                    <div>
+                      <p class="service-name">{{ service.name }}</p>
+                      <p class="service-description">{{ service.description }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ categoryLabels[service.category] | translate }}</td>
+                <td>{{ service.price | localCurrency }}</td>
+                <td>
+                  {{ 'admin.services.minutes' | translate: { count: service.durationMinutes } }}
+                </td>
+                <td>
+                  <span class="badge" [class.badge-hidden]="!service.active">
+                    {{
+                      (service.active
+                          ? 'admin.services.status.active'
+                          : 'admin.services.status.hidden'
+                      ) | translate
+                    }}
+                  </span>
+                </td>
+                <td class="actions">
+                  <button
+                    type="button"
+                    class="action edit"
+                    [attr.aria-label]="
+                      'admin.services.editLabel' | translate: { name: service.name }
+                    "
+                    (click)="openEdit(service)"
+                  >
+                    {{ 'admin.services.edit' | translate }}
+                  </button>
+                  @if (service.active) {
+                    <button
+                      type="button"
+                      class="action delete"
+                      [attr.aria-label]="
+                        'admin.services.deleteLabel' | translate: { name: service.name }
+                      "
+                      (click)="askDeactivate(service)"
+                    >
+                      {{ 'admin.services.delete' | translate }}
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>
+
+@if (formDialog(); as dialog) {
+  <app-service-form-dialog
+    [service]="dialog.service"
+    (saved)="onSaved($event)"
+    (cancelled)="closeForm()"
+  />
+}
+
+@if (toDeactivate(); as service) {
+  <div class="backdrop">
+    <div
+      class="dialog dialog-sm"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="deactivate-title"
+      aria-describedby="deactivate-text"
+      (keydown.escape)="cancelDeactivate()"
+    >
+      <h2 id="deactivate-title" class="dialog-title">
+        {{ 'admin.services.deactivate.title' | translate: { name: service.name } }}
+      </h2>
+      <p id="deactivate-text" class="dialog-text">
+        {{ 'admin.services.deactivate.text' | translate }}
+      </p>
+      @if (deactivateError(); as errorKey) {
+        <p class="form-error" role="alert">{{ errorKey | translate }}</p>
+      }
+      <div class="dialog-actions">
+        <button
+          #cancelDeactivateButton
+          type="button"
+          class="btn btn-secondary"
+          (click)="cancelDeactivate()"
+        >
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger confirm"
+          [disabled]="deactivating()"
+          (click)="confirmDeactivate()"
+        >
+          {{ 'admin.services.deactivate.confirm' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

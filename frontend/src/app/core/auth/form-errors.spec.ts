@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { positive, wholeNumber } from '../catalog/catalog.models';
 import { applyApiFieldErrors, fieldError, generalErrorKey, readApiError } from './form-errors';
 
 describe('form errors', () => {
@@ -15,6 +16,16 @@ describe('form errors', () => {
     const control = new FormControl('short', Validators.minLength(8));
     control.markAsTouched();
     expect(fieldError(control)).toEqual({ key: 'validation.minLength', params: { min: 8 } });
+  });
+
+  it('says when a number must be greater than 0 or whole', () => {
+    const price = new FormControl(0, positive);
+    price.markAsTouched();
+    expect(fieldError(price)).toEqual({ key: 'validation.positive' });
+
+    const duration = new FormControl(30.5, wholeNumber);
+    duration.markAsTouched();
+    expect(fieldError(duration)).toEqual({ key: 'validation.wholeNumber' });
   });
 
   it('reads the field errors of a backend error', () => {

@@ -6,12 +6,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
-import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.server.reactive.ServerHttpRequest;
+import org.springframework.http.server.reactive.ServerHttpRequestDecorator;
 
 import java.util.List;
 
@@ -60,26 +62,35 @@ public class UserHeadersFilter implements GlobalFilter, Ordered {
     }
 
     private ServerWebExchange withUserHeaders(ServerWebExchange exchange, Jwt jwt) {
-        ServerHttpRequest request = exchange.getRequest().mutate()
-                .headers(headers -> {
-                    USER_HEADERS.forEach(headers::remove);
-                    if (jwt == null) {
-                        return; // public endpoint, no user
-                    }
-                    headers.set(USER_SUB, jwt.getSubject());
+        HttpHeaders headers = new HttpHeaders();
+        exchange.getRequest().getHeaders().forEach((name, values) -> {
+            if (USER_HEADERS.stream().noneMatch(name::equalsIgnoreCase)) {
+                headers.addAll(name, values);
+            }
+        });
 
-                    String email = jwt.getClaimAsString(emailClaim);
-                    if (email != null) {
-                        headers.set(USER_EMAIL, email);
-                    }
+        if (jwt != null) {
+            headers.set(USER_SUB, jwt.getSubject());
 
-                    boolean emailVerified = Boolean.TRUE.equals(jwt.getClaimAsBoolean(emailVerifiedClaim));
-                    headers.set(USER_EMAIL_VERIFIED, String.valueOf(emailVerified));
+            String email = jwt.getClaimAsString(emailClaim);
+            if (email != null) {
+                headers.set(USER_EMAIL, email);
+            }
 
-                    List<String> roles = jwt.getClaimAsStringList(rolesClaim);
-                    headers.set(USER_ROLES, roles == null ? "" : String.join(",", roles));
-                })
-                .build();
+            boolean emailVerified = Boolean.TRUE.equals(jwt.getClaimAsBoolean(emailVerifiedClaim));
+            headers.set(USER_EMAIL_VERIFIED, String.valueOf(emailVerified));
+
+            List<String> roles = jwt.getClaimAsStringList(rolesClaim);
+            headers.set(USER_ROLES, roles == null ? "" : String.join(",", roles));
+        }
+
+        HttpHeaders forwarded = HttpHeaders.readOnlyHttpHeaders(headers);
+        ServerHttpRequest request = new ServerHttpRequestDecorator(exchange.getRequest()) {
+            @Override
+            public HttpHeaders getHeaders() {
+                return forwarded;
+            }
+        };
         return exchange.mutate().request(request).build();
     }
 
