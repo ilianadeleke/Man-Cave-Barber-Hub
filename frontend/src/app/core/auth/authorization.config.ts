@@ -3,7 +3,6 @@ export const USER_ROLES = ['CUSTOMER', 'BARBER', 'ADMIN'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 export type PageAccess = 'PUBLIC' | UserRole;
 
-// Every page must have an explicit policy. Unknown paths are denied.
 export const PAGE_ACCESS: Readonly<Record<string, PageAccess>> = Object.freeze({
   '/': 'PUBLIC',
   '/services': 'PUBLIC',
@@ -19,7 +18,7 @@ export const PAGE_ACCESS: Readonly<Record<string, PageAccess>> = Object.freeze({
   '/barber': 'BARBER',
   '/admin': 'ADMIN',
   '/admin/settings': 'ADMIN',
-  // SHOP-02 will register this route after its branch is integrated.
+  '/admin/services': 'ADMIN',
   '/admin/employees': 'ADMIN',
 });
 
@@ -42,7 +41,6 @@ export function dashboardFor(role: UserRole | null): string {
   return role ? DASHBOARDS[role] : '/';
 }
 
-// A valid account has exactly one application role. Missing/ambiguous roles fail closed.
 export function readRole(user: unknown): UserRole | null {
   if (!user || typeof user !== 'object') return null;
   const claim = (user as Record<string, unknown>)[ROLES_CLAIM];
