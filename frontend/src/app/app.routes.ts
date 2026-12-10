@@ -8,6 +8,8 @@ import { BookingPage } from './features/booking/booking-page/booking-page';
 import { LoginPage } from './features/auth/login-page/login-page';
 import { emailVerifiedGuard } from './core/auth/email-verified.guard';
 import { withPageAccess } from './core/auth/role.guard';
+import { postLoginGuard } from './core/auth/post-login.guard';
+
 
 const pages: Routes = [
   { path: '', component: HomePage, title: 'titles.home' },
@@ -15,21 +17,19 @@ const pages: Routes = [
   { path: 'barbers', component: BarbersPage, title: 'titles.barbers' },
   { path: 'about', component: AboutPage, title: 'titles.about' },
   { path: 'contact', component: ContactPage, title: 'titles.contact' },
+  { path: 'welcome', canActivate: [postLoginGuard], children: [] },
   {
     path: 'book',
     component: BookingPage,
     title: 'titles.book',
     canActivate: [emailVerifiedGuard],
   },
-  {
-    path: 'login',
-    component: LoginPage,
-    title: 'titles.login',
-  },
+  { path: 'login', component: LoginPage, title: 'titles.login' },
   {
     path: 'admin',
     loadComponent: () =>
       import('./features/admin/admin-layout/admin-layout').then((m) => m.AdminLayout),
+    // Admin routes are protected by withPageAccess.
     children: [
       {
         path: '',
@@ -42,6 +42,14 @@ const pages: Routes = [
         loadComponent: () =>
           import('./features/admin/settings/settings-page').then((m) => m.SettingsPage),
         title: 'titles.settings',
+      },
+      {
+        path: 'services',
+        loadComponent: () =>
+          import('./features/admin/manage-services-page/manage-services-page').then(
+            (m) => m.ManageServicesPage,
+          ),
+        title: 'titles.adminServices',
       },
       {
         path: 'employees',
@@ -75,14 +83,12 @@ const pages: Routes = [
   },
   {
     path: 'customer',
-    loadComponent: () =>
-      import('./features/customer/customer-dashboard').then((m) => m.CustomerDashboard),
+    loadComponent: () => import('./features/customer/customer-dashboard').then((m) => m.CustomerDashboard),
     title: 'titles.customerDashboard',
   },
   {
     path: 'barber',
-    loadComponent: () =>
-      import('./features/barber/barber-dashboard').then((m) => m.BarberDashboard),
+    loadComponent: () => import('./features/barber/barber-dashboard').then((m) => m.BarberDashboard),
     title: 'titles.barberDashboard',
   },
 ];

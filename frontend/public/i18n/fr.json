@@ -14,6 +14,7 @@
     "customerDashboard": "Tableau de bord client",
     "barberDashboard": "Tableau de bord barbier",
     "settings": "Paramètres",
+    "adminServices": "Services et tarifs",
     "employees": "Employés"
   },
   "nav": {
@@ -24,6 +25,7 @@
     "contact": "Nous joindre",
     "book": "Réserver",
     "login": "Connexion",
+    "signup": "S'inscrire",
     "customerDashboard": "Tableau de bord client",
     "barberDashboard": "Tableau de bord barbier",
     "adminDashboard": "Tableau de bord administrateur"
@@ -48,8 +50,66 @@
       "label": "Menu administrateur",
       "section": "Admin",
       "dashboard": "Tableau de bord",
+      "services": "Services et tarifs",
       "settings": "Paramètres",
       "employees": "Employés"
+    },
+    "services": {
+      "title": "Services et tarifs",
+      "countOne": "{{count}} service · prix avant taxes (TPS 5 % + TVQ 9,975 %)",
+      "countOther": "{{count}} services · prix avant taxes (TPS 5 % + TVQ 9,975 %)",
+      "add": "+ Ajouter un service",
+      "empty": "Aucun service pour le moment. Ajoutez le premier.",
+      "columns": {
+        "service": "Service",
+        "category": "Catégorie",
+        "price": "Prix",
+        "duration": "Durée",
+        "status": "Statut",
+        "actions": "Actions"
+      },
+      "minutes": "{{count}} min",
+      "status": {
+        "active": "Actif",
+        "hidden": "Masqué"
+      },
+      "categories": {
+        "haircut": "Coupe",
+        "beard": "Barbe",
+        "shave": "Rasage",
+        "colour": "Coloration",
+        "kids": "Enfants",
+        "package": "Forfait",
+        "other": "Autre"
+      },
+      "edit": "Modifier",
+      "editLabel": "Modifier {{name}}",
+      "delete": "Supprimer",
+      "deleteLabel": "Supprimer {{name}}",
+      "form": {
+        "addTitle": "Ajouter un service",
+        "editTitle": "Modifier le service",
+        "photo": "Photo",
+        "name": "Nom du service",
+        "namePlaceholder": "ex. Dégradé à blanc",
+        "description": "Description",
+        "descriptionPlaceholder": "Courte phrase affichée aux clients",
+        "category": "Catégorie",
+        "categoryPlaceholder": "Choisir une catégorie",
+        "price": "Prix ($)",
+        "duration": "Durée (min)",
+        "status": "Statut",
+        "addNotice": "Le nouveau service apparaît sur la page de réservation dès qu'il est Actif.",
+        "editNotice": "Les rendez-vous existants gardent leur ancien prix. Le nouveau prix s'applique seulement aux nouvelles réservations.",
+        "hint": "Tous les champs sont obligatoires. Prix > 0 $ · minutes entières > 0.",
+        "add": "Ajouter le service",
+        "save": "Enregistrer"
+      },
+      "deactivate": {
+        "title": "Supprimer « {{name}} » ?",
+        "text": "Il sera retiré de la page de réservation. Les rendez-vous et factures passés le conservent.",
+        "confirm": "Supprimer"
+      }
     }
   },
   "backups": {
@@ -69,7 +129,8 @@
   },
   "common": {
     "loading": "Chargement…",
-    "saving": "Enregistrement…"
+    "saving": "Enregistrement…",
+    "cancel": "Annuler"
   },
   "validation": {
     "required": "Ce champ est obligatoire.",
@@ -77,7 +138,9 @@
     "minLength": "Entrez au moins {{min}} caractères.",
     "maxLength": "Entrez au plus {{max}} caractères.",
     "phone": "Entrez un numéro de téléphone valide, par exemple 514-555-0123.",
-    "invalid": "Cette valeur n'est pas valide."
+    "invalid": "Cette valeur n'est pas valide.",
+    "positive": "Entrez un nombre plus grand que 0.",
+    "wholeNumber": "Entrez un nombre entier."
   },
   "auth": {
     "tabs": {
@@ -136,6 +199,14 @@
     "errors": {
       "generic": "Une erreur est survenue. Veuillez réessayer.",
       "unavailable": "Nous n'arrivons pas à joindre nos serveurs pour le moment. Veuillez réessayer dans quelques minutes."
+    },
+    "login": {
+      "title": "Bon retour",
+      "subtitle": "Connectez-vous pour réserver, voir vos rendez-vous et vos points de fidélité.",
+      "submit": "Se connecter avec un courriel",
+      "failed": "La connexion a échoué. Veuillez réessayer.",
+      "noAccount": "Nouveau client?",
+      "signup": "Créer un compte"
     }
   },
   "errors": {

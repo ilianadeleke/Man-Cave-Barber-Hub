@@ -70,3 +70,15 @@
   .actions { flex-wrap: wrap; gap: 8px; }
   .brand { font-size: 16px; }
 }
+
+.signup-link {
+  color: var(--text-on-dark);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.signup-link:hover,
+.signup-link:focus-visible {
+  color: var(--brand-accent);
+}
+

@@ -11,7 +11,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.reactive.server.SecurityMockServerConfigurers.mockJwt;
-
+import java.util.UUID;
 
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -20,6 +20,7 @@ import static org.springframework.security.test.web.reactive.server.SecurityMock
                 // Nothing listens here, so forwarding fails fast instead of hanging.
                 "CUSTOMERS_SERVICE_URL=http://localhost:1",
                 "APPOINTMENTS_SERVICE_URL=http://localhost:1",
+                "CATALOG_SERVICE_URL=http://localhost:1",
                 "BILLING_SERVICE_URL=http://localhost:1"
         })
 // Forwarding to a closed port is slow on Windows (~2 s per retry), so allow more than the 5 s default.
@@ -150,6 +151,53 @@ class SecurityConfigTest {
                 .exchange()
                 .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
     }
+
+    @Test
+    void listServices_withoutToken_isAllowed() {
+        webTestClient.get().uri("/api/v1/services")
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
+    @Test
+    void listAllServices_withoutToken_isUnauthorized() {
+        webTestClient.get().uri("/api/v1/services/all")
+                .exchange()
+                .expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void listAllServices_asCustomer_isForbidden() {
+        webTestClient.mutateWith(user("CUSTOMER", true))
+                .get().uri("/api/v1/services/all")
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
+    @Test
+    void addService_asBarber_isForbidden() {
+        webTestClient.mutateWith(user("BARBER", true))
+                .post().uri("/api/v1/services")
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
+    @Test
+    void addService_asAdmin_isAllowed() {
+        webTestClient.mutateWith(user("ADMIN", true))
+                .post().uri("/api/v1/services")
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
+    @Test
+    void deactivateService_asCustomer_isForbidden() {
+        webTestClient.mutateWith(user("CUSTOMER", true))
+                .delete().uri("/api/v1/services/" + UUID.randomUUID())
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
     @Test
     void employeeCreation_asCustomer_isForbidden() {
         webTestClient.mutateWith(user("CUSTOMER", true)).post().uri("/api/v1/barbers")
