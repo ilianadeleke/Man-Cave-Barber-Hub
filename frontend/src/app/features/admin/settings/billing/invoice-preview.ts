@@ -4,7 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { LocalCurrencyPipe } from '../../../../shared/pipes/local-currency.pipe';
 import { LocalDatePipe } from '../../../../shared/pipes/local-date.pipe';
-import { ShopBillingSettings } from './billing-settings.models';
+import { ShopBillingSettings, formatPhone } from './billing-settings.models';
 import { calculateInvoice, invoiceNumber } from './invoice-math';
 
 /** Sample service used for the preview: a $35.00 haircut (Figma "Invoice PDF INV-1049"). */
@@ -26,6 +26,7 @@ export class InvoicePreview {
   readonly today = new Date().toISOString();
   readonly totals = computed(() => calculateInvoice(SAMPLE_PRICE, this.settings()));
   readonly number = computed(() => invoiceNumber(this.settings().invoicePrefix, SAMPLE_SEQUENCE));
+  readonly phone = computed(() => formatPhone(this.settings().phone));
 
   /** 9.975 -> "9.975" in English, "9,975" in French. */
   percent(value: number): string {

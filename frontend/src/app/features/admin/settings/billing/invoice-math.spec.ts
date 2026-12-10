@@ -1,7 +1,7 @@
 import { calculateInvoice, invoiceNumber } from './invoice-math';
 
 describe('calculateInvoice', () => {
-  const quebec = { gstRate: 5, qstRate: 9.975, barberPercentage: 60 };
+  const quebec = { gstRate: 5, qstRate: 9.975 };
 
   it('charges GST and QST on the price before tax', () => {
     expect(calculateInvoice(35, quebec)).toEqual({
@@ -9,8 +9,6 @@ describe('calculateInvoice', () => {
       gst: 1.75,
       qst: 3.49, // 3.49125
       total: 40.24,
-      barberShare: 21,
-      shopShare: 14,
     });
   });
 
@@ -20,13 +18,8 @@ describe('calculateInvoice', () => {
     expect(calculateInvoice(45, quebec).qst).toBe(4.49);
   });
 
-  it('gives the shop whatever the barber does not get, so nothing is lost to rounding', () => {
-    const totals = calculateInvoice(33.33, { ...quebec, barberPercentage: 45.5 });
-    expect(totals.barberShare + totals.shopShare).toBeCloseTo(33.33, 10);
-  });
-
   it('handles a shop with no taxes', () => {
-    expect(calculateInvoice(20, { gstRate: 0, qstRate: 0, barberPercentage: 50 }).total).toBe(20);
+    expect(calculateInvoice(20, { gstRate: 0, qstRate: 0 }).total).toBe(20);
   });
 });
 

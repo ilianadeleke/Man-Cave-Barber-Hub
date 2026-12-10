@@ -40,7 +40,6 @@ class ShopBillingSettingsControllerTest {
               "qstNumber": "1234567890TQ0001",
               "gstRate": 5,
               "qstRate": 9.975,
-              "barberPercentage": 60,
               "invoicePrefix": "INV",
               "invoiceNote": "Thank you!"
             }
@@ -54,11 +53,10 @@ class ShopBillingSettingsControllerTest {
 
     private static ShopBillingSettingsResponseDTO saved() {
         return new ShopBillingSettingsResponseDTO(
-                "Man Cave Barber Shop", "owner@mancave.ca", "514-555-0123",
+                "Man Cave Barber Shop", "owner@mancave.ca", "+15145550123",
                 "123 Rue Saint-Denis", "Montréal", "QC", "H2X 1Y4",
                 "123456789RT0001", "1234567890TQ0001",
                 new BigDecimal("5.000"), new BigDecimal("9.975"),
-                new BigDecimal("60.00"), new BigDecimal("40.00"),
                 "INV", "Thank you!", Instant.parse("2026-12-09T21:00:00Z"));
     }
 
@@ -77,7 +75,7 @@ class ShopBillingSettingsControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.gstNumber").value("123456789RT0001"))
                 .andExpect(jsonPath("$.qstRate").value(9.975))
-                .andExpect(jsonPath("$.shopPercentage").value(40.00));
+                .andExpect(jsonPath("$.phone").value("+15145550123"));
     }
 
     @Test
@@ -163,12 +161,24 @@ class ShopBillingSettingsControllerTest {
     }
 
     @Test
-    void put_refusesASplitAbove100() throws Exception {
-        String body = VALID_BODY.replace("\"barberPercentage\": 60", "\"barberPercentage\": 120");
+    void put_refusesAPhoneNumberWithNoDigits() throws Exception {
+        String body = VALID_BODY.replace("514-555-0123", "----------");
+
+        mockMvc.perform(put(URL).contentType(MediaType.APPLICATION_JSON).content(body)
+                        .header("Accept-Language", "en"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.fieldErrors.phone")
+                        .value("Enter a valid phone number, for example 514-555-0123."));
+        verify(settingsService, never()).save(any(), any());
+    }
+
+    @Test
+    void put_refusesAPhoneNumberThatIsTooLong() throws Exception {
+        String body = VALID_BODY.replace("514-555-0123", "+1234567890123456789");
 
         mockMvc.perform(put(URL).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.fieldErrors.barberPercentage").exists());
+                .andExpect(jsonPath("$.fieldErrors.phone").exists());
     }
 
     @Test

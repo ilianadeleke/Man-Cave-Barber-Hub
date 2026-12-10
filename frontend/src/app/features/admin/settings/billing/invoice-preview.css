@@ -85,15 +85,3 @@ td {
   margin-top: var(--space-12);
   font-style: italic;
 }
-
-.split {
-  margin-top: var(--space-12);
-  padding: var(--space-12) var(--space-16);
-  border-radius: var(--radius-md);
-  background: #efe7dc;
-  font-size: 13px;
-}
-
-.split-title {
-  font-weight: 600;
-}

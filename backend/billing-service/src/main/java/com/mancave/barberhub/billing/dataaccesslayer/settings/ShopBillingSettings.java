@@ -12,8 +12,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 /**
- * The shop's billing information (BILL-07). There is only one row: {@link #SINGLETON_ID}.
- * The default commission split applies to barbers who have no rate of their own (UC-10).
+ * The shop's billing information (BILL-07), printed on every invoice. There is only one row: {@link #SINGLETON_ID}.
  */
 @Entity
 @Table(name = "shop_billing_settings")
@@ -44,12 +43,6 @@ public class ShopBillingSettings {
 
     @Column(precision = 6, scale = 3)
     private BigDecimal qstRate;
-
-    @Column(precision = 5, scale = 2)
-    private BigDecimal barberPercentage;
-
-    @Column(precision = 5, scale = 2)
-    private BigDecimal shopPercentage;
 
     private String invoicePrefix;
     private String invoiceNote;

@@ -217,44 +217,6 @@
       </fieldset>
 
       <fieldset>
-        <legend>{{ 'billing.sections.split' | translate }}</legend>
-        <div class="row">
-          <div class="field">
-            <label for="billing-barberPercentage">{{
-              'billing.fields.barberPercentage' | translate
-            }}</label>
-            <input
-              id="billing-barberPercentage"
-              type="number"
-              formControlName="barberPercentage"
-              inputmode="decimal"
-              min="0"
-              max="100"
-              step="0.01"
-              [attr.aria-invalid]="!!errors().barberPercentage"
-              [attr.aria-describedby]="
-                errors().barberPercentage ? 'billing-barberPercentage-error' : null
-              "
-            />
-            @if (errors().barberPercentage; as error) {
-              <p class="field-error" id="billing-barberPercentage-error">
-                {{ error.key | translate: error.params }}
-              </p>
-            }
-          </div>
-          <div class="field">
-            <label for="billing-shopPercentage">{{
-              'billing.fields.shopPercentage' | translate
-            }}</label>
-            <output id="billing-shopPercentage" class="readonly" aria-live="polite">{{
-              shopPercentage() ?? '—'
-            }}</output>
-          </div>
-        </div>
-        <p class="hint">{{ 'billing.hints.split' | translate }}</p>
-      </fieldset>
-
-      <fieldset>
         <legend>{{ 'billing.sections.invoice' | translate }}</legend>
         <div class="field narrow">
           <label for="billing-invoicePrefix">{{

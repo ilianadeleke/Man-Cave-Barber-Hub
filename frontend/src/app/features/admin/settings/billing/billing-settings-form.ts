@@ -5,7 +5,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 import { readApiError } from '../../../../core/auth/form-errors';
 import {
-  BILLING_PHONE_PATTERN,
   DEFAULT_BILLING_VALUES,
   GST_NUMBER_PATTERN,
   INVOICE_PREFIX_PATTERN,
@@ -14,7 +13,9 @@ import {
   QST_NUMBER_PATTERN,
   ShopBillingSettings,
   ShopBillingSettingsRequest,
+  formatPhone,
   maxDecimals,
+  phoneNumber,
 } from './billing-settings.models';
 import { BillingSettingsService } from './billing-settings.service';
 import { InvoicePreview } from './invoice-preview';
@@ -30,7 +31,6 @@ const FORMAT_ERRORS: Partial<Record<FieldName, string>> = {
   qstNumber: 'billing.errors.qstNumber',
   gstRate: 'billing.errors.rate',
   qstRate: 'billing.errors.rate',
-  barberPercentage: 'billing.errors.percentage',
   invoicePrefix: 'billing.errors.invoicePrefix',
 };
 
@@ -62,7 +62,7 @@ export class BillingSettingsForm implements OnInit {
   readonly form = this.fb.group({
     businessName: ['', [Validators.required, Validators.maxLength(100)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
-    phone: ['', [Validators.required, Validators.pattern(BILLING_PHONE_PATTERN)]],
+    phone: ['', [Validators.required, phoneNumber()]],
     street: ['', [Validators.required, Validators.maxLength(150)]],
     city: ['', [Validators.required, Validators.maxLength(80)]],
     province: [DEFAULT_BILLING_VALUES.province, [Validators.required]],
@@ -71,12 +71,6 @@ export class BillingSettingsForm implements OnInit {
     qstNumber: ['', [Validators.required, Validators.pattern(QST_NUMBER_PATTERN)]],
     gstRate: this.fb.control<number | null>(DEFAULT_BILLING_VALUES.gstRate, this.rate),
     qstRate: this.fb.control<number | null>(DEFAULT_BILLING_VALUES.qstRate, this.rate),
-    barberPercentage: this.fb.control<number | null>(null, [
-      Validators.required,
-      Validators.min(0),
-      Validators.max(100),
-      maxDecimals(2),
-    ]),
     invoicePrefix: [
       DEFAULT_BILLING_VALUES.invoicePrefix,
       [Validators.required, Validators.pattern(INVOICE_PREFIX_PATTERN)],
@@ -97,13 +91,6 @@ export class BillingSettingsForm implements OnInit {
   readonly dirty = computed(() => {
     this.formState();
     return this.form.dirty;
-  });
-
-  /** The shop gets whatever the barber does not. */
-  readonly shopPercentage = computed(() => {
-    this.formState();
-    const barber = this.form.controls.barberPercentage;
-    return barber.valid && barber.value !== null ? +(100 - barber.value).toFixed(2) : null;
   });
 
   readonly errors = computed(() => {
@@ -163,8 +150,12 @@ export class BillingSettingsForm implements OnInit {
 
   private show(settings: ShopBillingSettings): void {
     this.settings.set(settings);
-    const { shopPercentage, updatedAt, ...values } = settings;
-    this.form.reset({ ...values, invoiceNote: values.invoiceNote ?? '' });
+    const { updatedAt, ...values } = settings;
+    this.form.reset({
+      ...values,
+      phone: formatPhone(values.phone),
+      invoiceNote: values.invoiceNote ?? '',
+    });
   }
 
   private toRequest(): ShopBillingSettingsRequest {
@@ -173,7 +164,6 @@ export class BillingSettingsForm implements OnInit {
       ...v,
       gstRate: v.gstRate!,
       qstRate: v.qstRate!,
-      barberPercentage: v.barberPercentage!,
       invoiceNote: v.invoiceNote.trim() || null,
     };
   }

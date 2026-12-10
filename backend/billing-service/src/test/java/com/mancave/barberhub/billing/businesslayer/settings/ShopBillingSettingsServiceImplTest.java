@@ -32,7 +32,7 @@ class ShopBillingSettingsServiceImplTest {
                 "123 Rue Saint-Denis", "Montréal", "qc", "h2x1y4",
                 "123456789 rt 0001", "1234567890tq0001",
                 new BigDecimal("5"), new BigDecimal("9.975"),
-                new BigDecimal("60"), "inv", "  ");
+                "inv", "  ");
     }
 
     @BeforeEach
@@ -57,6 +57,7 @@ class ShopBillingSettingsServiceImplTest {
 
         assertThat(saved.businessName()).isEqualTo("Man Cave Barber Shop");
         assertThat(saved.email()).isEqualTo("owner@mancave.ca");
+        assertThat(saved.phone()).isEqualTo("+15145550123");
         assertThat(saved.province()).isEqualTo("QC");
         assertThat(saved.postalCode()).isEqualTo("H2X 1Y4");
         assertThat(saved.gstNumber()).isEqualTo("123456789RT0001");
@@ -67,16 +68,6 @@ class ShopBillingSettingsServiceImplTest {
         assertThat(saved.invoiceNote()).isNull();
         assertThat(saved.updatedAt()).isEqualTo(NOW);
         verify(repository).save(any(ShopBillingSettings.class));
-    }
-
-    @Test
-    void save_givesTheShopTheRestOfTheSplit() {
-        when(repository.findById(1)).thenReturn(Optional.empty());
-
-        ShopBillingSettingsResponseDTO saved = service.save(validRequest(), null);
-
-        assertThat(saved.barberPercentage()).isEqualByComparingTo("60.00");
-        assertThat(saved.shopPercentage()).isEqualByComparingTo("40.00");
     }
 
     @Test

@@ -17,8 +17,6 @@ public record ShopBillingSettingsResponseDTO(
         String qstNumber,
         BigDecimal gstRate,
         BigDecimal qstRate,
-        BigDecimal barberPercentage,
-        BigDecimal shopPercentage,
         String invoicePrefix,
         String invoiceNote,
         Instant updatedAt) {
@@ -28,7 +26,6 @@ public record ShopBillingSettingsResponseDTO(
                 s.getBusinessName(), s.getEmail(), s.getPhone(),
                 s.getStreet(), s.getCity(), s.getProvince(), s.getPostalCode(),
                 s.getGstNumber(), s.getQstNumber(), s.getGstRate(), s.getQstRate(),
-                s.getBarberPercentage(), s.getShopPercentage(),
                 s.getInvoicePrefix(), s.getInvoiceNote(), s.getUpdatedAt());
     }
 }

@@ -13,7 +13,7 @@ const URL = '/api/v1/invoices/settings';
 const saved: ShopBillingSettings = {
   businessName: 'Man Cave Barber Shop',
   email: 'owner@mancave.ca',
-  phone: '514-555-0123',
+  phone: '+15145550123',
   street: '123 Rue Saint-Denis',
   city: 'Montréal',
   province: 'QC',
@@ -22,8 +22,6 @@ const saved: ShopBillingSettings = {
   qstNumber: '1234567890TQ0001',
   gstRate: 5,
   qstRate: 9.975,
-  barberPercentage: 60,
-  shopPercentage: 40,
   invoicePrefix: 'INV',
   invoiceNote: null,
   updatedAt: '2026-12-09T21:00:00Z',
@@ -65,7 +63,7 @@ describe('BillingSettingsForm', () => {
     expect(preview).toContain('1.75'); // GST 5% of $35
     expect(preview).toContain('3.49'); // QST 9.975% of $35
     expect(preview).toContain('40.24'); // total
-    expect(preview).toContain('21.00'); // barber 60%
+    expect(preview).toContain('514-555-0123'); // +15145550123, shown the North American way
   });
 
   it('starts with the Quebec tax rates when nothing is saved yet', async () => {
@@ -104,21 +102,22 @@ describe('BillingSettingsForm', () => {
     expect(text()).toContain('billing.errors.rate');
   });
 
-  it('shows the shop share as 100 minus the barber share', async () => {
+  it('refuses a phone number with no digits', async () => {
     http.expectOne(URL).flush(saved);
     await fixture.whenStable();
 
-    fixture.componentInstance.form.controls.barberPercentage.setValue(55.5);
-    await fixture.whenStable();
+    fixture.componentInstance.form.controls.phone.setValue('----------');
+    await submit();
 
-    expect(fixture.nativeElement.querySelector('output').textContent).toContain('44.5');
+    http.expectNone({ method: 'PUT', url: URL });
+    expect(text()).toContain('billing.errors.phone');
   });
 
   it('saves the billing information', async () => {
     http.expectOne(URL).flush(null, { status: 204, statusText: 'No Content' });
     await fixture.whenStable();
 
-    const { shopPercentage, updatedAt, ...values } = saved;
+    const { updatedAt, ...values } = saved;
     fixture.componentInstance.form.setValue({ ...values, invoiceNote: '  ' });
     await submit();
 

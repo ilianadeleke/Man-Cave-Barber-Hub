@@ -1,5 +1,6 @@
 package com.mancave.barberhub.billing.presentationlayer.settings;
 
+import com.mancave.barberhub.billing.utils.validation.ValidPhoneNumber;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -13,7 +14,6 @@ import java.math.BigDecimal;
 
 /**
  * What the admin enters on Settings > Billing > Invoices.
- * Only the barber's share is sent: the shop's share is always 100 minus it.
  * The frontend checks the same rules (billing-settings.models.ts). Messages: validation.billing.* in messages.properties.
  */
 public record ShopBillingSettingsRequestDTO(
@@ -27,8 +27,9 @@ public record ShopBillingSettingsRequestDTO(
         @Size(max = 254, message = "{validation.billing.tooLong}")
         String email,
 
+        // Saved in E.164 (+15145550123), like customers-service.
         @NotBlank(message = "{validation.billing.required}")
-        @Pattern(regexp = "^\\+?[0-9 ().-]{10,20}$", message = "{validation.billing.phone.invalid}")
+        @ValidPhoneNumber
         String phone,
 
         @NotBlank(message = "{validation.billing.required}")
@@ -71,12 +72,6 @@ public record ShopBillingSettingsRequestDTO(
         @DecimalMax(value = "100", message = "{validation.billing.rate.invalid}")
         @Digits(integer = 3, fraction = 3, message = "{validation.billing.rate.invalid}")
         BigDecimal qstRate,
-
-        @NotNull(message = "{validation.billing.required}")
-        @DecimalMin(value = "0", message = "{validation.billing.percentage.invalid}")
-        @DecimalMax(value = "100", message = "{validation.billing.percentage.invalid}")
-        @Digits(integer = 3, fraction = 2, message = "{validation.billing.percentage.invalid}")
-        BigDecimal barberPercentage,
 
         @NotBlank(message = "{validation.billing.required}")
         @Pattern(regexp = "^[A-Za-z0-9-]{1,10}$", message = "{validation.billing.invoicePrefix.invalid}")

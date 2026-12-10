@@ -20,11 +20,11 @@ class ShopBillingSettingsRepositoryTest {
     @Autowired
     private ShopBillingSettingsRepository repository;
 
-    private static ShopBillingSettings settings(BigDecimal barber, BigDecimal shop) {
+    private static ShopBillingSettings settings(BigDecimal qstRate) {
         ShopBillingSettings s = new ShopBillingSettings();
         s.setBusinessName("Man Cave Barber Shop");
         s.setEmail("owner@mancave.ca");
-        s.setPhone("514-555-0123");
+        s.setPhone("+15145550123");
         s.setStreet("123 Rue Saint-Denis");
         s.setCity("Montréal");
         s.setProvince("QC");
@@ -32,9 +32,7 @@ class ShopBillingSettingsRepositoryTest {
         s.setGstNumber("123456789RT0001");
         s.setQstNumber("1234567890TQ0001");
         s.setGstRate(new BigDecimal("5.000"));
-        s.setQstRate(new BigDecimal("9.975"));
-        s.setBarberPercentage(barber);
-        s.setShopPercentage(shop);
+        s.setQstRate(qstRate);
         s.setInvoicePrefix("INV");
         s.setUpdatedAt(Instant.parse("2026-12-09T21:00:00Z"));
         return s;
@@ -42,16 +40,16 @@ class ShopBillingSettingsRepositoryTest {
 
     @Test
     void savesAndReadsTheSingleRow() {
-        repository.saveAndFlush(settings(new BigDecimal("60.00"), new BigDecimal("40.00")));
+        repository.saveAndFlush(settings(new BigDecimal("9.975")));
 
         ShopBillingSettings found = repository.findById(ShopBillingSettings.SINGLETON_ID).orElseThrow();
         assertThat(found.getQstRate()).isEqualByComparingTo("9.975");
-        assertThat(found.getShopPercentage()).isEqualByComparingTo("40.00");
+        assertThat(found.getPhone()).isEqualTo("+15145550123");
     }
 
     @Test
-    void refusesASplitThatIsNot100() {
-        ShopBillingSettings bad = settings(new BigDecimal("60.00"), new BigDecimal("50.00"));
+    void refusesARateAbove100() {
+        ShopBillingSettings bad = settings(new BigDecimal("105.000"));
 
         assertThatThrownBy(() -> repository.saveAndFlush(bad))
                 .isInstanceOf(DataIntegrityViolationException.class);
@@ -59,7 +57,7 @@ class ShopBillingSettingsRepositoryTest {
 
     @Test
     void refusesASecondRow() {
-        ShopBillingSettings second = settings(new BigDecimal("60.00"), new BigDecimal("40.00"));
+        ShopBillingSettings second = settings(new BigDecimal("9.975"));
         second.setId(2);
 
         assertThatThrownBy(() -> repository.saveAndFlush(second))

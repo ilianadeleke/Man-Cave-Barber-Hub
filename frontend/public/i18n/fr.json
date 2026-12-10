@@ -150,7 +150,7 @@
     "subtitle": "Gérez le fonctionnement de votre salon.",
     "billing": {
       "title": "Facturation",
-      "description": "Factures, taxes et partage des commissions."
+      "description": "Factures et taxes."
     },
     "invoices": {
       "title": "Factures",
@@ -162,7 +162,6 @@
       "business": "Entreprise",
       "address": "Adresse de facturation",
       "taxes": "Taxes",
-      "split": "Partage des commissions",
       "invoice": "Facture"
     },
     "fields": {
@@ -177,8 +176,6 @@
       "qstNumber": "Numéro de TVQ",
       "gstRate": "Taux de TPS (%)",
       "qstRate": "Taux de TVQ (%)",
-      "barberPercentage": "Part du barbier (%)",
-      "shopPercentage": "Part du salon (%)",
       "invoicePrefix": "Préfixe des numéros de facture",
       "invoiceNote": "Note au bas des factures (facultatif)"
     },
@@ -186,7 +183,6 @@
       "gstNumber": "Par exemple 123456789RT0001",
       "qstNumber": "Par exemple 1234567890TQ0001",
       "rates": "Taux du Québec : TPS 5 %, TVQ 9,975 %.",
-      "split": "Utilisé pour les barbiers qui n’ont pas leur propre taux dans Employés. Le salon reçoit le reste.",
       "invoicePrefix": "Les factures seront numérotées comme INV-1049."
     },
     "provinces": {
@@ -211,7 +207,6 @@
       "gstNumber": "Entrez un numéro de TPS comme 123456789RT0001 (9 chiffres, RT, 4 chiffres).",
       "qstNumber": "Entrez un numéro de TVQ comme 1234567890TQ0001 (10 chiffres, TQ, 4 chiffres).",
       "rate": "Entrez un taux entre 0 et 100, avec au plus 3 décimales.",
-      "percentage": "Entrez un pourcentage entre 0 et 100, avec au plus 2 décimales.",
       "invoicePrefix": "Utilisez jusqu’à 10 lettres, chiffres ou tirets.",
       "invalid": "Certains champs ne sont pas valides. Vérifiez les champs en surbrillance.",
       "load": "Impossible de charger les informations de facturation. Actualisez la page pour réessayer.",
@@ -232,10 +227,7 @@
       "qst": "TVQ ({{rate}} %)",
       "total": "Total",
       "gstNumber": "No de TPS {{number}}",
-      "qstNumber": "No de TVQ {{number}}",
-      "splitTitle": "Partage des commissions (non imprimé sur la facture)",
-      "barberShare": "Barbier {{rate}} %",
-      "shopShare": "Salon {{rate}} %"
+      "qstNumber": "No de TVQ {{number}}"
     }
   }
 }

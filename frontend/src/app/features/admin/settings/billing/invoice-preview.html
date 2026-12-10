@@ -12,7 +12,7 @@
         <p class="business">{{ s.businessName }}</p>
         <p>{{ s.street }}</p>
         <p>{{ s.city }} ({{ s.province }}) {{ s.postalCode }}</p>
-        <p>{{ s.phone }} · {{ s.email }}</p>
+        <p>{{ phone() }} · {{ s.email }}</p>
       </div>
       <div class="meta">
         <p class="number">{{ 'billing.preview.invoice' | translate: { number: number() } }}</p>
@@ -53,16 +53,4 @@
       }
     </footer>
   </article>
-
-  <div class="split">
-    <p class="split-title">{{ 'billing.preview.splitTitle' | translate }}</p>
-    <p>
-      {{ 'billing.preview.barberShare' | translate: { rate: percent(s.barberPercentage) } }}:
-      <strong>{{ t.barberShare | localCurrency }}</strong>
-    </p>
-    <p>
-      {{ 'billing.preview.shopShare' | translate: { rate: percent(s.shopPercentage) } }}:
-      <strong>{{ t.shopShare | localCurrency }}</strong>
-    </p>
-  </div>
 </figure>

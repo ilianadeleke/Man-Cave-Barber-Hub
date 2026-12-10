@@ -4,12 +4,12 @@ import com.mancave.barberhub.billing.dataaccesslayer.settings.ShopBillingSetting
 import com.mancave.barberhub.billing.dataaccesslayer.settings.ShopBillingSettingsRepository;
 import com.mancave.barberhub.billing.presentationlayer.settings.ShopBillingSettingsRequestDTO;
 import com.mancave.barberhub.billing.presentationlayer.settings.ShopBillingSettingsResponseDTO;
+import com.mancave.barberhub.billing.utils.validation.PhoneNumbers;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.Instant;
@@ -20,8 +20,6 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class ShopBillingSettingsServiceImpl implements ShopBillingSettingsService {
-
-    private static final BigDecimal HUNDRED = new BigDecimal("100");
 
     private final ShopBillingSettingsRepository repository;
     private final Clock clock;
@@ -40,7 +38,7 @@ public class ShopBillingSettingsServiceImpl implements ShopBillingSettingsServic
 
         settings.setBusinessName(request.businessName().trim());
         settings.setEmail(request.email().trim().toLowerCase(Locale.ROOT));
-        settings.setPhone(request.phone().trim());
+        settings.setPhone(PhoneNumbers.toE164(request.phone()));
         settings.setStreet(request.street().trim());
         settings.setCity(request.city().trim());
         settings.setProvince(request.province().trim().toUpperCase(Locale.ROOT));
@@ -49,10 +47,6 @@ public class ShopBillingSettingsServiceImpl implements ShopBillingSettingsServic
         settings.setQstNumber(compactUpper(request.qstNumber()));
         settings.setGstRate(request.gstRate().setScale(3, RoundingMode.UNNECESSARY));
         settings.setQstRate(request.qstRate().setScale(3, RoundingMode.UNNECESSARY));
-
-        BigDecimal barber = request.barberPercentage().setScale(2, RoundingMode.UNNECESSARY);
-        settings.setBarberPercentage(barber);
-        settings.setShopPercentage(HUNDRED.subtract(barber).setScale(2, RoundingMode.UNNECESSARY));
 
         settings.setInvoicePrefix(request.invoicePrefix().trim().toUpperCase(Locale.ROOT));
         String note = request.invoiceNote();

@@ -150,7 +150,7 @@
     "subtitle": "Manage how your shop runs.",
     "billing": {
       "title": "Billing",
-      "description": "Invoices, taxes and the commission split."
+      "description": "Invoices and taxes."
     },
     "invoices": {
       "title": "Invoices",
@@ -162,7 +162,6 @@
       "business": "Business",
       "address": "Billing address",
       "taxes": "Taxes",
-      "split": "Commission split",
       "invoice": "Invoice"
     },
     "fields": {
@@ -177,8 +176,6 @@
       "qstNumber": "QST number",
       "gstRate": "GST rate (%)",
       "qstRate": "QST rate (%)",
-      "barberPercentage": "Barber’s share (%)",
-      "shopPercentage": "Shop’s share (%)",
       "invoicePrefix": "Invoice number prefix",
       "invoiceNote": "Note at the bottom of invoices (optional)"
     },
@@ -186,7 +183,6 @@
       "gstNumber": "For example 123456789RT0001",
       "qstNumber": "For example 1234567890TQ0001",
       "rates": "Quebec rates: GST 5%, QST 9.975%.",
-      "split": "Used for barbers who have no rate of their own in Employees. The shop gets the rest.",
       "invoicePrefix": "Invoices will be numbered like INV-1049."
     },
     "provinces": {
@@ -211,7 +207,6 @@
       "gstNumber": "Enter a GST number like 123456789RT0001 (9 digits, RT, 4 digits).",
       "qstNumber": "Enter a QST number like 1234567890TQ0001 (10 digits, TQ, 4 digits).",
       "rate": "Enter a rate between 0 and 100, with at most 3 decimals.",
-      "percentage": "Enter a percentage between 0 and 100, with at most 2 decimals.",
       "invoicePrefix": "Use up to 10 letters, digits or dashes.",
       "invalid": "Some fields are not valid. Check the highlighted fields.",
       "load": "Could not load the billing information. Refresh the page to try again.",
@@ -232,10 +227,7 @@
       "qst": "QST ({{rate}}%)",
       "total": "Total",
       "gstNumber": "GST no. {{number}}",
-      "qstNumber": "QST no. {{number}}",
-      "splitTitle": "Commission split (not printed on the invoice)",
-      "barberShare": "Barber {{rate}}%",
-      "shopShare": "Shop {{rate}}%"
+      "qstNumber": "QST no. {{number}}"
     }
   }
 }
