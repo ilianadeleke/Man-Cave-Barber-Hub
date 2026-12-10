@@ -8,9 +8,6 @@ public record HttpErrorInfo(
         int status,
         String path,
         String message,
-        Map<String, String> fieldErrors) {
-
-    public static HttpErrorInfo of(int status, String path, String message) {
-        return new HttpErrorInfo(ZonedDateTime.now(), status, path, message, Map.of());
-    }
+        Map<String, String> fieldErrors,
+        String requestId) {
 }
