@@ -9,7 +9,8 @@
     "login": "Log in",
     "signup": "Create an account",
     "completeProfile": "Complete your profile",
-    "verifyEmail": "Verify your email"
+    "verifyEmail": "Verify your email",
+    "adminServices": "Services and pricing"
   },
   "nav": {
     "home": "Home",
@@ -36,7 +37,8 @@
   },
   "common": {
     "loading": "Loading…",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "cancel": "Cancel"
   },
   "validation": {
     "required": "This field is required.",
@@ -44,7 +46,9 @@
     "minLength": "Enter at least {{min}} characters.",
     "maxLength": "Enter at most {{max}} characters.",
     "phone": "Enter a valid phone number, for example 514-555-0123.",
-    "invalid": "This value is not valid."
+    "invalid": "This value is not valid.",
+    "positive": "Enter a number greater than 0.",
+    "wholeNumber": "Enter a whole number."
   },
   "auth": {
     "tabs": {
@@ -103,6 +107,62 @@
     "errors": {
       "generic": "Something went wrong. Please try again.",
       "unavailable": "We can't reach our servers right now. Please try again in a few minutes."
+    }
+  },
+  "admin": {
+    "services": {
+      "title": "Services and Pricing",
+      "countOne": "{{count}} service · prices before tax (GST 5% + QST 9.975%)",
+      "countOther": "{{count}} services · prices before tax (GST 5% + QST 9.975%)",
+      "add": "+ Add service",
+      "empty": "No services yet. Add the first one.",
+      "columns": {
+        "service": "Service",
+        "category": "Category",
+        "price": "Price",
+        "duration": "Duration",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "minutes": "{{count}} min",
+      "status": { "active": "Active", "hidden": "Hidden" },
+      "categories": {
+        "haircut": "Haircut",
+        "beard": "Beard",
+        "shave": "Shave",
+        "colour": "Colour",
+        "kids": "Kids",
+        "package": "Package",
+        "other": "Other"
+      },
+      "edit": "Edit",
+      "editLabel": "Edit {{name}}",
+      "delete": "Delete",
+      "deleteLabel": "Delete {{name}}",
+      "form": {
+        "addTitle": "Add service",
+        "editTitle": "Edit service",
+        "photo": "Photo",
+        "name": "Service name",
+        "namePlaceholder": "e.g. Skin fade",
+        "description": "Description",
+        "descriptionPlaceholder": "Short line shown to customers",
+        "category": "Category",
+        "categoryPlaceholder": "Choose a category",
+        "price": "Price ($)",
+        "duration": "Duration (min)",
+        "status": "Status",
+        "addNotice": "The new service appears on the booking page as soon as it is Active.",
+        "editNotice": "Existing appointments keep their old price. The new price applies to new bookings only.",
+        "hint": "All fields required. Price > $0 · whole minutes > 0.",
+        "add": "Add service",
+        "save": "Save changes"
+      },
+      "deactivate": {
+        "title": "Delete “{{name}}”?",
+        "text": "It will be removed from the booking page. Past appointments and invoices keep it.",
+        "confirm": "Delete"
+      }
     }
   }
 }

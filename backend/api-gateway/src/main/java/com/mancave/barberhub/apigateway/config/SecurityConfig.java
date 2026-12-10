@@ -23,6 +23,7 @@ public class SecurityConfig {
 
     // Role names as they appear in the Auth0 roles claim (the converter below adds "ROLE_").
     static final String CUSTOMER = "CUSTOMER";
+    static final String ADMIN = "ADMIN";
 
     @Value("${app.security.enabled}")
     private boolean securityEnabled;
@@ -54,6 +55,8 @@ public class SecurityConfig {
 
                 .pathMatchers(HttpMethod.POST, "/api/v1/appointments/holds", "/api/v1/appointments")
                     .access(customerWithVerifiedEmail())
+                    .pathMatchers(HttpMethod.GET, "/api/v1/services").permitAll()
+                    .pathMatchers("/api/v1/services", "/api/v1/services/**").hasRole(ADMIN)
 
                 .anyExchange().authenticated())
             .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));

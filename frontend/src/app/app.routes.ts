@@ -8,6 +8,7 @@ import { ContactPage } from './features/contact/contact-page/contact-page';
 import { BookingPage } from './features/booking/booking-page/booking-page';
 import { LoginPage } from './features/auth/login-page/login-page';
 import { emailVerifiedGuard } from './core/auth/email-verified.guard';
+import { adminGuard } from './core/auth/admin.guard';
 
 export const routes: Routes = [
 
@@ -44,6 +45,15 @@ export const routes: Routes = [
       import('./features/auth/verify-email-page/verify-email-page').then((m) => m.VerifyEmailPage),
     title: 'titles.verifyEmail',
     canActivate: [authGuardFn],
+  },
+  {
+    path: 'admin/services',
+    loadComponent: () =>
+      import('./features/admin/manage-services-page/manage-services-page').then(
+        (m) => m.ManageServicesPage,
+      ),
+    title: 'titles.adminServices',
+    canActivate: [authGuardFn, adminGuard],
   },
   { path: '**', redirectTo: '' },
 ];

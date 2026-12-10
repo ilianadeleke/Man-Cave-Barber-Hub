@@ -142,3 +142,27 @@ Auth0 Post-Login Action. Its code, how it picks the role and how to set it up ar
 role gets `CUSTOMER`, and a user who already has a role keeps it, so barber accounts must get `BARBER`
 in Auth0 before their first login. customers-service also saves `CUSTOMER` as the role of every account
 it creates (`user_accounts.role`).
+
+
+### Services and pricing (MCBH-19)
+
+| Endpoint | Who | What it does |
+|---|---|---|
+| `GET /api/v1/services` | anyone | active services only (what customers can book) |
+| `GET /api/v1/services/all` | `ADMIN` | every service, hidden ones included |
+| `POST /api/v1/services` | `ADMIN` | adds a service: name, description, category, duration (whole minutes > 0), price (> 0, 2 decimals), active |
+| `PUT /api/v1/services/{serviceId}` | `ADMIN` | changes any of these fields, including active/hidden |
+| `DELETE /api/v1/services/{serviceId}` | `ADMIN` | deactivates the service (hidden): the row stays in `catalog.services`, so past appointments keep it |
+
+Categories: `HAIRCUT`, `BEARD`, `SHAVE`, `COLOUR`, `KIDS`, `PACKAGE`, `OTHER`.
+
+catalog-service also checks the `ADMIN` role from `X-User-Roles`, so with `SECURITY_ENABLED=false` send the headers yourself:
+
+```
+curl -X POST http://localhost:8080/api/v1/services \
+  -H "Content-Type: application/json" \
+  -H "X-User-Sub: auth0|local-admin" -H "X-User-Roles: ADMIN" \
+  -d '{"name":"Haircut","description":"Clipper or scissors, wash included","category":"HAIRCUT","durationMinutes":45,"price":35.00,"active":true}'
+```
+
+The admin page is `/admin/services` in the frontend. The Auth0 user needs the `ADMIN` role (User Management > Roles).
