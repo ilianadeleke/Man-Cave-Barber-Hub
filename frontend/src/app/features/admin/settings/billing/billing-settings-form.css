@@ -1,0 +1,163 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 400px);
+  gap: var(--space-32);
+  align-items: start;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: var(--space-12);
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-12);
+}
+
+.row-3 {
+  grid-template-columns: 2fr 1.5fr 1fr;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field.narrow {
+  max-width: 200px;
+}
+
+label {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+input,
+select,
+textarea,
+.readonly {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-12);
+  border: 1px solid #e3dfd8;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+
+textarea {
+  padding: var(--space-12);
+  resize: vertical;
+}
+
+.readonly {
+  display: flex;
+  align-items: center;
+  background: #f5f3ef;
+  color: #55524d;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 1px;
+  border-color: var(--brand-accent);
+}
+
+[aria-invalid='true'] {
+  border-color: #b3261e;
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  color: #6b675f;
+}
+
+.field-error,
+.form-error {
+  margin: 0;
+  font-size: 12px;
+  color: #b3261e;
+}
+
+.form-error,
+.saved,
+.unsaved,
+.empty {
+  margin: 0;
+  padding: var(--space-12);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.form-error {
+  background: #fbeaea;
+}
+
+.saved {
+  background: #e7f2e9;
+  color: #1e6b34;
+}
+
+.unsaved {
+  margin-bottom: var(--space-12);
+  background: #fff4e0;
+  color: #7a4b00;
+}
+
+.empty {
+  border: 1px dashed #d6d0c6;
+  color: #55524d;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.side {
+  position: sticky;
+  top: var(--space-24);
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .row,
+  .row-3 {
+    grid-template-columns: 1fr;
+  }
+}

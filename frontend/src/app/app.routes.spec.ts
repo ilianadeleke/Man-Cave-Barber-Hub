@@ -22,4 +22,8 @@ describe('routes', () => {
   it('lets only logged-in admins open the services and pricing page', () => {
     expect(route('admin/services').canActivate).toEqual([authGuardFn, adminGuard]);
   });
+
+  it('has the admin dashboard and settings pages', () => {
+    expect(route('admin').children!.map((child) => child.path)).toEqual(['', 'settings']);
+  });
 });
