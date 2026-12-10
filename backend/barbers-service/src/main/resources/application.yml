@@ -20,7 +20,11 @@ spring:
   flyway:
     schemas: barbers
     default-schema: barbers
+  messages:
+    fallback-to-system-locale: false
 
 logging:
   level:
     com.mancave.barberhub: DEBUG
+  pattern:
+    level: "%5p [requestId=%X{requestId:-none} user=%X{userId:-anonymous}]"

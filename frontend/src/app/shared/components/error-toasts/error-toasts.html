@@ -1,0 +1,20 @@
+<div class="toasts">
+  @for (notice of errors.notices(); track notice.id) {
+    <div class="toast" role="alert">
+      <div class="text">
+        <p class="message">{{ notice.message ?? (notice.messageKey | translate) }}</p>
+        @if (shortReference(notice.requestId); as ref) {
+          <p class="reference">{{ 'errors.reference' | translate: { ref } }}</p>
+        }
+      </div>
+      <button
+        type="button"
+        class="close"
+        (click)="errors.dismiss(notice.id)"
+        [attr.aria-label]="'errors.dismiss' | translate"
+      >
+        ×
+      </button>
+    </div>
+  }
+</div>
