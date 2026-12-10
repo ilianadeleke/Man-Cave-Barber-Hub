@@ -150,4 +150,15 @@ class SecurityConfigTest {
                 .exchange()
                 .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
     }
+    @Test
+    void employeeCreation_asCustomer_isForbidden() {
+        webTestClient.mutateWith(user("CUSTOMER", true)).post().uri("/api/v1/barbers")
+                .exchange().expectStatus().isForbidden();
+    }
+
+    @Test
+    void privateEmployeeList_asBarber_isForbidden() {
+        webTestClient.mutateWith(user("BARBER", true)).get().uri("/api/v1/barbers")
+                .exchange().expectStatus().isForbidden();
+    }
 }

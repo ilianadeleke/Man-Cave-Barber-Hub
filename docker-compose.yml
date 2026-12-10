@@ -39,6 +39,9 @@ services:
       AUTH0_MGMT_CLIENT_ID: ${AUTH0_MGMT_CLIENT_ID:-}
       AUTH0_MGMT_CLIENT_SECRET: ${AUTH0_MGMT_CLIENT_SECRET:-}
       AUTH0_DB_CONNECTION: ${AUTH0_DB_CONNECTION:-Username-Password-Authentication}
+      AUTH0_BARBER_ROLE_ID: ${AUTH0_BARBER_ROLE_ID:-}
+      AUTH0_SPA_CLIENT_ID: ${AUTH0_SPA_CLIENT_ID:-}
+      SHOP02_INTERNAL_KEY: ${SHOP02_INTERNAL_KEY:-}
     depends_on: *depends-on-db
     healthcheck:
       <<: *spring-healthcheck
@@ -47,7 +50,13 @@ services:
   barbers-service:
     build: ./backend/barbers-service
     ports: ["7002:7002"]
-    environment: *service-db
+    environment:
+      <<: *service-db
+      AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI:-https://YOUR_TENANT.us.auth0.com/}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-https://api.mancave-barberhub}
+      CUSTOMERS_SERVICE_URL: http://customers-service:7001
+      CATALOG_SERVICE_URL: http://catalog-service:7003
+      SHOP02_INTERNAL_KEY: ${SHOP02_INTERNAL_KEY:-}
     depends_on: *depends-on-db
     healthcheck:
       <<: *spring-healthcheck

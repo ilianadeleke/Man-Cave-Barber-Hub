@@ -10,4 +10,5 @@ export interface BarberResponseDTO {
   bio: string | null;
   profilePhotoUrl: string | null;
   serviceIds: string[];
+  invitationRequested?: boolean | null;
 }

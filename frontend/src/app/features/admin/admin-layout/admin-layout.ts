@@ -14,5 +14,8 @@ import { TranslatePipe } from '@ngx-translate/core';
   styleUrl: './admin-layout.css',
 })
 export class AdminLayout {
-  readonly links = [{ label: 'admin.nav.dashboard', path: '/admin' }];
+  readonly links = [
+    { label: 'admin.nav.dashboard', path: '/admin' },
+    { label: 'admin.nav.employees', path: '/admin/employees' },
+  ];
 }

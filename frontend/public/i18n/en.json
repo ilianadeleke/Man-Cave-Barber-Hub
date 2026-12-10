@@ -48,7 +48,8 @@
       "label": "Admin menu",
       "section": "Admin",
       "dashboard": "Dashboard",
-      "settings": "Settings"
+      "settings": "Settings",
+      "employees": "Employees"
     }
   },
   "backups": {
@@ -240,5 +241,43 @@
       "gstNumber": "GST no. {{number}}",
       "qstNumber": "QST no. {{number}}"
     }
+  },
+  "employees": {
+    "title": "Employee Management",
+    "subtitle": "Manage your barbers and employees.",
+    "addEmployee": "Add barber",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "fullName": "Full name",
+    "email": "Email address",
+    "phone": "Phone number",
+    "role": "Role",
+    "barber": "Barber",
+    "services": "Services offered",
+    "barberPercentage": "Barber commission (%)",
+    "shopPercentage": "Shop commission (%)",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "bio": "Biography / Specialty",
+    "photo": "Profile photo URL",
+    "cancel": "Cancel",
+    "save": "Add barber",
+    "saving": "Saving...",
+    "loading": "Loading employees...",
+    "empty": "No employees found.",
+    "required": "Please complete all required fields correctly.",
+    "invalidEmail": "Please enter a valid email address.",
+    "duplicate": "This email address is already registered.",
+    "invalidCommission": "Commission must be between 0 and 100%.",
+    "error": "Something went wrong. Please try again.",
+    "success": "Barber account created. Invitation requested.",
+    "invitation": "A password-setup invitation will be requested through Auth0.",
+    "invitationFailed": "Account created, but the invitation could not be requested. Contact an administrator.",
+    "noServices": "No active services are available.",
+    "catalogError": "Unable to load services.",
+    "bookingBarber": "Choose a barber",
+    "noBarbers": "No active barbers are available.",
+    "reviewRequired": "Creation could not be confirmed. Check the employee list and account status before attempting again."
   }
 }

@@ -99,6 +99,10 @@ public class Barber {
         return Set.copyOf(serviceIds);
     }
 
+    public void activate() {
+        this.barberStatus = BarberStatusEnum.ACTIVE;
+    }
+
     public boolean isActive() {
         return barberStatus == BarberStatusEnum.ACTIVE;
     }

@@ -1,1 +1,15 @@
-<p>booking-page works!</p>
+<h1>{{ 'titles.book' | translate }}</h1>
+@if (loading()) {
+  <p>{{ 'employees.loading' | translate }}</p>
+} @else if (failed()) {
+  <p role="alert">{{ 'employees.error' | translate }}</p>
+} @else if (barbers().length === 0) {
+  <p>{{ 'employees.noBarbers' | translate }}</p>
+} @else {
+  <label for="booking-barber">{{ 'employees.bookingBarber' | translate }}</label>
+  <select id="booking-barber">
+    @for (barber of barbers(); track barber.barberId) {
+      <option [value]="barber.barberId">{{ barber.firstName }} {{ barber.lastName }}</option>
+    }
+  </select>
+}

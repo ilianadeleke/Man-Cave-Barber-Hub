@@ -1,37 +1,12 @@
 
 <div class="management-page">
 
-  <header class="header">
-
-    <div class="brand">
-      MAN CAVE BARBER HUB
-    </div>
-
-    <div class="language-switch">
-      <button
-        type="button"
-        [attr.aria-pressed]="language() === 'en'"
-        (click)="switchLanguage('en')"
-      >
-        EN
-      </button>
-
-      <button
-        type="button"
-        [attr.aria-pressed]="language() === 'fr'"
-        (click)="switchLanguage('fr')"
-      >
-        FR
-      </button>
-    </div>
-
-  </header>
 
   <div class="page-heading">
 
     <div>
-      <h1>{{ t.title }}</h1>
-      <p>{{ t.subtitle }}</p>
+      <h1>{{ 'employees.title' | translate }}</h1>
+      <p>{{ 'employees.subtitle' | translate }}</p>
     </div>
 
     @if (!showForm()) {
@@ -40,7 +15,7 @@
         type="button"
         (click)="openForm()"
       >
-        + {{ t.addEmployee }}
+        + {{ 'employees.addEmployee' | translate }}
       </button>
     }
 
@@ -48,14 +23,13 @@
 
   @if (success()) {
     <div class="success" role="status">
-      {{ t.success }}
+      {{ (invitationRequested() ? 'employees.success' : 'employees.invitationFailed') | translate }}
     </div>
   }
 
   @if (showForm()) {
 
     <app-employee-form
-      [language]="language()"
       (cancelled)="closeForm()"
       (employeeAdded)="onEmployeeAdded($event)"
     />
@@ -63,12 +37,12 @@
   } @else {
 
     @if (loading()) {
-      <p>{{ t.loading }}</p>
+      <p>{{ 'employees.loading' | translate }}</p>
     } @else if (error()) {
-      <p role="alert">{{ t.error }}</p>
+      <p role="alert">{{ 'employees.error' | translate }}</p>
     } @else if (employees().length === 0) {
       <div class="empty-state">
-        {{ t.empty }}
+        {{ 'employees.empty' | translate }}
       </div>
     } @else {
 
@@ -78,11 +52,11 @@
 
           <thead>
           <tr>
-            <th>{{ t.fullName }}</th>
-            <th>{{ t.email }}</th>
-            <th>{{ t.phone }}</th>
-            <th>{{ t.barberPercentage }}</th>
-            <th>{{ t.status }}</th>
+            <th>{{ 'employees.fullName' | translate }}</th>
+            <th>{{ 'employees.email' | translate }}</th>
+            <th>{{ 'employees.phone' | translate }}</th>
+            <th>{{ 'employees.barberPercentage' | translate }}</th>
+            <th>{{ 'employees.status' | translate }}</th>
           </tr>
           </thead>
 
@@ -112,9 +86,9 @@
                     [class.active]="employee.barberStatus === 'ACTIVE'"
                   >
                     {{
-                      employee.barberStatus === 'ACTIVE'
-                        ? t.active
-                        : t.inactive
+                      (employee.barberStatus === 'ACTIVE'
+                        ? 'employees.active'
+                        : 'employees.inactive') | translate
                     }}
                   </span>
                 </td>

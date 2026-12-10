@@ -10,39 +10,39 @@ import java.util.UUID;
 
 public record EmployeeFormDTO(
 
-        @NotBlank(message = "First name is required")
+        @NotBlank
         @Size(max = 100)
         String firstName,
 
-        @NotBlank(message = "Last name is required")
+        @NotBlank
         @Size(max = 100)
         String lastName,
 
-        @NotBlank(message = "Email is required")
-        @Email(message = "Email must be valid")
-        @Size(max = 255)
+        @NotBlank
+        @Email
+        @Size(max = 254)
         String email,
 
-        @NotBlank(message = "Phone number is required")
+        @NotBlank
         @Size(max = 30)
         String phoneNumber,
 
-        @NotBlank(message = "Role is required")
+        @NotBlank
         String role,
 
-        @NotNull(message = "Barber percentage is required")
+        @NotNull
         @DecimalMin("0.0")
         @DecimalMax("100.0")
         @Digits(integer = 3, fraction = 2)
         BigDecimal barberPercentage,
 
-        @NotNull(message = "Shop percentage is required")
+        @NotNull
         @DecimalMin("0.0")
         @DecimalMax("100.0")
         @Digits(integer = 3, fraction = 2)
         BigDecimal shopPercentage,
 
-        @NotNull(message = "Status is required")
+        @NotNull
         BarberStatusEnum barberStatus,
 
         @Size(max = 2000)
@@ -51,7 +51,7 @@ public record EmployeeFormDTO(
         @Size(max = 2048)
         String profilePhotoUrl,
 
-        @NotEmpty(message = "Select at least one service")
+        @NotEmpty
         Set<@NotNull UUID> serviceIds
 
 ) {

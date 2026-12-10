@@ -4,11 +4,11 @@ import { EmployeeForm } from '../employee-form/employee-form';
 import { EmployeeApiClient } from '../services/employee-api-client';
 import { BarberResponseDTO } from '../models/barber-response.dto';
 
-import { EMPLOYEE_TRANSLATIONS, Language } from '../employee-translations';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-employee-management',
-  imports: [EmployeeForm],
+  imports: [EmployeeForm, TranslatePipe],
   templateUrl: './employee-management.html',
   styleUrl: './employee-management.css',
 })
@@ -16,15 +16,11 @@ export class EmployeeManagement implements OnInit {
   private readonly api = inject(EmployeeApiClient);
 
   readonly employees = signal<BarberResponseDTO[]>([]);
-  readonly language = signal<Language>('en');
   readonly showForm = signal(false);
   readonly loading = signal(false);
   readonly error = signal(false);
   readonly success = signal(false);
-
-  get t() {
-    return EMPLOYEE_TRANSLATIONS[this.language()];
-  }
+  readonly invitationRequested = signal(false);
 
   ngOnInit(): void {
     this.loadEmployees();
@@ -59,11 +55,9 @@ export class EmployeeManagement implements OnInit {
   onEmployeeAdded(employee: BarberResponseDTO): void {
     this.showForm.set(false);
     this.success.set(true);
+    this.invitationRequested.set(employee.invitationRequested === true);
 
     this.loadEmployees();
   }
 
-  switchLanguage(language: Language): void {
-    this.language.set(language);
-  }
 }

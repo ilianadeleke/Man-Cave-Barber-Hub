@@ -15,4 +15,6 @@ public interface BarberService {
 
     List<BarberResponseDTO> getAllBarbers();
 
+    List<com.mancave.barberhub.barbers.presentationlayer.ActiveBarberDTO> getActiveBarbers();
+
 }

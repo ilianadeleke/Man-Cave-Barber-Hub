@@ -1,35 +1,41 @@
-import { Component, EventEmitter, Input, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, inject, signal } from '@angular/core';
 
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { EmployeeApiClient } from '../services/employee-api-client';
+import { EmployeeApiClient, CatalogServiceOption } from '../services/employee-api-client';
 import { BarberResponseDTO } from '../models/barber-response.dto';
 import { EmployeeFormDTO } from '../models/employee-form.dto';
 
-import { EMPLOYEE_TRANSLATIONS, Language } from '../employee-translations';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-employee-form',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, TranslatePipe],
   templateUrl: './employee-form.html',
   styleUrl: './employee-form.css',
 })
-export class EmployeeForm {
+export class EmployeeForm implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(EmployeeApiClient);
-
-  @Input() language: Language = 'en';
 
   @Output() employeeAdded = new EventEmitter<BarberResponseDTO>();
 
   @Output() cancelled = new EventEmitter<void>();
 
   readonly submitting = signal(false);
+  readonly needsReview = signal(false);
   readonly error = signal('');
 
-  // TEMPORARY: local development fixture.
-  // Replace with the actual catalog API before merging.
-  readonly localServiceId = '37b8f97a-0000-4000-8000-000000000001';
+  readonly services = signal<CatalogServiceOption[]>([]);
+  readonly catalogError = signal(false);
+  readonly catalogLoading = signal(true);
+
+  ngOnInit(): void {
+    this.api.getServices().subscribe({
+      next: (services) => { this.services.set(services.filter(s => s.active)); this.catalogLoading.set(false); },
+      error: () => { this.catalogError.set(true); this.catalogLoading.set(false); },
+    });
+  }
 
   readonly form = this.fb.nonNullable.group({
     firstName: ['', [Validators.required, Validators.maxLength(100)]],
@@ -49,20 +55,17 @@ export class EmployeeForm {
     serviceIds: this.fb.nonNullable.control<string[]>([], Validators.required),
   });
 
-  get t() {
-    return EMPLOYEE_TRANSLATIONS[this.language];
-  }
-
   get shopPercentage(): number {
     const barberPercentage = this.form.controls.barberPercentage.value;
 
     return Math.round((100 - barberPercentage) * 100) / 100;
   }
 
-  toggleService(event: Event): void {
+  toggleService(id: string, event: Event): void {
     const checkbox = event.target as HTMLInputElement;
 
-    this.form.controls.serviceIds.setValue(checkbox.checked ? [this.localServiceId] : []);
+    const selected = this.form.controls.serviceIds.value;
+    this.form.controls.serviceIds.setValue(checkbox.checked ? [...new Set([...selected, id])] : selected.filter(x => x !== id));
 
     this.form.controls.serviceIds.markAsTouched();
   }
@@ -70,7 +73,7 @@ export class EmployeeForm {
   submit(): void {
     this.error.set('');
 
-    if (this.form.invalid || this.submitting()) {
+    if (this.form.invalid || this.submitting() || this.needsReview()) {
       this.form.markAllAsTouched();
       return;
     }
@@ -111,6 +114,9 @@ export class EmployeeForm {
           this.error.set('duplicate');
         } else if (response.status === 422) {
           this.error.set('required');
+        } else if (response.status === 0 || response.status >= 500) {
+          this.needsReview.set(true);
+          this.error.set('review');
         } else {
           this.error.set('error');
         }
@@ -121,11 +127,13 @@ export class EmployeeForm {
   getErrorMessage(): string {
     switch (this.error()) {
       case 'duplicate':
-        return this.t.duplicate;
+        return 'employees.duplicate';
       case 'required':
-        return this.t.required;
+        return 'employees.required';
+      case 'review':
+        return 'employees.reviewRequired';
       case 'error':
-        return this.t.error;
+        return 'employees.error';
       default:
         return '';
     }

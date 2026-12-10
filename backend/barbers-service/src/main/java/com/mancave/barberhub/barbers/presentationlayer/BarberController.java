@@ -7,7 +7,7 @@ import jakarta.validation.Valid;
 
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.context.annotation.Profile;
+import com.mancave.barberhub.barbers.businesslayer.EmployeeCreationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,10 +17,10 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/barbers")
 @RequiredArgsConstructor
-@Profile("shop02-local")
 public class BarberController {
 
     private final BarberService barberService;
+    private final EmployeeCreationService employeeCreationService;
 
     @PostMapping
     public ResponseEntity<BarberResponseDTO> addBarber(
@@ -28,11 +28,16 @@ public class BarberController {
     ) {
 
         BarberResponseDTO response =
-                barberService.createBarber(employeeForm);
+                employeeCreationService.create(employeeForm);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
+    }
+
+    @GetMapping("/active")
+    public List<ActiveBarberDTO> getActiveBarbers() {
+        return barberService.getActiveBarbers();
     }
 
     @GetMapping

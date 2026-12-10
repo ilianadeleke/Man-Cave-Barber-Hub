@@ -83,11 +83,18 @@ public class BarberServiceImpl implements BarberService {
                 .toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<com.mancave.barberhub.barbers.presentationlayer.ActiveBarberDTO> getActiveBarbers() {
+        return barberRepository.findAllByBarberStatus(BarberStatusEnum.ACTIVE).stream()
+                .map(com.mancave.barberhub.barbers.presentationlayer.ActiveBarberDTO::from).toList();
+    }
+
     private void validateEmployee(EmployeeFormDTO employeeForm) {
 
         if (employeeForm == null) {
             throw new InvalidInputException(
-                    "Employee information is required."
+                    "error.validation.invalidFields"
             );
         }
 
@@ -109,7 +116,7 @@ public class BarberServiceImpl implements BarberService {
 
         if (!"BARBER".equals(employeeForm.role())) {
             throw new InvalidInputException(
-                    "Only the BARBER role is currently supported."
+                    "error.employee.role"
             );
         }
 
@@ -123,7 +130,7 @@ public class BarberServiceImpl implements BarberService {
         } catch (IllegalArgumentException | ArithmeticException exception) {
 
             throw new InvalidInputException(
-                    exception.getMessage()
+                    "error.employee.commission"
             );
         }
     }
@@ -134,7 +141,7 @@ public class BarberServiceImpl implements BarberService {
                 .existsByContactInfo_EmailIgnoreCase(email)) {
 
             throw new DuplicateBarberException(
-                    "A barber with this email already exists."
+                    "error.employee.emailTaken"
             );
         }
 

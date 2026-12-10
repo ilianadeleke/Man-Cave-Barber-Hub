@@ -20,9 +20,15 @@ public record BarberResponseDTO(
         BarberStatusEnum barberStatus,
         String bio,
         String profilePhotoUrl,
-        Set<UUID> serviceIds
+        Set<UUID> serviceIds,
+        Boolean invitationRequested
 
 ) {
+
+    public BarberResponseDTO withInvitation(boolean requested) {
+        return new BarberResponseDTO(barberId, firstName, lastName, email, phoneNumber, barberPercentage,
+                shopPercentage, barberStatus, bio, profilePhotoUrl, serviceIds, requested);
+    }
 
     public static BarberResponseDTO from(Barber barber) {
 
@@ -37,7 +43,7 @@ public record BarberResponseDTO(
                 barber.getBarberStatus(),
                 barber.getBio(),
                 barber.getProfilePhotoUrl(),
-                barber.getServiceIds()
+                barber.getServiceIds(), null
         );
     }
 }

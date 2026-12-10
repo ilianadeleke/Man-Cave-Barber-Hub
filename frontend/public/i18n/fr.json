@@ -48,7 +48,8 @@
       "label": "Menu administrateur",
       "section": "Admin",
       "dashboard": "Tableau de bord",
-      "settings": "Paramètres"
+      "settings": "Paramètres",
+      "employees": "Employés"
     }
   },
   "backups": {
@@ -240,5 +241,43 @@
       "gstNumber": "No de TPS {{number}}",
       "qstNumber": "No de TVQ {{number}}"
     }
+  },
+  "employees": {
+    "title": "Gestion des employés",
+    "subtitle": "Gérez vos barbiers et vos employés.",
+    "addEmployee": "Ajouter un barbier",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "fullName": "Nom complet",
+    "email": "Adresse courriel",
+    "phone": "Numéro de téléphone",
+    "role": "Rôle",
+    "barber": "Barbier",
+    "services": "Services offerts",
+    "barberPercentage": "Commission du barbier (%)",
+    "shopPercentage": "Commission du salon (%)",
+    "status": "Statut",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "bio": "Biographie / Spécialité",
+    "photo": "URL de la photo de profil",
+    "cancel": "Annuler",
+    "save": "Ajouter le barbier",
+    "saving": "Enregistrement...",
+    "loading": "Chargement des employés...",
+    "empty": "Aucun employé trouvé.",
+    "required": "Veuillez remplir correctement tous les champs obligatoires.",
+    "invalidEmail": "Veuillez saisir une adresse courriel valide.",
+    "duplicate": "Cette adresse courriel est déjà utilisée.",
+    "invalidCommission": "La commission doit être comprise entre 0 et 100 %.",
+    "error": "Une erreur est survenue. Veuillez réessayer.",
+    "success": "Compte créé. Invitation demandée.",
+    "invitation": "Une invitation de création de mot de passe sera demandée à Auth0.",
+    "invitationFailed": "Compte créé, mais l’invitation n’a pas pu être demandée. Contactez un administrateur.",
+    "noServices": "Aucun service actif disponible.",
+    "catalogError": "Impossible de charger les services.",
+    "bookingBarber": "Choisir un barbier",
+    "noBarbers": "Aucun barbier actif disponible.",
+    "reviewRequired": "La création n’a pas pu être confirmée. Vérifiez la liste des employés et le compte avant de réessayer."
   }
 }

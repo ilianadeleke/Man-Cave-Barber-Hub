@@ -4,6 +4,14 @@ package com.mancave.barberhub.barbers.presentationlayer;
 import jakarta.persistence.EntityManager;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import com.mancave.barberhub.barbers.domainclientlayer.EmployeeDependenciesClient;
+import java.util.UUID;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import com.mancave.barberhub.barbers.utils.exceptions.ConflictException;
+import com.mancave.barberhub.barbers.utils.exceptions.EmployeeIntegrationException;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -29,6 +37,14 @@ class BarberControllerIntegrationTest {
 
     @MockBean
     private JwtDecoder jwtDecoder;
+
+    @MockBean
+    private EmployeeDependenciesClient dependencies;
+
+    @BeforeEach
+    void mockProvisioning() {
+        when(dependencies.provision(any())).thenReturn(new EmployeeDependenciesClient.Result(UUID.randomUUID(), true));
+    }
 
     @Autowired
     private MockMvc mockMvc;
@@ -67,6 +83,7 @@ class BarberControllerIntegrationTest {
                         .content(employeeJson("leo@example.com")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.barberId").isNotEmpty())
+                .andExpect(jsonPath("$.invitationRequested").value(true))
                 .andExpect(jsonPath("$.firstName").value("Leo"))
                 .andExpect(jsonPath("$.lastName").value("Tremblay"))
                 .andExpect(jsonPath("$.email").value("leo@example.com"))
@@ -126,6 +143,52 @@ class BarberControllerIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+
+    @Test
+    @WithMockUser(roles = "CUSTOMER")
+    void activeListDoesNotExposePrivateEmployeeData() throws Exception {
+        mockMvc.perform(post(BASE_URL).with(user("admin").roles("ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON).content(employeeJson("active@example.com")))
+                .andExpect(status().isCreated());
+        entityManager.flush();
+        mockMvc.perform(get(BASE_URL + "/active"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].firstName").value("Leo"))
+                .andExpect(jsonPath("$[0].email").doesNotExist())
+                .andExpect(jsonPath("$[0].phoneNumber").doesNotExist())
+                .andExpect(jsonPath("$[0].barberPercentage").doesNotExist());
+    }
+
+    @Test
+    void accountConflictDiscardsPendingProfile() throws Exception {
+        when(dependencies.provision(any())).thenThrow(new ConflictException("error.employee.emailTaken", "email"));
+        mockMvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson("already-account@example.com")))
+                .andExpect(status().isConflict());
+        entityManager.flush();
+        mockMvc.perform(get(BASE_URL)).andExpect(jsonPath("$[?(@.email == 'already-account@example.com')]").isEmpty());
+    }
+
+    @Test
+    void ambiguousFailureKeepsProfileInactiveAndOutOfBookingList() throws Exception {
+        when(dependencies.provision(any())).thenThrow(new EmployeeIntegrationException("error.employee.pending"));
+        mockMvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson("pending@example.com")))
+                .andExpect(status().isServiceUnavailable());
+        entityManager.flush();
+        mockMvc.perform(get(BASE_URL)).andExpect(jsonPath("$[?(@.email == 'pending@example.com' && @.barberStatus == 'INACTIVE')]").isNotEmpty());
+        mockMvc.perform(get(BASE_URL + "/active")).andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void invitationFailureIsReportedWithoutDeletingTheAccount() throws Exception {
+        when(dependencies.provision(any())).thenReturn(new EmployeeDependenciesClient.Result(UUID.randomUUID(), false));
+        mockMvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson("no-invite@example.com")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.invitationRequested").value(false))
+                .andExpect(jsonPath("$.barberStatus").value("ACTIVE"));
+    }
 
     @Test
     void shouldRejectDuplicateEmail() throws Exception {

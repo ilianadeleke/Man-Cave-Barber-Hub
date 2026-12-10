@@ -10,13 +10,12 @@ describe('routes', () => {
 
   it('lets only logged-in customers with a verified email open the booking page', () => {
     expect(route('book').canActivate).toEqual([authGuardFn, roleGuard, emailVerifiedGuard]);
+  });
 
-    it('protects the employee management child route', () => {
-      const employees = route('admin').children!.find((child) => child.path === 'employees');
-
-      expect(employees?.canActivate).toContain(authGuardFn);
-      expect(employees?.canActivate).toContain(roleGuard);
-    });
+  it('protects the employee management child route', () => {
+    const employees = route('admin').children!.find((child) => child.path === 'employees');
+    expect(employees?.canActivate).toContain(authGuardFn);
+    expect(employees?.canActivate).toContain(roleGuard);
   });
 
   it('protects customer account pages and each role dashboard', () => {
