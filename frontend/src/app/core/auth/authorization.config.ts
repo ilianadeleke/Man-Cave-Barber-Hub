@@ -18,6 +18,7 @@ export const PAGE_ACCESS: Readonly<Record<string, PageAccess>> = Object.freeze({
   '/customer': 'CUSTOMER',
   '/barber': 'BARBER',
   '/admin': 'ADMIN',
+  '/admin/settings': 'ADMIN',
   // SHOP-02 will register this route after its branch is integrated.
   '/admin/employees': 'ADMIN',
 });

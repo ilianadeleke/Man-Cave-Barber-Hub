@@ -8,13 +8,19 @@ import { AuthorizationService } from './authorization.service';
 export const roleGuard: CanActivateFn = (route) => {
   const authorization = inject(AuthorizationService);
   const router = inject(Router);
-  const path = '/' + (route.routeConfig?.path ?? '__unknown__');
+
+  const segments = (route.pathFromRoot ?? [route])
+    .map((item) => item.routeConfig?.path)
+    .filter((segment): segment is string => !!segment);
+
+  const path = route.routeConfig?.path === undefined ? '/__unknown__' : '/' + segments.join('/');
 
   return authorization.state$.pipe(
     filter((state) => !state.loading),
     take(1),
     map((state) => {
       if (canAccess(path, state.role)) return true;
+
       return router.createUrlTree([dashboardFor(state.role)], {
         queryParams: { accessDenied: '1' },
       });
@@ -22,14 +28,33 @@ export const roleGuard: CanActivateFn = (route) => {
   );
 };
 
-// Attach guards from the central policy, preserving existing feature guards.
+// Attach authorization guards recursively while
+// preserving existing feature guards.
 export function withPageAccess(route: Route): Route {
-  const path = '/' + (route.path ?? '__unknown__');
+  return applyPageAccess(route);
+}
+
+function applyPageAccess(route: Route, parentPath = ''): Route {
+  const segment = route.path ?? '__unknown__';
+
+  const path =
+    '/' + [parentPath, segment].filter(Boolean).join('/').split('/').filter(Boolean).join('/');
+
   const access = accessFor(path);
-  if (!access) throw new Error(`Missing authorization policy for ${path}`);
-  if (access === 'PUBLIC') return route;
-  return {
-    ...route,
-    canActivate: [authGuardFn, roleGuard, ...(route.canActivate ?? [])],
-  };
+
+  if (!access) {
+    throw new Error(`Missing authorization policy for ${path}`);
+  }
+
+  const result: Route = { ...route };
+
+  if (route.children) {
+    result.children = route.children.map((child) => applyPageAccess(child, path));
+  }
+
+  if (access !== 'PUBLIC') {
+    result.canActivate = [authGuardFn, roleGuard, ...(route.canActivate ?? [])];
+  }
+
+  return result;
 }

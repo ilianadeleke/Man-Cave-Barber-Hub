@@ -1,7 +1,8 @@
 import { authGuardFn } from '@auth0/auth0-angular';
+import { Routes } from '@angular/router';
 import { routes } from './app.routes';
 import { emailVerifiedGuard } from './core/auth/email-verified.guard';
-import { accessFor } from './core/auth/authorization.config';
+import { accessFor, canAccess } from './core/auth/authorization.config';
 import { roleGuard } from './core/auth/role.guard';
 
 describe('routes', () => {
@@ -22,10 +23,45 @@ describe('routes', () => {
   });
 
   it('requires a policy for every registered page and guards every restricted one', () => {
-    for (const item of routes.filter((r) => r.path !== '**')) {
-      const policy = accessFor('/' + item.path);
-      expect(policy).toBeDefined();
-      if (policy !== 'PUBLIC') expect(item.canActivate).toContain(roleGuard);
+    function verifyRoutes(items: Routes, parent = '') {
+      for (const item of items) {
+        if (item.path === '**') continue;
+
+        const path =
+          '/' + [parent, item.path].filter(Boolean).join('/').split('/').filter(Boolean).join('/');
+
+        const policy = accessFor(path);
+
+        expect(policy).toBeDefined();
+
+        if (policy !== 'PUBLIC') {
+          expect(item.canActivate).toContain(authGuardFn);
+          expect(item.canActivate).toContain(roleGuard);
+        }
+
+        if (item.children) {
+          verifyRoutes(item.children, path);
+        }
+      }
     }
+
+    verifyRoutes(routes);
+  });
+
+  it('has the admin dashboard and settings pages', () => {
+    expect(route('admin').children!.map((child) => child.path)).toEqual(['', 'settings']);
+  });
+
+  it('restricts the admin settings page to administrators', () => {
+    expect(canAccess('/admin/settings', 'ADMIN')).toBe(true);
+    expect(canAccess('/admin/settings', 'CUSTOMER')).toBe(false);
+    expect(canAccess('/admin/settings', 'BARBER')).toBe(false);
+    expect(canAccess('/admin/settings', null)).toBe(false);
+  });
+
+  it('protects the admin settings child route', () => {
+    const settings = route('admin').children!.find((child) => child.path === 'settings');
+
+    expect(settings?.canActivate).toEqual([authGuardFn, roleGuard]);
   });
 });
