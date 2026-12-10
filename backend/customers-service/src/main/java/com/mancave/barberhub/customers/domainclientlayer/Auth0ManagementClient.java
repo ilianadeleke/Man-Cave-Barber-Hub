@@ -63,6 +63,10 @@ public class Auth0ManagementClient {
     // Creates an email + password user in the Auth0 database connection. Auth0 stores the
     // password and sends the "verify your email" message.
     public String createUser(Auth0NewUser user) {
+        return createUser(user, true);
+    }
+
+    public String createUser(Auth0NewUser user, boolean sendVerificationEmail) {
         requireConfigured();
 
         Map<String, Object> body = new LinkedHashMap<>();
@@ -73,7 +77,7 @@ public class Auth0ManagementClient {
         body.put("family_name", user.lastName());
         body.put("name", user.firstName() + " " + user.lastName());
         body.put("email_verified", false);
-        body.put("verify_email", true);
+        body.put("verify_email", sendVerificationEmail);
         // Lets the verification email template pick English or French.
         body.put("user_metadata", Map.of("preferred_language", user.language().name().toLowerCase(Locale.ROOT)));
 
@@ -128,6 +132,41 @@ public class Auth0ManagementClient {
             log.info("Verification email requested for {}", auth0UserId);
         } catch (RestClientException ex) {
             throw new ExternalServiceException("error.auth0.verificationEmailFailed", ex);
+        }
+    }
+
+    public void assignRole(String auth0UserId, String roleId) {
+        requireConfigured();
+        if (roleId == null || roleId.isBlank()) {
+            throw new ExternalServiceException(UNAVAILABLE);
+        }
+        try {
+            restClient.post()
+                    .uri(properties.baseUrl() + "/api/v2/users/{id}/roles", auth0UserId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of("roles", java.util.List.of(roleId)))
+                    .retrieve().toBodilessEntity();
+        } catch (RestClientException ex) {
+            throw new ExternalServiceException(UNAVAILABLE, ex);
+        }
+    }
+
+    /** Request a password-setup email for a database-connection account. */
+    public void sendPasswordSetupEmail(String email, String spaClientId) {
+        requireConfigured();
+        if (spaClientId == null || spaClientId.isBlank()) {
+            throw new ExternalServiceException(UNAVAILABLE);
+        }
+        try {
+            restClient.post()
+                    .uri(properties.baseUrl() + "/dbconnections/change_password")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of("client_id", spaClientId, "email", email,
+                            "connection", properties.databaseConnection()))
+                    .retrieve().toBodilessEntity();
+        } catch (RestClientException ex) {
+            throw new ExternalServiceException(UNAVAILABLE, ex);
         }
     }
 

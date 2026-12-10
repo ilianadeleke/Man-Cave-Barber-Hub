@@ -81,6 +81,10 @@ public class UserAccount {
     }
 
 
+    public static UserAccount createBarberAccount(String auth0UserId, String email, UUID barberId) {
+        return new UserAccount(auth0UserId, email, UserRoleEnum.BARBER, barberId);
+    }
+
     public static String normalizeEmail(String raw) {
         if (raw == null || raw.isBlank()) {
             throw new InvalidInputException("validation.email.required");
