@@ -6,7 +6,7 @@
       <span class="brand-tagline">{{ 'footer.tagline' | translate }}</span>    </div>
 
     <nav class="links" aria-label="Footer">
-      @for (link of links; track link.path) {
+      @for (link of links(); track link.path) {
         <a [routerLink]="link.path">{{ link.label | translate }}</a>
       }
     </nav>

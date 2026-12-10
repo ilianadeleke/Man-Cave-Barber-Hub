@@ -11,6 +11,8 @@
     "signup": "Créer un compte",
     "completeProfile": "Compléter votre profil",
     "verifyEmail": "Vérifier votre courriel",
+    "customerDashboard": "Tableau de bord client",
+    "barberDashboard": "Tableau de bord barbier",
     "settings": "Paramètres",
     "adminServices": "Services et tarifs"
   },
@@ -21,7 +23,10 @@
     "about": "À propos",
     "contact": "Nous joindre",
     "book": "Réserver",
-    "login": "Connexion"
+    "login": "Connexion",
+    "customerDashboard": "Tableau de bord client",
+    "barberDashboard": "Tableau de bord barbier",
+    "adminDashboard": "Tableau de bord administrateur"
   },
   "header": {
     "bookNow": "Réserver",
@@ -60,7 +65,10 @@
         "actions": "Actions"
       },
       "minutes": "{{count}} min",
-      "status": { "active": "Actif", "hidden": "Masqué" },
+      "status": {
+        "active": "Actif",
+        "hidden": "Masqué"
+      },
       "categories": {
         "haircut": "Coupe",
         "beard": "Barbe",
@@ -202,6 +210,11 @@
     "unexpected": "Une erreur s'est produite de notre côté. Veuillez réessayer. Si le problème persiste, communiquez avec le salon.",
     "reference": "Référence : {{ref}}",
     "dismiss": "Fermer ce message"
+  },
+  "authorization": {
+    "customerDashboard": "Tableau de bord client",
+    "barberDashboard": "Tableau de bord barbier",
+    "denied": "Vous n’avez pas l’autorisation d’accéder à cette page."
   },
   "settings": {
     "title": "Paramètres",

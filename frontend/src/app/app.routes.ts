@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { authGuardFn } from '@auth0/auth0-angular';
 import { HomePage } from './features/home/home-page/home-page';
 import { ServicesPage } from './features/services/services-page/services-page';
 import { BarbersPage } from './features/barbers/barbers-page/barbers-page';
@@ -8,9 +7,9 @@ import { ContactPage } from './features/contact/contact-page/contact-page';
 import { BookingPage } from './features/booking/booking-page/booking-page';
 import { LoginPage } from './features/auth/login-page/login-page';
 import { emailVerifiedGuard } from './core/auth/email-verified.guard';
-import { adminGuard } from './core/auth/admin.guard';
+import { withPageAccess } from './core/auth/role.guard';
 
-export const routes: Routes = [
+const pages: Routes = [
   { path: '', component: HomePage, title: 'titles.home' },
   { path: 'services', component: ServicesPage, title: 'titles.services' },
   { path: 'barbers', component: BarbersPage, title: 'titles.barbers' },
@@ -20,7 +19,7 @@ export const routes: Routes = [
     path: 'book',
     component: BookingPage,
     title: 'titles.book',
-    canActivate: [authGuardFn, emailVerifiedGuard],
+    canActivate: [emailVerifiedGuard],
   },
   { path: 'login', component: LoginPage, title: 'titles.login' },
   {
@@ -57,14 +56,12 @@ export const routes: Routes = [
         (m) => m.CompleteProfilePage,
       ),
     title: 'titles.completeProfile',
-    canActivate: [authGuardFn],
   },
   {
     path: 'verify-email',
     loadComponent: () =>
       import('./features/auth/verify-email-page/verify-email-page').then((m) => m.VerifyEmailPage),
     title: 'titles.verifyEmail',
-    canActivate: [authGuardFn],
   },
   {
     path: 'admin/services',
@@ -73,7 +70,17 @@ export const routes: Routes = [
         (m) => m.ManageServicesPage,
       ),
     title: 'titles.adminServices',
-    canActivate: [authGuardFn, adminGuard],
   },
-  { path: '**', redirectTo: '' },
+  {
+    path: 'customer',
+    loadComponent: () => import('./features/customer/customer-dashboard').then((m) => m.CustomerDashboard),
+    title: 'titles.customerDashboard',
+  },
+  {
+    path: 'barber',
+    loadComponent: () => import('./features/barber/barber-dashboard').then((m) => m.BarberDashboard),
+    title: 'titles.barberDashboard',
+  },
 ];
+
+export const routes: Routes = [...pages.map(withPageAccess), { path: '**', redirectTo: '' }];

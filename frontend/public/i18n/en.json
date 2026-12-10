@@ -11,6 +11,8 @@
     "completeProfile": "Complete your profile",
     "verifyEmail": "Verify your email",
     "admin": "Admin dashboard",
+    "customerDashboard": "Customer dashboard",
+    "barberDashboard": "Barber dashboard",
     "settings": "Settings",
     "adminServices": "Services and pricing"
   },
@@ -21,7 +23,10 @@
     "about": "About us",
     "contact": "Contact us",
     "book": "Book",
-    "login": "Log in"
+    "login": "Log in",
+    "customerDashboard": "Customer dashboard",
+    "barberDashboard": "Barber dashboard",
+    "adminDashboard": "Admin dashboard"
   },
   "header": {
     "bookNow": "Book now",
@@ -60,7 +65,10 @@
         "actions": "Actions"
       },
       "minutes": "{{count}} min",
-      "status": { "active": "Active", "hidden": "Hidden" },
+      "status": {
+        "active": "Active",
+        "hidden": "Hidden"
+      },
       "categories": {
         "haircut": "Haircut",
         "beard": "Beard",
@@ -202,6 +210,11 @@
     "unexpected": "Something went wrong on our side. Please try again. If it keeps happening, contact the shop.",
     "reference": "Reference: {{ref}}",
     "dismiss": "Dismiss this message"
+  },
+  "authorization": {
+    "customerDashboard": "Customer dashboard",
+    "barberDashboard": "Barber dashboard",
+    "denied": "You do not have permission to access that page."
   },
   "settings": {
     "title": "Settings",

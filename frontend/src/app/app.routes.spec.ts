@@ -1,29 +1,75 @@
 import { authGuardFn } from '@auth0/auth0-angular';
+import { Routes } from '@angular/router';
 import { routes } from './app.routes';
 import { emailVerifiedGuard } from './core/auth/email-verified.guard';
-import { adminGuard } from './core/auth/admin.guard';
+import { accessFor, canAccess } from './core/auth/authorization.config';
+import { roleGuard } from './core/auth/role.guard';
 
 describe('routes', () => {
   const route = (path: string) => routes.find((r) => r.path === path)!;
 
   it('lets only logged-in customers with a verified email open the booking page', () => {
-    expect(route('book').canActivate).toEqual([authGuardFn, emailVerifiedGuard]);
+    expect(route('book').canActivate).toEqual([authGuardFn, roleGuard, emailVerifiedGuard]);
   });
 
-  it('needs a login for the profile completion and email verification pages', () => {
-    expect(route('signup/complete').canActivate).toEqual([authGuardFn]);
-    expect(route('verify-email').canActivate).toEqual([authGuardFn]);
+  it('protects customer account pages and each role dashboard', () => {
+    for (const path of ['signup/complete', 'verify-email', 'customer', 'barber', 'admin']) {
+      expect(route(path).canActivate).toEqual([authGuardFn, roleGuard]);
+    }
   });
 
   it('keeps the sign-up page public', () => {
     expect(route('signup').canActivate).toBeUndefined();
   });
 
+  it('requires a policy for every registered page and guards every restricted one', () => {
+    function verifyRoutes(items: Routes, parent = '') {
+      for (const item of items) {
+        if (item.path === '**') continue;
+
+        const path =
+          '/' + [parent, item.path].filter(Boolean).join('/').split('/').filter(Boolean).join('/');
+
+        const policy = accessFor(path);
+
+        expect(policy).toBeDefined();
+
+        if (policy !== 'PUBLIC') {
+          expect(item.canActivate).toContain(authGuardFn);
+          expect(item.canActivate).toContain(roleGuard);
+        }
+
+        if (item.children) {
+          verifyRoutes(item.children, path);
+        }
+      }
+    }
+
+    verifyRoutes(routes);
+  });
+
   it('lets only logged-in admins open the services and pricing page', () => {
-    expect(route('admin/services').canActivate).toEqual([authGuardFn, adminGuard]);
+    expect(route('admin/services').canActivate).toEqual([authGuardFn, roleGuard]);
+    expect(canAccess('/admin/services', 'ADMIN')).toBe(true);
+    expect(canAccess('/admin/services', 'CUSTOMER')).toBe(false);
+    expect(canAccess('/admin/services', 'BARBER')).toBe(false);
+    expect(canAccess('/admin/services', null)).toBe(false);
   });
 
   it('has the admin dashboard and settings pages', () => {
     expect(route('admin').children!.map((child) => child.path)).toEqual(['', 'settings']);
+  });
+
+  it('restricts the admin settings page to administrators', () => {
+    expect(canAccess('/admin/settings', 'ADMIN')).toBe(true);
+    expect(canAccess('/admin/settings', 'CUSTOMER')).toBe(false);
+    expect(canAccess('/admin/settings', 'BARBER')).toBe(false);
+    expect(canAccess('/admin/settings', null)).toBe(false);
+  });
+
+  it('protects the admin settings child route', () => {
+    const settings = route('admin').children!.find((child) => child.path === 'settings');
+
+    expect(settings?.canActivate).toEqual([authGuardFn, roleGuard]);
   });
 });
