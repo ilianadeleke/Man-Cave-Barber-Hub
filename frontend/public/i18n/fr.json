@@ -7,6 +7,7 @@
     "contact": "Nous joindre",
     "book": "Réserver",
     "login": "Connexion",
+    "admin": "Tableau de bord administrateur",
     "signup": "Créer un compte",
     "completeProfile": "Compléter votre profil",
     "verifyEmail": "Vérifier votre courriel",
@@ -34,6 +35,78 @@
   "language": {
     "switchTo": "EN",
     "switchToLabel": "Switch to English"
+  },
+  "admin": {
+    "title": "Tableau de bord administrateur",
+    "services": {
+      "title": "Services et tarifs",
+      "countOne": "{{count}} service · prix avant taxes (TPS 5 % + TVQ 9,975 %)",
+      "countOther": "{{count}} services · prix avant taxes (TPS 5 % + TVQ 9,975 %)",
+      "add": "+ Ajouter un service",
+      "empty": "Aucun service pour le moment. Ajoutez le premier.",
+      "columns": {
+        "service": "Service",
+        "category": "Catégorie",
+        "price": "Prix",
+        "duration": "Durée",
+        "status": "Statut",
+        "actions": "Actions"
+      },
+      "minutes": "{{count}} min",
+      "status": { "active": "Actif", "hidden": "Masqué" },
+      "categories": {
+        "haircut": "Coupe",
+        "beard": "Barbe",
+        "shave": "Rasage",
+        "colour": "Coloration",
+        "kids": "Enfants",
+        "package": "Forfait",
+        "other": "Autre"
+      },
+      "edit": "Modifier",
+      "editLabel": "Modifier {{name}}",
+      "delete": "Supprimer",
+      "deleteLabel": "Supprimer {{name}}",
+      "form": {
+        "addTitle": "Ajouter un service",
+        "editTitle": "Modifier le service",
+        "photo": "Photo",
+        "name": "Nom du service",
+        "namePlaceholder": "ex. Dégradé à blanc",
+        "description": "Description",
+        "descriptionPlaceholder": "Courte phrase affichée aux clients",
+        "category": "Catégorie",
+        "categoryPlaceholder": "Choisir une catégorie",
+        "price": "Prix ($)",
+        "duration": "Durée (min)",
+        "status": "Statut",
+        "addNotice": "Le nouveau service apparaît sur la page de réservation dès qu'il est Actif.",
+        "editNotice": "Les rendez-vous existants gardent leur ancien prix. Le nouveau prix s'applique seulement aux nouvelles réservations.",
+        "hint": "Tous les champs sont obligatoires. Prix > 0 $ · minutes entières > 0.",
+        "add": "Ajouter le service",
+        "save": "Enregistrer"
+      },
+      "deactivate": {
+        "title": "Supprimer « {{name}} » ?",
+        "text": "Il sera retiré de la page de réservation. Les rendez-vous et factures passés le conservent.",
+        "confirm": "Supprimer"
+      }
+    }
+  },
+  "backups": {
+    "title": "Sauvegardes",
+    "date": "Date",
+    "time": "Heure",
+    "status": "Statut",
+    "none": "Aucune sauvegarde pour l'instant.",
+    "runNow": "Lancer une sauvegarde",
+    "running": "En cours…",
+    "loadError": "Impossible de charger l'état des sauvegardes.",
+    "runError": "La demande de sauvegarde a échoué.",
+    "result": {
+      "SUCCESS": "Réussie",
+      "FAILED": "Échouée"
+    }
   },
   "common": {
     "loading": "Chargement…",
@@ -109,60 +182,18 @@
       "unavailable": "Nous n'arrivons pas à joindre nos serveurs pour le moment. Veuillez réessayer dans quelques minutes."
     }
   },
-  "admin": {
-    "services": {
-      "title": "Services et tarifs",
-      "countOne": "{{count}} service · prix avant taxes (TPS 5 % + TVQ 9,975 %)",
-      "countOther": "{{count}} services · prix avant taxes (TPS 5 % + TVQ 9,975 %)",
-      "add": "+ Ajouter un service",
-      "empty": "Aucun service pour le moment. Ajoutez le premier.",
-      "columns": {
-        "service": "Service",
-        "category": "Catégorie",
-        "price": "Prix",
-        "duration": "Durée",
-        "status": "Statut",
-        "actions": "Actions"
-      },
-      "minutes": "{{count}} min",
-      "status": { "active": "Actif", "hidden": "Masqué" },
-      "categories": {
-        "haircut": "Coupe",
-        "beard": "Barbe",
-        "shave": "Rasage",
-        "colour": "Coloration",
-        "kids": "Enfants",
-        "package": "Forfait",
-        "other": "Autre"
-      },
-      "edit": "Modifier",
-      "editLabel": "Modifier {{name}}",
-      "delete": "Supprimer",
-      "deleteLabel": "Supprimer {{name}}",
-      "form": {
-        "addTitle": "Ajouter un service",
-        "editTitle": "Modifier le service",
-        "photo": "Photo",
-        "name": "Nom du service",
-        "namePlaceholder": "ex. Dégradé à blanc",
-        "description": "Description",
-        "descriptionPlaceholder": "Courte phrase affichée aux clients",
-        "category": "Catégorie",
-        "categoryPlaceholder": "Choisir une catégorie",
-        "price": "Prix ($)",
-        "duration": "Durée (min)",
-        "status": "Statut",
-        "addNotice": "Le nouveau service apparaît sur la page de réservation dès qu'il est Actif.",
-        "editNotice": "Les rendez-vous existants gardent leur ancien prix. Le nouveau prix s'applique seulement aux nouvelles réservations.",
-        "hint": "Tous les champs sont obligatoires. Prix > 0 $ · minutes entières > 0.",
-        "add": "Ajouter le service",
-        "save": "Enregistrer"
-      },
-      "deactivate": {
-        "title": "Supprimer « {{name}} » ?",
-        "text": "Il sera retiré de la page de réservation. Les rendez-vous et factures passés le conservent.",
-        "confirm": "Supprimer"
-      }
-    }
+  "errors": {
+    "network": "Impossible de joindre le serveur. Vérifiez votre connexion Internet et réessayez.",
+    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "forbidden": "Vous n'avez pas accès à cette page. Si vous croyez qu'il s'agit d'une erreur, communiquez avec le salon.",
+    "notFound": "Nous n'avons pas trouvé ce que vous cherchez. Il a peut-être été supprimé. Actualisez la page et réessayez.",
+    "conflict": "Ces informations ont été modifiées par quelqu'un d'autre entre-temps. Actualisez la page et réessayez.",
+    "invalidInput": "Certaines informations n'ont pas été acceptées. Vérifiez ce que vous avez saisi et réessayez.",
+    "validationFailed": "Certains champs sont à corriger. Corrigez les champs indiqués et réessayez.",
+    "tooManyRequests": "Trop de tentatives. Attendez une minute et réessayez.",
+    "unavailable": "Le service est temporairement indisponible. Veuillez réessayer dans quelques minutes.",
+    "unexpected": "Une erreur s'est produite de notre côté. Veuillez réessayer. Si le problème persiste, communiquez avec le salon.",
+    "reference": "Référence : {{ref}}",
+    "dismiss": "Fermer ce message"
   }
 }

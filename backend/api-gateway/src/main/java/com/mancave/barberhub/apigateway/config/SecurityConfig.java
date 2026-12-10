@@ -48,8 +48,11 @@ public class SecurityConfig {
         http
             .authorizeExchange(auth -> auth
                 .pathMatchers("/actuator/health").permitAll()
+                .pathMatchers("/api/v1/backups/**").hasRole("ADMIN")
 
                 .pathMatchers(HttpMethod.POST, "/api/v1/customers/signup").permitAll()
+
+                .pathMatchers(HttpMethod.POST, "/api/v1/client-errors").permitAll()
 
                 .pathMatchers("/api/v1/customers/me", "/api/v1/customers/me/**").hasRole(CUSTOMER)
 

@@ -6,6 +6,9 @@ spring:
     name: api-gateway
   cloud:
     gateway:
+      httpclient:
+        connect-timeout: 5000
+        response-timeout: 30s
       routes:
         - id: customers-service
           uri: ${CUSTOMERS_SERVICE_URL:http://localhost:7001}
@@ -34,7 +37,7 @@ spring:
         - id: analytics-service
           uri: ${ANALYTICS_SERVICE_URL:http://localhost:7007}
           predicates:
-            - Path=/api/v1/analytics_summary/**
+            - Path=/api/v1/analytics_summary/**,/api/v1/backups/**
   security:
     oauth2:
       resourceserver:
