@@ -82,9 +82,7 @@ public class BackupService {
                     "--file=" + file));
             schemas.forEach(s -> cmd.add("--schema=" + s.trim()));
 
-            ProcessBuilder pb = new ProcessBuilder(cmd).redirectErrorStream(true);
-            pb.environment().put("PGPASSWORD", dbPassword);
-            Process process = pb.start();
+            Process process = startPgDump(cmd);
             String output = new String(process.getInputStream().readAllBytes());
             int exitCode = process.waitFor();
             if (exitCode != 0) {
@@ -107,6 +105,12 @@ public class BackupService {
 
         run.setFinishedAt(Instant.now());
         return repository.save(run);
+    }
+
+    Process startPgDump(List<String> cmd) throws IOException {
+        ProcessBuilder pb = new ProcessBuilder(cmd).redirectErrorStream(true);
+        pb.environment().put("PGPASSWORD", dbPassword);
+        return pb.start();
     }
 
     void deleteOldBackups(Path dir) throws IOException {
