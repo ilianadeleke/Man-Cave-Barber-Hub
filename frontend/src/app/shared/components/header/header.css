@@ -51,3 +51,22 @@
 .greeting {
   color: var(--text-on-dark);
 }
+
+/* Keep role-filtered navigation usable in the mobile layout. */
+@media (max-width: 768px) {
+  .header {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+  .nav {
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  .nav-link { font-size: 15px; line-height: 20px; padding: 4px 6px; }
+  .actions { flex-wrap: wrap; gap: 8px; }
+  .brand { font-size: 16px; }
+}

@@ -10,7 +10,11 @@
     "signup": "Create an account",
     "completeProfile": "Complete your profile",
     "verifyEmail": "Verify your email",
-    "admin": "Admin dashboard"
+    "admin": "Admin dashboard",
+    "customerDashboard": "Customer dashboard",
+    "barberDashboard": "Barber dashboard",
+    "settings": "Settings",
+    "employees": "Employees"
   },
   "nav": {
     "home": "Home",
@@ -19,7 +23,10 @@
     "about": "About us",
     "contact": "Contact us",
     "book": "Book",
-    "login": "Log in"
+    "login": "Log in",
+    "customerDashboard": "Customer dashboard",
+    "barberDashboard": "Barber dashboard",
+    "adminDashboard": "Admin dashboard"
   },
   "header": {
     "bookNow": "Book now",
@@ -36,7 +43,13 @@
     "switchToLabel": "Passer au français"
   },
   "admin": {
-    "title": "Admin dashboard"
+    "title": "Admin dashboard",
+    "nav": {
+      "label": "Admin menu",
+      "section": "Admin",
+      "dashboard": "Dashboard",
+      "settings": "Settings"
+    }
   },
   "backups": {
     "title": "Backups",
@@ -122,6 +135,110 @@
     "errors": {
       "generic": "Something went wrong. Please try again.",
       "unavailable": "We can't reach our servers right now. Please try again in a few minutes."
+    }
+  },
+  "errors": {
+    "network": "We couldn't reach the server. Check your internet connection and try again.",
+    "sessionExpired": "Your session has expired. Please log in again.",
+    "forbidden": "You don't have access to this. If you think this is a mistake, contact the shop.",
+    "notFound": "We couldn't find what you were looking for. It may have been removed. Refresh the page and try again.",
+    "conflict": "This was changed by someone else in the meantime. Refresh the page and try again.",
+    "invalidInput": "Some information wasn't accepted. Check what you entered and try again.",
+    "validationFailed": "Some fields need your attention. Fix the highlighted fields and try again.",
+    "tooManyRequests": "Too many attempts. Wait a minute and try again.",
+    "unavailable": "The service is temporarily unavailable. Please try again in a few minutes.",
+    "unexpected": "Something went wrong on our side. Please try again. If it keeps happening, contact the shop.",
+    "reference": "Reference: {{ref}}",
+    "dismiss": "Dismiss this message"
+  },
+  "authorization": {
+    "customerDashboard": "Customer dashboard",
+    "barberDashboard": "Barber dashboard",
+    "denied": "You do not have permission to access that page."
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage how your shop runs.",
+    "billing": {
+      "title": "Billing",
+      "description": "Invoices and taxes."
+    },
+    "invoices": {
+      "title": "Invoices",
+      "description": "The shop’s billing information, printed on every invoice."
+    }
+  },
+  "billing": {
+    "sections": {
+      "business": "Business",
+      "address": "Billing address",
+      "taxes": "Taxes",
+      "invoice": "Invoice"
+    },
+    "fields": {
+      "businessName": "Business name",
+      "email": "Billing email",
+      "phone": "Phone",
+      "street": "Street address",
+      "city": "City",
+      "province": "Province or territory",
+      "postalCode": "Postal code",
+      "gstNumber": "GST number",
+      "qstNumber": "QST number",
+      "gstRate": "GST rate (%)",
+      "qstRate": "QST rate (%)",
+      "invoicePrefix": "Invoice number prefix",
+      "invoiceNote": "Note at the bottom of invoices (optional)"
+    },
+    "hints": {
+      "gstNumber": "For example 123456789RT0001",
+      "qstNumber": "For example 1234567890TQ0001",
+      "rates": "Quebec rates: GST 5%, QST 9.975%.",
+      "invoicePrefix": "Invoices will be numbered like INV-1049."
+    },
+    "provinces": {
+      "AB": "Alberta",
+      "BC": "British Columbia",
+      "MB": "Manitoba",
+      "NB": "New Brunswick",
+      "NL": "Newfoundland and Labrador",
+      "NS": "Nova Scotia",
+      "NT": "Northwest Territories",
+      "NU": "Nunavut",
+      "ON": "Ontario",
+      "PE": "Prince Edward Island",
+      "QC": "Quebec",
+      "SK": "Saskatchewan",
+      "YT": "Yukon"
+    },
+    "errors": {
+      "phone": "Enter a valid phone number, for example 514-555-0123.",
+      "province": "Choose a province or territory.",
+      "postalCode": "Enter a valid postal code, for example H2X 1Y4.",
+      "gstNumber": "Enter a GST number like 123456789RT0001 (9 digits, RT, 4 digits).",
+      "qstNumber": "Enter a QST number like 1234567890TQ0001 (10 digits, TQ, 4 digits).",
+      "rate": "Enter a rate between 0 and 100, with at most 3 decimals.",
+      "invoicePrefix": "Use up to 10 letters, digits or dashes.",
+      "invalid": "Some fields are not valid. Check the highlighted fields.",
+      "load": "Could not load the billing information. Refresh the page to try again.",
+      "save": "Could not save the billing information. Try again in a moment."
+    },
+    "save": "Save billing information",
+    "saved": "Billing information saved.",
+    "unsaved": "You have unsaved changes. The preview shows the saved information.",
+    "firstTime": "No billing information yet. Fill in the form and save it to see an invoice preview.",
+    "preview": {
+      "title": "Invoice preview",
+      "caption": "A sample invoice for a $35.00 haircut, using the saved information.",
+      "invoice": "Invoice {{number}}",
+      "date": "Date",
+      "sampleItem": "Haircut (sample)",
+      "subtotal": "Subtotal",
+      "gst": "GST ({{rate}}%)",
+      "qst": "QST ({{rate}}%)",
+      "total": "Total",
+      "gstNumber": "GST no. {{number}}",
+      "qstNumber": "QST no. {{number}}"
     }
   }
 }

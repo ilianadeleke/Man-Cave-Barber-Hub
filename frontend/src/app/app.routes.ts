@@ -1,6 +1,4 @@
 import { Routes } from '@angular/router';
-import { authGuardFn } from '@auth0/auth0-angular';
-
 import { HomePage } from './features/home/home-page/home-page';
 import { ServicesPage } from './features/services/services-page/services-page';
 import { BarbersPage } from './features/barbers/barbers-page/barbers-page';
@@ -8,42 +6,20 @@ import { AboutPage } from './features/about/about-page/about-page';
 import { ContactPage } from './features/contact/contact-page/contact-page';
 import { BookingPage } from './features/booking/booking-page/booking-page';
 import { LoginPage } from './features/auth/login-page/login-page';
-
 import { emailVerifiedGuard } from './core/auth/email-verified.guard';
+import { withPageAccess } from './core/auth/role.guard';
 
-import { EmployeeManagement } from './features/employees/employee-management/employee-management';
-
-export const routes: Routes = [
-  {
-    path: '',
-    component: HomePage,
-    title: 'titles.home',
-  },
-  {
-    path: 'services',
-    component: ServicesPage,
-    title: 'titles.services',
-  },
-  {
-    path: 'barbers',
-    component: BarbersPage,
-    title: 'titles.barbers',
-  },
-  {
-    path: 'about',
-    component: AboutPage,
-    title: 'titles.about',
-  },
-  {
-    path: 'contact',
-    component: ContactPage,
-    title: 'titles.contact',
-  },
+const pages: Routes = [
+  { path: '', component: HomePage, title: 'titles.home' },
+  { path: 'services', component: ServicesPage, title: 'titles.services' },
+  { path: 'barbers', component: BarbersPage, title: 'titles.barbers' },
+  { path: 'about', component: AboutPage, title: 'titles.about' },
+  { path: 'contact', component: ContactPage, title: 'titles.contact' },
   {
     path: 'book',
     component: BookingPage,
     title: 'titles.book',
-    canActivate: [authGuardFn, emailVerifiedGuard],
+    canActivate: [emailVerifiedGuard],
   },
   {
     path: 'login',
@@ -51,14 +27,31 @@ export const routes: Routes = [
     title: 'titles.login',
   },
   {
-    path: 'admin/employees',
-    component: EmployeeManagement,
-    canActivate: [authGuardFn],
-  },
-  {
     path: 'admin',
-    loadComponent: () => import('./features/admin/admin-dashboard').then((m) => m.AdminDashboard),
-    title: 'titles.admin',
+    loadComponent: () =>
+      import('./features/admin/admin-layout/admin-layout').then((m) => m.AdminLayout),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/admin/admin-dashboard').then((m) => m.AdminDashboard),
+        title: 'titles.admin',
+      },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./features/admin/settings/settings-page').then((m) => m.SettingsPage),
+        title: 'titles.settings',
+      },
+      {
+        path: 'employees',
+        loadComponent: () =>
+          import('./features/employees/employee-management/employee-management').then(
+            (m) => m.EmployeeManagement,
+          ),
+        title: 'titles.employees',
+      },
+    ],
   },
   {
     path: 'signup',
@@ -73,17 +66,25 @@ export const routes: Routes = [
         (m) => m.CompleteProfilePage,
       ),
     title: 'titles.completeProfile',
-    canActivate: [authGuardFn],
   },
   {
     path: 'verify-email',
     loadComponent: () =>
       import('./features/auth/verify-email-page/verify-email-page').then((m) => m.VerifyEmailPage),
     title: 'titles.verifyEmail',
-    canActivate: [authGuardFn],
   },
   {
-    path: '**',
-    redirectTo: '',
+    path: 'customer',
+    loadComponent: () =>
+      import('./features/customer/customer-dashboard').then((m) => m.CustomerDashboard),
+    title: 'titles.customerDashboard',
+  },
+  {
+    path: 'barber',
+    loadComponent: () =>
+      import('./features/barber/barber-dashboard').then((m) => m.BarberDashboard),
+    title: 'titles.barberDashboard',
   },
 ];
+
+export const routes: Routes = [...pages.map(withPageAccess), { path: '**', redirectTo: '' }];

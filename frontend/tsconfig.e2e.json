@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.app.json",
+  "include": ["src/**/*.ts", "e2e/main.ts"],
+  "exclude": ["src/**/*.spec.ts"]
+}

@@ -1,0 +1,52 @@
+.toasts {
+  position: fixed;
+  right: var(--space-16);
+  bottom: var(--space-16);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  width: min(420px, calc(100vw - 2 * var(--space-16)));
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border-left: 4px solid var(--error, #c62828);
+  border-radius: var(--radius-md);
+  background: var(--bg-header);
+  color: var(--text-on-dark);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+.text {
+  flex: 1;
+}
+
+.message,
+.reference {
+  margin: 0;
+}
+
+.reference {
+  margin-top: var(--space-4);
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+.close {
+  padding: 0 var(--space-4);
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 2px;
+}

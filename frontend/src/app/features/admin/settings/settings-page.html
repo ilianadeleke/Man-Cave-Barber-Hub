@@ -1,0 +1,22 @@
+<h1>{{ 'settings.title' | translate }}</h1>
+<p class="subtitle">{{ 'settings.subtitle' | translate }}</p>
+
+<details class="section" id="settings-billing">
+  <summary>
+    <span class="summary-title">{{ 'settings.billing.title' | translate }}</span>
+    <span class="summary-text">{{ 'settings.billing.description' | translate }}</span>
+  </summary>
+
+  <div class="section-body">
+    <details class="subsection" id="settings-billing-invoices">
+      <summary>
+        <span class="summary-title">{{ 'settings.invoices.title' | translate }}</span>
+        <span class="summary-text">{{ 'settings.invoices.description' | translate }}</span>
+      </summary>
+
+      <div class="section-body">
+        <app-billing-settings-form />
+      </div>
+    </details>
+  </div>
+</details>

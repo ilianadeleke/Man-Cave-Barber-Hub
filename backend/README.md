@@ -62,6 +62,9 @@ com.mancave.barberhub.<service>
 └── utils/exceptions    exceptions + GlobalControllerExceptionHandler (same error format in every service)
 ```
 
+Errors: throw `NotFoundException`, `InvalidInputException` or `ConflictException` with a message key from
+`messages.properties` / `messages_fr.properties`, and let the handler build the response. See [`docs/error-handling.md`](../docs/error-handling.md).
+
 A service only reads and writes **its own schema**. If it needs data owned by another service, call
 that service's API (by ID), never its tables.
 
@@ -119,6 +122,12 @@ curl -X POST http://localhost:8080/api/v1/customers/me \
 The `CUSTOMER` role and the email claims are added to the access token by the Auth0 Post-Login Action
 (MCBH-15).
 
+### Error reporting (MCBH-21)
+
+| Endpoint | Who | What it does |
+|---|---|---|
+| `POST /api/v1/client-errors` | anyone | the frontend reports an unexpected browser error; the gateway logs it with the time, request ID and the user (when logged in) and returns 202 (see [`docs/error-handling.md`](../docs/error-handling.md)) |
+
 ### Customer accounts (MCBH-15)
 
 | Endpoint | Who | What it does |
@@ -133,7 +142,7 @@ Signup and resend call the Auth0 Management API, so customers-service needs `AUT
 `AUTH0_MGMT_CLIENT_ID` and `AUTH0_MGMT_CLIENT_SECRET` (an M2M app with the `create:users`, `delete:users`
 and `update:users` scopes, see `.env.example`). Without them, these endpoints return 503.
 
-Error messages are in English and French: customers-service picks `messages.properties` or
+Error messages are in English and French: every service picks `messages.properties` or
 `messages_fr.properties` from the `Accept-Language` header the frontend sends.
 
 **Where the `CUSTOMER` role comes from.** The roles, `email` and `email_verified` claims are added by an

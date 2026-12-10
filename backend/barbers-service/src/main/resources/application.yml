@@ -1,16 +1,18 @@
+
 server:
   port: 7002
 
 spring:
-
   application:
     name: barbers-service
+
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/barberhub}
     username: ${DB_USER:barberhub}
     password: ${DB_PASSWORD:barberhub}
     hikari:
       maximum-pool-size: 3
+
   jpa:
     hibernate:
       ddl-auto: validate
@@ -18,16 +20,24 @@ spring:
     properties:
       hibernate:
         default_schema: barbers
+
   flyway:
     schemas: barbers
     default-schema: barbers
     validate-migration-naming: true
+
   security:
     oauth2:
       resourceserver:
         jwt:
           issuer-uri: ${AUTH0_ISSUER_URI}
           audiences: ${AUTH0_AUDIENCE:https://api.mancave-barberhub}
+
+  messages:
+    fallback-to-system-locale: false
+
 logging:
   level:
     com.mancave.barberhub: DEBUG
+  pattern:
+    level: "%5p [requestId=%X{requestId:-none} user=%X{userId:-anonymous}]"

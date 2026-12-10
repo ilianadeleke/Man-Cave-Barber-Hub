@@ -1,7 +1,11 @@
 <div class="layout">
   <app-header />
   <main class="content">
+    @if (accessDenied()) {
+      <p class="access-denied" role="alert">{{ 'authorization.denied' | translate }}</p>
+    }
     <router-outlet />
   </main>
   <app-footer />
+  <app-error-toasts />
 </div>

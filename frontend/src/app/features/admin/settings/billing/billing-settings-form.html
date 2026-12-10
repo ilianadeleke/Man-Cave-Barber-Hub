@@ -1,0 +1,286 @@
+@if (loading()) {
+  <p role="status">{{ 'common.loading' | translate }}</p>
+} @else {
+  <div class="layout">
+    <form class="form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <fieldset>
+        <legend>{{ 'billing.sections.business' | translate }}</legend>
+        <div class="field">
+          <label for="billing-businessName">{{ 'billing.fields.businessName' | translate }}</label>
+          <input
+            id="billing-businessName"
+            type="text"
+            formControlName="businessName"
+            autocomplete="organization"
+            [attr.aria-invalid]="!!errors().businessName"
+            [attr.aria-describedby]="errors().businessName ? 'billing-businessName-error' : null"
+          />
+          @if (errors().businessName; as error) {
+            <p class="field-error" id="billing-businessName-error">
+              {{ error.key | translate: error.params }}
+            </p>
+          }
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="billing-email">{{ 'billing.fields.email' | translate }}</label>
+            <input
+              id="billing-email"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              [attr.aria-invalid]="!!errors().email"
+              [attr.aria-describedby]="errors().email ? 'billing-email-error' : null"
+            />
+            @if (errors().email; as error) {
+              <p class="field-error" id="billing-email-error">
+                {{ error.key | translate: error.params }}
+              </p>
+            }
+          </div>
+          <div class="field">
+            <label for="billing-phone">{{ 'billing.fields.phone' | translate }}</label>
+            <input
+              id="billing-phone"
+              type="tel"
+              formControlName="phone"
+              autocomplete="tel"
+              [attr.aria-invalid]="!!errors().phone"
+              [attr.aria-describedby]="errors().phone ? 'billing-phone-error' : null"
+            />
+            @if (errors().phone; as error) {
+              <p class="field-error" id="billing-phone-error">
+                {{ error.key | translate: error.params }}
+              </p>
+            }
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>{{ 'billing.sections.address' | translate }}</legend>
+        <div class="field">
+          <label for="billing-street">{{ 'billing.fields.street' | translate }}</label>
+          <input
+            id="billing-street"
+            type="text"
+            formControlName="street"
+            autocomplete="address-line1"
+            [attr.aria-invalid]="!!errors().street"
+            [attr.aria-describedby]="errors().street ? 'billing-street-error' : null"
+          />
+          @if (errors().street; as error) {
+            <p class="field-error" id="billing-street-error">
+              {{ error.key | translate: error.params }}
+            </p>
+          }
+        </div>
+        <div class="row row-3">
+          <div class="field">
+            <label for="billing-city">{{ 'billing.fields.city' | translate }}</label>
+            <input
+              id="billing-city"
+              type="text"
+              formControlName="city"
+              autocomplete="address-level2"
+              [attr.aria-invalid]="!!errors().city"
+              [attr.aria-describedby]="errors().city ? 'billing-city-error' : null"
+            />
+            @if (errors().city; as error) {
+              <p class="field-error" id="billing-city-error">
+                {{ error.key | translate: error.params }}
+              </p>
+            }
+          </div>
+          <div class="field">
+            <label for="billing-province">{{ 'billing.fields.province' | translate }}</label>
+            <select
+              id="billing-province"
+              formControlName="province"
+              [attr.aria-invalid]="!!errors().province"
+              [attr.aria-describedby]="errors().province ? 'billing-province-error' : null"
+            >
+              @for (code of provinces; track code) {
+                <option [value]="code">{{ 'billing.provinces.' + code | translate }}</option>
+              }
+            </select>
+            @if (errors().province; as error) {
+              <p class="field-error" id="billing-province-error">
+                {{ error.key | translate: error.params }}
+              </p>
+            }
+          </div>
+          <div class="field">
+            <label for="billing-postalCode">{{ 'billing.fields.postalCode' | translate }}</label>
+            <input
+              id="billing-postalCode"
+              type="text"
+              formControlName="postalCode"
+              autocomplete="postal-code"
+              [attr.aria-invalid]="!!errors().postalCode"
+              [attr.aria-describedby]="errors().postalCode ? 'billing-postalCode-error' : null"
+            />
+            @if (errors().postalCode; as error) {
+              <p class="field-error" id="billing-postalCode-error">
+                {{ error.key | translate: error.params }}
+              </p>
+            }
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>{{ 'billing.sections.taxes' | translate }}</legend>
+        <div class="row">
+          <div class="field">
+            <label for="billing-gstNumber">{{ 'billing.fields.gstNumber' | translate }}</label>
+            <input
+              id="billing-gstNumber"
+              type="text"
+              formControlName="gstNumber"
+              [attr.aria-invalid]="!!errors().gstNumber"
+              [attr.aria-describedby]="
+                errors().gstNumber ? 'billing-gstNumber-error' : 'billing-gstNumber-hint'
+              "
+            />
+            <p class="hint" id="billing-gstNumber-hint">
+              {{ 'billing.hints.gstNumber' | translate }}
+            </p>
+            @if (errors().gstNumber; as error) {
+              <p class="field-error" id="billing-gstNumber-error">
+                {{ error.key | translate: error.params }}
+              </p>
+            }
+          </div>
+          <div class="field">
+            <label for="billing-qstNumber">{{ 'billing.fields.qstNumber' | translate }}</label>
+            <input
+              id="billing-qstNumber"
+              type="text"
+              formControlName="qstNumber"
+              [attr.aria-invalid]="!!errors().qstNumber"
+              [attr.aria-describedby]="
+                errors().qstNumber ? 'billing-qstNumber-error' : 'billing-qstNumber-hint'
+              "
+            />
+            <p class="hint" id="billing-qstNumber-hint">
+              {{ 'billing.hints.qstNumber' | translate }}
+            </p>
+            @if (errors().qstNumber; as error) {
+              <p class="field-error" id="billing-qstNumber-error">
+                {{ error.key | translate: error.params }}
+              </p>
+            }
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="billing-gstRate">{{ 'billing.fields.gstRate' | translate }}</label>
+            <input
+              id="billing-gstRate"
+              type="number"
+              formControlName="gstRate"
+              inputmode="decimal"
+              min="0"
+              max="100"
+              step="0.001"
+              [attr.aria-invalid]="!!errors().gstRate"
+              [attr.aria-describedby]="errors().gstRate ? 'billing-gstRate-error' : null"
+            />
+            @if (errors().gstRate; as error) {
+              <p class="field-error" id="billing-gstRate-error">
+                {{ error.key | translate: error.params }}
+              </p>
+            }
+          </div>
+          <div class="field">
+            <label for="billing-qstRate">{{ 'billing.fields.qstRate' | translate }}</label>
+            <input
+              id="billing-qstRate"
+              type="number"
+              formControlName="qstRate"
+              inputmode="decimal"
+              min="0"
+              max="100"
+              step="0.001"
+              [attr.aria-invalid]="!!errors().qstRate"
+              [attr.aria-describedby]="errors().qstRate ? 'billing-qstRate-error' : null"
+            />
+            @if (errors().qstRate; as error) {
+              <p class="field-error" id="billing-qstRate-error">
+                {{ error.key | translate: error.params }}
+              </p>
+            }
+          </div>
+        </div>
+        <p class="hint">{{ 'billing.hints.rates' | translate }}</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>{{ 'billing.sections.invoice' | translate }}</legend>
+        <div class="field narrow">
+          <label for="billing-invoicePrefix">{{
+            'billing.fields.invoicePrefix' | translate
+          }}</label>
+          <input
+            id="billing-invoicePrefix"
+            type="text"
+            formControlName="invoicePrefix"
+            [attr.aria-invalid]="!!errors().invoicePrefix"
+            [attr.aria-describedby]="
+              errors().invoicePrefix ? 'billing-invoicePrefix-error' : 'billing-invoicePrefix-hint'
+            "
+          />
+          <p class="hint" id="billing-invoicePrefix-hint">
+            {{ 'billing.hints.invoicePrefix' | translate }}
+          </p>
+          @if (errors().invoicePrefix; as error) {
+            <p class="field-error" id="billing-invoicePrefix-error">
+              {{ error.key | translate: error.params }}
+            </p>
+          }
+        </div>
+        <div class="field">
+          <label for="billing-invoiceNote">{{ 'billing.fields.invoiceNote' | translate }}</label>
+          <textarea
+            id="billing-invoiceNote"
+            formControlName="invoiceNote"
+            rows="3"
+            maxlength="500"
+            [attr.aria-invalid]="!!errors().invoiceNote"
+            [attr.aria-describedby]="errors().invoiceNote ? 'billing-invoiceNote-error' : null"
+          ></textarea>
+          @if (errors().invoiceNote; as error) {
+            <p class="field-error" id="billing-invoiceNote-error">
+              {{ error.key | translate: error.params }}
+            </p>
+          }
+        </div>
+      </fieldset>
+
+      @if (formError(); as key) {
+        <p class="form-error" role="alert">{{ key | translate }}</p>
+      }
+      @if (savedMessage()) {
+        <p class="saved" role="status">{{ 'billing.saved' | translate }}</p>
+      }
+
+      <div class="actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ (saving() ? 'common.saving' : 'billing.save') | translate }}
+        </button>
+      </div>
+    </form>
+
+    <aside class="side">
+      @if (settings(); as saved) {
+        @if (dirty()) {
+          <p class="unsaved" role="status">{{ 'billing.unsaved' | translate }}</p>
+        }
+        <app-invoice-preview [settings]="saved" />
+      } @else {
+        <p class="empty">{{ 'billing.firstTime' | translate }}</p>
+      }
+    </aside>
+  </div>
+}
