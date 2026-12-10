@@ -196,9 +196,9 @@ class ServiceControllerTest {
     }
 
     @Test
-    void deleteService_withInvalidId_returns404() throws Exception {
+    void deleteService_withInvalidId_returns422() throws Exception {
         mockMvc.perform(asAdmin(delete("/api/v1/services/not-a-uuid")))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isUnprocessableEntity());
         verifyNoInteractions(catalogService);
     }
 }
