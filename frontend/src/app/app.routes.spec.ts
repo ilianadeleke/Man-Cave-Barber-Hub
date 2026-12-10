@@ -49,15 +49,21 @@ describe('routes', () => {
   });
 
   it('lets only logged-in admins open the services and pricing page', () => {
-    expect(route('admin/services').canActivate).toEqual([authGuardFn, roleGuard]);
+    const services = route('admin').children!.find((child) => child.path === 'services');
+
+    expect(services?.canActivate).toEqual([authGuardFn, roleGuard]);
     expect(canAccess('/admin/services', 'ADMIN')).toBe(true);
     expect(canAccess('/admin/services', 'CUSTOMER')).toBe(false);
     expect(canAccess('/admin/services', 'BARBER')).toBe(false);
     expect(canAccess('/admin/services', null)).toBe(false);
   });
 
-  it('has the admin dashboard and settings pages', () => {
-    expect(route('admin').children!.map((child) => child.path)).toEqual(['', 'settings']);
+  it('has the admin dashboard, settings and services pages', () => {
+    expect(route('admin').children!.map((child) => child.path)).toEqual([
+      '',
+      'settings',
+      'services',
+    ]);
   });
 
   it('restricts the admin settings page to administrators', () => {

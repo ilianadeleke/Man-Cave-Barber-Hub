@@ -4,9 +4,7 @@ import com.mancave.barberhub.catalog.dataaccesslayer.BarberService;
 import com.mancave.barberhub.catalog.dataaccesslayer.BarberServiceRepository;
 import com.mancave.barberhub.catalog.presentationlayer.ServiceRequestModel;
 import com.mancave.barberhub.catalog.presentationlayer.ServiceResponseModel;
-import com.mancave.barberhub.catalog.utils.exceptions.ForbiddenException;
 import com.mancave.barberhub.catalog.utils.exceptions.NotFoundException;
-import com.mancave.barberhub.catalog.utils.security.AuthenticatedUser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -20,8 +18,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class CatalogServiceImpl implements CatalogService {
 
-    static final String ADMIN_ROLE = "ADMIN";
-
     private final BarberServiceRepository barberServiceRepository;
 
     @Override
@@ -34,8 +30,7 @@ public class CatalogServiceImpl implements CatalogService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ServiceResponseModel> getAllServices(AuthenticatedUser user) {
-        requireAdminRole(user);
+    public List<ServiceResponseModel> getAllServices() {
         return barberServiceRepository.findAllByOrderByNameAsc().stream()
                 .map(ServiceResponseModel::from)
                 .toList();
@@ -43,9 +38,7 @@ public class CatalogServiceImpl implements CatalogService {
 
     @Override
     @Transactional
-    public ServiceResponseModel addService(AuthenticatedUser user, ServiceRequestModel request) {
-        requireAdminRole(user);
-
+    public ServiceResponseModel addService(ServiceRequestModel request) {
         BarberService service = barberServiceRepository.save(BarberService.create(
                 request.name(),
                 request.description(),
@@ -54,15 +47,13 @@ public class CatalogServiceImpl implements CatalogService {
                 request.price(),
                 request.active()));
 
-        log.info("Admin {} added service {}", user.auth0UserId(), service.getServiceId());
+        log.info("Added service {}", service.getServiceId());
         return ServiceResponseModel.from(service);
     }
 
     @Override
     @Transactional
-    public ServiceResponseModel updateService(AuthenticatedUser user, UUID serviceId, ServiceRequestModel request) {
-        requireAdminRole(user);
-
+    public ServiceResponseModel updateService(UUID serviceId, ServiceRequestModel request) {
         BarberService service = findService(serviceId);
         service.update(
                 request.name(),
@@ -73,29 +64,21 @@ public class CatalogServiceImpl implements CatalogService {
                 request.active());
 
         BarberService saved = barberServiceRepository.save(service);
-        log.info("Admin {} updated service {}", user.auth0UserId(), serviceId);
+        log.info("Updated service {}", serviceId);
         return ServiceResponseModel.from(saved);
     }
 
     @Override
     @Transactional
-    public void deactivateService(AuthenticatedUser user, UUID serviceId) {
-        requireAdminRole(user);
-
+    public void deactivateService(UUID serviceId) {
         BarberService service = findService(serviceId);
         service.deactivate();
         barberServiceRepository.save(service);
-        log.info("Admin {} deactivated service {}", user.auth0UserId(), serviceId);
+        log.info("Deactivated service {}", serviceId);
     }
 
     private BarberService findService(UUID serviceId) {
         return barberServiceRepository.findById(serviceId)
                 .orElseThrow(() -> new NotFoundException("error.service.notFound"));
-    }
-
-    private static void requireAdminRole(AuthenticatedUser user) {
-        if (!user.hasRole(ADMIN_ROLE)) {
-            throw new ForbiddenException("error.forbidden.adminOnly");
-        }
     }
 }

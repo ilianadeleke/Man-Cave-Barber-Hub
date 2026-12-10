@@ -48,6 +48,7 @@
       "label": "Menu administrateur",
       "section": "Admin",
       "dashboard": "Tableau de bord",
+      "services": "Services et tarifs",
       "settings": "Paramètres"
     },
     "services": {

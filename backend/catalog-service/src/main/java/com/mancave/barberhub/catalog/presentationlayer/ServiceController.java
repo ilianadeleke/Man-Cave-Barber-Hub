@@ -1,7 +1,6 @@
 package com.mancave.barberhub.catalog.presentationlayer;
 
 import com.mancave.barberhub.catalog.businesslayer.CatalogService;
-import com.mancave.barberhub.catalog.utils.security.AuthenticatedUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -31,28 +30,25 @@ public class ServiceController {
     }
 
     @GetMapping("/all")
-    public ResponseEntity<List<ServiceResponseModel>> getAllServices(AuthenticatedUser user) {
-        return ResponseEntity.ok(catalogService.getAllServices(user));
+    public ResponseEntity<List<ServiceResponseModel>> getAllServices() {
+        return ResponseEntity.ok(catalogService.getAllServices());
     }
 
     @PostMapping
-    public ResponseEntity<ServiceResponseModel> addService(
-            AuthenticatedUser user,
-            @Valid @RequestBody ServiceRequestModel request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(catalogService.addService(user, request));
+    public ResponseEntity<ServiceResponseModel> addService(@Valid @RequestBody ServiceRequestModel request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(catalogService.addService(request));
     }
 
     @PutMapping("/{serviceId}")
     public ResponseEntity<ServiceResponseModel> updateService(
-            AuthenticatedUser user,
             @PathVariable UUID serviceId,
             @Valid @RequestBody ServiceRequestModel request) {
-        return ResponseEntity.ok(catalogService.updateService(user, serviceId, request));
+        return ResponseEntity.ok(catalogService.updateService(serviceId, request));
     }
 
     @DeleteMapping("/{serviceId}")
-    public ResponseEntity<Void> deactivateService(AuthenticatedUser user, @PathVariable UUID serviceId) {
-        catalogService.deactivateService(user, serviceId);
+    public ResponseEntity<Void> deactivateService(@PathVariable UUID serviceId) {
+        catalogService.deactivateService(serviceId);
         return ResponseEntity.noContent().build();
     }
 }

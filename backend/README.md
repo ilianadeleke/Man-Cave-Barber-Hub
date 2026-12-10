@@ -165,13 +165,12 @@ it creates (`user_accounts.role`).
 
 Categories: `HAIRCUT`, `BEARD`, `SHAVE`, `COLOUR`, `KIDS`, `PACKAGE`, `OTHER`.
 
-catalog-service also checks the `ADMIN` role from `X-User-Roles`, so with `SECURITY_ENABLED=false` send the headers yourself:
+The gateway checks the `ADMIN` role, like billing settings: catalog-service itself doesn't, so the page also works with `SECURITY_ENABLED=false`. Example:
 
 ```
 curl -X POST http://localhost:8080/api/v1/services \
   -H "Content-Type: application/json" \
-  -H "X-User-Sub: auth0|local-admin" -H "X-User-Roles: ADMIN" \
   -d '{"name":"Haircut","description":"Clipper or scissors, wash included","category":"HAIRCUT","durationMinutes":45,"price":35.00,"active":true}'
 ```
 
-The admin page is `/admin/services` in the frontend. The Auth0 user needs the `ADMIN` role (User Management > Roles).
+The admin page is `/admin/services` in the frontend (Services and Pricing in the admin side nav). The Auth0 user needs the `ADMIN` role (User Management > Roles).

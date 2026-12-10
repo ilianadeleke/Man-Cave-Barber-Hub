@@ -57,16 +57,6 @@ public class GlobalControllerExceptionHandler {
         return build(HttpStatus.UNPROCESSABLE_ENTITY, request, ex.getMessage(), null);
     }
 
-    @ExceptionHandler(UnauthorizedException.class)
-    public ResponseEntity<HttpErrorInfo> handleUnauthorized(UnauthorizedException ex, HttpServletRequest request) {
-        return build(HttpStatus.UNAUTHORIZED, request, ex.getMessage(), null);
-    }
-
-    @ExceptionHandler(ForbiddenException.class)
-    public ResponseEntity<HttpErrorInfo> handleForbidden(ForbiddenException ex, HttpServletRequest request) {
-        return build(HttpStatus.FORBIDDEN, request, ex.getMessage(), null);
-    }
-
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<HttpErrorInfo> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
         Map<String, String> fieldErrors = new LinkedHashMap<>();

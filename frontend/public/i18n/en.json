@@ -48,6 +48,7 @@
       "label": "Admin menu",
       "section": "Admin",
       "dashboard": "Dashboard",
+      "services": "Services and Pricing",
       "settings": "Settings"
     },
     "services": {
