@@ -1,0 +1,54 @@
+// Dedicated local browser-test entry point. Never used by the normal build.
+import { registerLocaleData } from '@angular/common';
+import { HttpInterceptorFn, HttpResponse, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
+import localeEnCa from '@angular/common/locales/en-CA';
+import localeFrCa from '@angular/common/locales/fr-CA';
+import { inject, provideAppInitializer } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { provideRouter, TitleStrategy } from '@angular/router';
+import { AuthService } from '@auth0/auth0-angular';
+import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
+import { firstValueFrom, of, throwError } from 'rxjs';
+import { App } from '../src/app/app';
+import { routes } from '../src/app/app.routes';
+import { ROLES_CLAIM, USER_ROLES, UserRole } from '../src/app/core/auth/authorization.config';
+import { mockAuthorizationUser } from '../src/app/core/auth/authorization-test-support';
+import { LanguageService } from '../src/app/core/i18n/language.service';
+import { TranslatedTitleStrategy } from '../src/app/core/i18n/translated-title.strategy';
+
+if (location.hostname !== '127.0.0.1' || location.port !== '4300') {
+  throw new Error('Mock-auth browser tests may only run on 127.0.0.1:4300');
+}
+registerLocaleData(localeEnCa);
+registerLocaleData(localeFrCa);
+const requested = new URLSearchParams(location.search).get('testRole');
+const role: UserRole | null = USER_ROLES.find(r => r === requested) ?? null;
+const mock = mockAuthorizationUser(role);
+if (role) mock.user$.next({ name: 'Alex (test)', email_verified: true, [ROLES_CLAIM]: [role] });
+const mockAuth = {
+  ...mock,
+  loginWithRedirect: () => { location.assign('/login'); return of(undefined); },
+};
+// No backend or Auth0 requests from this test build. Translation assets are local.
+const mockHttp: HttpInterceptorFn = (request, next) => {
+  const url = new URL(request.url, location.origin);
+  if (url.origin === location.origin && url.pathname === '/api/v1/backups/latest' && request.method === 'GET') {
+    return of(new HttpResponse({ status: 200, body: null }));
+  }
+  if (url.origin === location.origin && url.pathname.startsWith('/i18n/') && request.method === 'GET') {
+    return next(request);
+  }
+  return throwError(() => new HttpErrorResponse({ status: 403, statusText: 'Blocked by test harness' }));
+};
+bootstrapApplication(App, { providers: [
+  provideRouter(routes),
+  provideHttpClient(withInterceptors([mockHttp])),
+  { provide: AuthService, useValue: mockAuth },
+  provideTranslateService({
+    loader: provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json' }),
+    fallbackLang: 'en',
+  }),
+  { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
+  provideAppInitializer(() => firstValueFrom(inject(LanguageService).init())),
+] }).catch(console.error);

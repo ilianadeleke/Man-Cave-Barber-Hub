@@ -1,27 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Footer } from './footer';
 import { provideRouter } from '@angular/router';
-
+import { AuthService } from '@auth0/auth0-angular';
 import { provideTranslateService } from '@ngx-translate/core';
+import { Footer } from './footer';
+import { mockAuthorizationUser } from '../../../core/auth/authorization-test-support';
+import { UserRole } from '../../../core/auth/authorization.config';
 
 describe('Footer', () => {
-  let component: Footer;
-  let fixture: ComponentFixture<Footer>;
-
-  beforeEach(async () => {
+  async function links(role: UserRole | null) {
     await TestBed.configureTestingModule({
       imports: [Footer],
-
-      providers: [provideRouter([]), provideTranslateService()],
+      providers: [provideRouter([]), provideTranslateService(),
+        { provide: AuthService, useValue: mockAuthorizationUser(role) }],
     }).compileComponents();
-
-    fixture = TestBed.createComponent(Footer);
-    component = fixture.componentInstance;
+    const fixture: ComponentFixture<Footer> = TestBed.createComponent(Footer);
+    fixture.detectChanges();
     await fixture.whenStable();
-  });
+    return fixture.componentInstance.links().map((link) => link.path);
+  }
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
+  it('hides booking from guests', async () => expect(await links(null)).not.toContain('/book'));
+  it('hides booking from barbers', async () => expect(await links('BARBER')).not.toContain('/book'));
+  it('hides booking from admins', async () => expect(await links('ADMIN')).not.toContain('/book'));
+  it('shows booking to customers', async () => expect(await links('CUSTOMER')).toContain('/book'));
 });

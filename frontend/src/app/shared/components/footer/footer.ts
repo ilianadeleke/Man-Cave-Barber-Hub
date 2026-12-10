@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-
 import { TranslatePipe } from '@ngx-translate/core';
+import { FOOTER_LINKS } from '../../../core/auth/authorization.config';
+import { AuthorizationService } from '../../../core/auth/authorization.service';
 
 @Component({
   imports: [RouterLink, TranslatePipe],
@@ -10,13 +11,10 @@ import { TranslatePipe } from '@ngx-translate/core';
   templateUrl: './footer.html',
 })
 export class Footer {
-  year = new Date().getFullYear();
-
-  links = [
-
-    { label: 'nav.services', path: '/services' },
-    { label: 'nav.barbers', path: '/barbers' },
-    { label: 'nav.book', path: '/book' },
-    { label: 'nav.login', path: '/login' },
-  ];
+  readonly year = new Date().getFullYear();
+  private readonly authorization = inject(AuthorizationService);
+  readonly links = computed(() => FOOTER_LINKS.filter((link) =>
+    this.authorization.allows(link.path) &&
+    (link.path !== '/login' || !this.authorization.state().authenticated),
+  ));
 }

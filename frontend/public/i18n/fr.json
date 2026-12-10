@@ -10,7 +10,9 @@
     "admin": "Tableau de bord administrateur",
     "signup": "Créer un compte",
     "completeProfile": "Compléter votre profil",
-    "verifyEmail": "Vérifier votre courriel"
+    "verifyEmail": "Vérifier votre courriel",
+    "customerDashboard": "Tableau de bord client",
+    "barberDashboard": "Tableau de bord barbier"
   },
   "nav": {
     "home": "Accueil",
@@ -19,7 +21,10 @@
     "about": "À propos",
     "contact": "Nous joindre",
     "book": "Réserver",
-    "login": "Connexion"
+    "login": "Connexion",
+    "customerDashboard": "Tableau de bord client",
+    "barberDashboard": "Tableau de bord barbier",
+    "adminDashboard": "Tableau de bord administrateur"
   },
   "header": {
     "bookNow": "Réserver",
@@ -123,5 +128,10 @@
       "generic": "Une erreur est survenue. Veuillez réessayer.",
       "unavailable": "Nous n'arrivons pas à joindre nos serveurs pour le moment. Veuillez réessayer dans quelques minutes."
     }
+  },
+  "authorization": {
+    "customerDashboard": "Tableau de bord client",
+    "barberDashboard": "Tableau de bord barbier",
+    "denied": "Vous n’avez pas l’autorisation d’accéder à cette page."
   }
 }

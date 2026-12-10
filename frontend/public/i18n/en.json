@@ -10,7 +10,9 @@
     "signup": "Create an account",
     "completeProfile": "Complete your profile",
     "verifyEmail": "Verify your email",
-    "admin": "Admin dashboard"
+    "admin": "Admin dashboard",
+    "customerDashboard": "Customer dashboard",
+    "barberDashboard": "Barber dashboard"
   },
   "nav": {
     "home": "Home",
@@ -19,7 +21,10 @@
     "about": "About us",
     "contact": "Contact us",
     "book": "Book",
-    "login": "Log in"
+    "login": "Log in",
+    "customerDashboard": "Customer dashboard",
+    "barberDashboard": "Barber dashboard",
+    "adminDashboard": "Admin dashboard"
   },
   "header": {
     "bookNow": "Book now",
@@ -123,5 +128,10 @@
       "generic": "Something went wrong. Please try again.",
       "unavailable": "We can't reach our servers right now. Please try again in a few minutes."
     }
+  },
+  "authorization": {
+    "customerDashboard": "Customer dashboard",
+    "barberDashboard": "Barber dashboard",
+    "denied": "You do not have permission to access that page."
   }
 }
