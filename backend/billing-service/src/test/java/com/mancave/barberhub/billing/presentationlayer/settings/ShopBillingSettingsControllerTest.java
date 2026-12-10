@@ -101,6 +101,32 @@ class ShopBillingSettingsControllerTest {
     }
 
     @Test
+    void put_explainsTheGstFormat_inEnglish() throws Exception {
+        String body = VALID_BODY.replace("123456789RT0001", "12345RT0001");
+
+        mockMvc.perform(put(URL).contentType(MediaType.APPLICATION_JSON).content(body)
+                        .header("Accept-Language", "en"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.fieldErrors.gstNumber")
+                        .value("Enter a GST number like 123456789RT0001 (9 digits, RT, 4 digits)."));
+    }
+
+    @Test
+    void put_explainsTheErrors_inFrench() throws Exception {
+        String body = VALID_BODY.replace("123456789RT0001", "12345RT0001")
+                .replace("\"qstRate\": 9.975", "\"qstRate\": 105");
+
+        mockMvc.perform(put(URL).contentType(MediaType.APPLICATION_JSON).content(body)
+                        .header("Accept-Language", "fr"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value("Certains champs sont invalides."))
+                .andExpect(jsonPath("$.fieldErrors.gstNumber")
+                        .value("Entrez un numéro de TPS comme 123456789RT0001 (9 chiffres, RT, 4 chiffres)."))
+                .andExpect(jsonPath("$.fieldErrors.qstRate")
+                        .value("Entrez un taux entre 0 et 100, avec au plus 3 décimales."));
+    }
+
+    @Test
     void put_refusesAnInvalidQstNumber() throws Exception {
         String body = VALID_BODY.replace("1234567890TQ0001", "123456789RT0001X");
 
