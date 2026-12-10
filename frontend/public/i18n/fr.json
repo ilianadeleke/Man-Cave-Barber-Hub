@@ -24,6 +24,7 @@
     "contact": "Nous joindre",
     "book": "Réserver",
     "login": "Connexion",
+    "signup": "S'inscrire",
     "customerDashboard": "Tableau de bord client",
     "barberDashboard": "Tableau de bord barbier",
     "adminDashboard": "Tableau de bord administrateur"
@@ -196,6 +197,14 @@
     "errors": {
       "generic": "Une erreur est survenue. Veuillez réessayer.",
       "unavailable": "Nous n'arrivons pas à joindre nos serveurs pour le moment. Veuillez réessayer dans quelques minutes."
+    },
+    "login": {
+      "title": "Bon retour",
+      "subtitle": "Connectez-vous pour réserver, voir vos rendez-vous et vos points de fidélité.",
+      "submit": "Se connecter avec un courriel",
+      "failed": "La connexion a échoué. Veuillez réessayer.",
+      "noAccount": "Nouveau client?",
+      "signup": "Créer un compte"
     }
   },
   "errors": {

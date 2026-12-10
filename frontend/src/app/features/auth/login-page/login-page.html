@@ -1,1 +1,32 @@
-<p>login-page works!</p>
+<app-auth-shell>
+  <nav class="tabs" [attr.aria-label]="'auth.tabs.label' | translate">
+    <a class="tab active" routerLink="/login" aria-current="page">{{
+        'auth.tabs.login' | translate
+      }}</a>
+    <a class="tab" routerLink="/signup">{{ 'auth.tabs.signup' | translate }}</a>
+  </nav>
+
+  <h1 class="title">{{ 'auth.login.title' | translate }}</h1>
+  <p class="subtitle">{{ 'auth.login.subtitle' | translate }}</p>
+
+  @if (failed()) {
+    <p class="form-error" role="alert">{{ 'auth.login.failed' | translate }}</p>
+  }
+
+  <button type="button" class="btn btn-primary btn-block" (click)="logIn()">
+    {{ 'auth.login.submit' | translate }}
+  </button>
+
+  <div class="divider">
+    <span>{{ 'auth.signup.or' | translate }}</span>
+  </div>
+
+  <button type="button" class="btn btn-secondary btn-block google" (click)="logInWithGoogle()">
+    {{ 'auth.signup.google' | translate }}
+  </button>
+
+  <p class="switch">
+    {{ 'auth.login.noAccount' | translate }}
+    <a class="link" routerLink="/signup">{{ 'auth.login.signup' | translate }}</a>
+  </p>
+</app-auth-shell>

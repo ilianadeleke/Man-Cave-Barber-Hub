@@ -11,6 +11,7 @@ export const PAGE_ACCESS: Readonly<Record<string, PageAccess>> = Object.freeze({
   '/contact': 'PUBLIC',
   '/login': 'PUBLIC',
   '/signup': 'PUBLIC',
+  '/welcome': 'PUBLIC', // MCBH-16: postLoginGuard handles the redirect itself
   '/signup/complete': 'CUSTOMER',
   '/verify-email': 'CUSTOMER',
   '/book': 'CUSTOMER',
@@ -64,4 +65,5 @@ export const FOOTER_LINKS = [
   { label: 'nav.barbers', path: '/barbers' },
   { label: 'nav.book', path: '/book' },
   { label: 'nav.login', path: '/login' },
+  { label: 'nav.signup', path: '/signup' },
 ] as const;
