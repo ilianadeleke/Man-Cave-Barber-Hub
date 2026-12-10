@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
+import { SILENT_ERRORS } from '../errors/error.interceptor';
 import { CustomerProfile, SignupRequest } from './account.models';
 import { AccountService } from './account.service';
 
@@ -81,5 +82,16 @@ describe('AccountService', () => {
     req.flush(null, { status: 202, statusText: 'Accepted' });
 
     await result;
+  });
+
+  it('shows its errors on the page instead of in a toast', () => {
+    service.signUp({} as SignupRequest).subscribe({ error: () => undefined });
+    service.getMyProfile().subscribe({ error: () => undefined });
+    service.resendVerificationEmail().subscribe({ error: () => undefined });
+
+    for (const req of http.match(() => true)) {
+      expect(req.request.context.get(SILENT_ERRORS)).toBe(true);
+      req.flush(null, { status: 500, statusText: 'Server Error' });
+    }
   });
 });

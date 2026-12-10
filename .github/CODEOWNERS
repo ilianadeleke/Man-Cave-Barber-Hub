@@ -22,5 +22,15 @@
 /frontend/src/app/features/auth/signup-page/ @LazaroEsV
 /frontend/src/app/features/auth/auth-form.css @LazaroEsV
 
+# Error handling and error logging (MCBH-21)
+/backend/*/src/main/java/com/mancave/barberhub/*/utils/exceptions/ @JackyKBK
+/backend/*/src/test/java/com/mancave/barberhub/*/utils/exceptions/ @JackyKBK
+/backend/customers-service/src/main/java/com/mancave/barberhub/customers/utils/exceptions/ @JackyKBK @LazaroEsV
+/frontend/src/app/core/errors/ @JackyKBK
+/frontend/src/app/shared/components/error-toasts/ @JackyKBK
+/frontend/src/app/shared/components/error-banner/ @JackyKBK
+/docs/error-handling.md @JackyKBK
+
 # Gateway routes and security rules
 /backend/api-gateway/     @ilianadeleke @cauealDEV
+/backend/api-gateway/src/*/java/com/mancave/barberhub/apigateway/logging/ @JackyKBK @ilianadeleke @cauealDEV

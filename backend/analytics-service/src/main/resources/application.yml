@@ -20,6 +20,8 @@ spring:
   flyway:
     schemas: analytics
     default-schema: analytics
+  messages:
+    fallback-to-system-locale: false
 
   mail:
     host: ${MAIL_HOST:}
@@ -31,6 +33,8 @@ spring:
 logging:
   level:
     com.mancave.barberhub: DEBUG
+  pattern:
+    level: "%5p [requestId=%X{requestId:-none} user=%X{userId:-anonymous}]"
 app:
   backup:
     dir: ${BACKUP_DIR:./backups}
