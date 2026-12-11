@@ -350,5 +350,46 @@
     "bookingBarber": "Choisir un barbier",
     "noBarbers": "Aucun barbier actif disponible.",
     "reviewRequired": "La création n’a pas pu être confirmée. Vérifiez la liste des employés et le compte avant de réessayer."
+  },
+  "shopHours": {
+    "title": "Heures d’ouverture",
+    "description": "Gérer les heures d’ouverture hebdomadaires et les jours de fermeture.",
+    "timezone": "Les heures sont celles du salon (America/Toronto).",
+    "weekly": "Heures d’ouverture hebdomadaires",
+    "closed": "Fermé",
+    "opens": "Heure d’ouverture",
+    "closes": "Heure de fermeture",
+    "save": "Enregistrer les heures d’ouverture",
+    "saved": "Heures d’ouverture enregistrées.",
+    "holidays": "Jours fériés et dates de fermeture",
+    "noDates": "Aucune fermeture à venir.",
+    "date": "Date de fermeture",
+    "reason": "Raison (facultative)",
+    "dateHint": "Les fermetures sont enregistrées séparément et priment sur l’horaire hebdomadaire. Les raisons sont publiques.",
+    "add": "Ajouter une fermeture",
+    "remove": "Supprimer",
+    "dateAdded": "Fermeture ajoutée.",
+    "dateRemoved": "Fermeture supprimée.",
+    "loading": "Chargement des heures d’ouverture...",
+    "retry": "Réessayer",
+    "days": {
+      "1": "Lundi",
+      "2": "Mardi",
+      "3": "Mercredi",
+      "4": "Jeudi",
+      "5": "Vendredi",
+      "6": "Samedi",
+      "7": "Dimanche"
+    },
+    "errors": {
+      "load": "Impossible de charger les heures d’ouverture. Réessayez.",
+      "times": "L’heure de fermeture doit suivre l’heure d’ouverture.",
+      "save": "Impossible d’enregistrer les heures d’ouverture. Réessayez.",
+      "date": "Choisissez aujourd’hui ou une date future.",
+      "duplicate": "Cette date de fermeture existe déjà.",
+      "reason": "La raison ne doit pas dépasser 255 caractères.",
+      "add": "Impossible d’ajouter la fermeture. Réessayez.",
+      "remove": "Impossible de supprimer la fermeture. Réessayez."
+    }
   }
 }

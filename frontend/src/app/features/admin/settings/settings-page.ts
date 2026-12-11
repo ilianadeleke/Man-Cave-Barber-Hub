@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BillingSettingsForm } from './billing/billing-settings-form';
+import { BusinessHoursForm } from './business-hours/business-hours-form';
 
 /**
  * Admin settings. Each section expands; Billing > Invoices holds the shop's billing information (MCBH-58).
@@ -8,7 +9,7 @@ import { BillingSettingsForm } from './billing/billing-settings-form';
  */
 @Component({
   selector: 'app-settings-page',
-  imports: [TranslatePipe, BillingSettingsForm],
+  imports: [TranslatePipe, BillingSettingsForm, BusinessHoursForm],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.css',
 })

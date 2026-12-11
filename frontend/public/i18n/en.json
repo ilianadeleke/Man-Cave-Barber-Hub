@@ -350,5 +350,46 @@
     "bookingBarber": "Choose a barber",
     "noBarbers": "No active barbers are available.",
     "reviewRequired": "Creation could not be confirmed. Check the employee list and account status before attempting again."
+  },
+  "shopHours": {
+    "title": "Business Hours",
+    "description": "Manage weekly opening hours and holiday closures.",
+    "timezone": "Times are local to the shop (America/Toronto).",
+    "weekly": "Weekly opening hours",
+    "closed": "Closed",
+    "opens": "Opening time",
+    "closes": "Closing time",
+    "save": "Save business hours",
+    "saved": "Business hours saved.",
+    "holidays": "Holidays and closed dates",
+    "noDates": "No upcoming closed dates.",
+    "date": "Holiday date",
+    "reason": "Reason (optional)",
+    "dateHint": "Holidays are saved separately and override the weekly schedule. Reasons are public.",
+    "add": "Add holiday",
+    "remove": "Remove",
+    "dateAdded": "Holiday added.",
+    "dateRemoved": "Holiday removed.",
+    "loading": "Loading business hours...",
+    "retry": "Try again",
+    "days": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "errors": {
+      "load": "Unable to load business hours. Please try again.",
+      "times": "Closing time must be after opening time.",
+      "save": "Unable to save business hours. Please try again.",
+      "date": "Choose today or a future date.",
+      "duplicate": "This closed date already exists.",
+      "reason": "The reason must not exceed 255 characters.",
+      "add": "Unable to add the holiday. Please try again.",
+      "remove": "Unable to remove the holiday. Please try again."
+    }
   }
 }
