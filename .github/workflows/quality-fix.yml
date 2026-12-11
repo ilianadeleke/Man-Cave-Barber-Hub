@@ -1,0 +1,161 @@
+# Quality fix: the CI version of "eslint --fix" for backend AND frontend.
+# Run it by hand: Actions > Quality fix > Run workflow, then pick:
+#
+#   fix-branch        Pick YOUR branch. Fixes what can be fixed automatically in
+#                     the files your branch changed (compared with main):
+#                     backend with Qodana cleanup, frontend with ESLint --fix
+#                     and Prettier. Commits the fixes to your branch.
+#   refresh-baseline  Pick main. Applies Qodana's safe fixes to the whole
+#                     backend, saves the remaining problems as the new baseline
+#                     and opens a PR. Run it once at setup, then whenever the
+#                     team wants a cleanup.
+#
+# Needs: Settings > Actions > General > Workflow permissions > "Read and write"
+# and "Allow GitHub Actions to create and approve pull requests".
+#
+# Optional secret QODANA_FIX_TOKEN (fine-grained token: Contents + Pull requests
+# read/write on this repo). Without it, GitHub does not re-run the checks after
+# the bot's commit/PR: push any new commit (or close and reopen the PR) to re-run them.
+name: Quality fix
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "fix-branch (run on your branch) or refresh-baseline (run on main)"
+        type: choice
+        options: [fix-branch, refresh-baseline]
+        default: fix-branch
+
+concurrency:
+  group: quality-fix-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write       # push the fixes
+      pull-requests: write  # open the baseline PR
+      checks: write
+    steps:
+      - name: Check the branch matches the mode
+        run: |
+          if [ "${{ inputs.mode }}" = "fix-branch" ] && [ "${{ github.ref_name }}" = "main" ]; then
+            echo "::error::fix-branch must run on your feature branch, not main."; exit 1
+          fi
+          if [ "${{ inputs.mode }}" = "refresh-baseline" ] && [ "${{ github.ref_name }}" != "main" ]; then
+            echo "::error::refresh-baseline must run on main."; exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.QODANA_FIX_TOKEN || github.token }}
+
+      # ---------------- Backend (Qodana) ----------------
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle (with cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Choose what Qodana scans
+        id: args
+        run: |
+          ARGS="--project-dir,backend,--linter,qodana-jvm-community,--within-docker,false,--cleanup"
+          if [ "${{ inputs.mode }}" = "fix-branch" ]; then
+            # Only the code this branch changed since it left main.
+            BASE=$(git merge-base origin/main HEAD)
+            ARGS="$ARGS,--diff-start,$BASE"
+          fi
+          echo "args=$ARGS" >> "$GITHUB_OUTPUT"
+
+      # --cleanup applies only "safe" fixes (like IntelliJ's Code Cleanup).
+      # continue-on-error: the gate may "fail" here; we still want the fixes.
+      - name: Qodana scan with cleanup fixes
+        uses: JetBrains/qodana-action@v2025.3
+        continue-on-error: true
+        env:
+          QODANA_TOKEN: ${{ secrets.QODANA_TOKEN }} # optional
+        with:
+          args: ${{ steps.args.outputs.args }}
+          pr-mode: false
+          post-pr-comment: false
+          use-annotations: false
+          upload-result: true
+
+      # ---------------- Frontend (ESLint + Prettier) ----------------
+      - name: Set up Node 22
+        if: inputs.mode == 'fix-branch'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Fix the frontend files this branch changed
+        if: inputs.mode == 'fix-branch'
+        working-directory: frontend
+        run: |
+          BASE=$(git merge-base origin/main HEAD)
+          CHANGED=$(git diff --name-only --relative --diff-filter=ACMR "$BASE"...HEAD -- src)
+          LINT_FILES=$(echo "$CHANGED" | grep -E '\.(ts|html)$' || true)
+          FORMAT_FILES=$(echo "$CHANGED" | grep -E '\.(ts|html|css)$' || true)
+          if [ -z "$FORMAT_FILES" ]; then
+            echo "No frontend files changed on this branch."; exit 0
+          fi
+          npm ci
+          # ESLint first, then Prettier (ESLint fixes can change formatting).
+          if [ -n "$LINT_FILES" ]; then npx eslint --fix $LINT_FILES || true; fi
+          npx prettier --write $FORMAT_FILES
+
+      # ---------------- Commit ----------------
+      - name: Set the commit author
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Commit the fixes to your branch
+        if: inputs.mode == 'fix-branch'
+        run: |
+          git add backend frontend/src
+          if git diff --cached --quiet; then
+            echo "Nothing to fix automatically. Fix the remaining problems by hand." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Reuse the Jira key from the branch name (conf/MCBH-65_... -> MCBH-65).
+          TICKET=$(echo "${{ github.ref_name }}" | grep -oE 'MCBH-[0-9]+' | head -1 || true)
+          if [ -n "$TICKET" ]; then MSG="style($TICKET): apply automatic quality fixes"; else MSG="style: apply automatic quality fixes"; fi
+          git commit -m "$MSG"
+          git push
+          {
+            echo "## Fixes pushed to \`${{ github.ref_name }}\`"
+            echo ""
+            echo "Run \`git pull\` before you keep working. Problems without an automatic fix still need a manual fix."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the new baseline and open a PR
+        if: inputs.mode == 'refresh-baseline'
+        env:
+          GH_TOKEN: ${{ secrets.QODANA_FIX_TOKEN || github.token }}
+        run: |
+          SARIF="${{ runner.temp }}/qodana/results/qodana.sarif.json"
+          if [ ! -f "$SARIF" ]; then
+            echo "::error::Qodana report not found at $SARIF"; exit 1
+          fi
+          cp "$SARIF" backend/.qodana/baseline.sarif.json
+          BRANCH="conf/MCBH-65_qodana_baseline_${{ github.run_number }}"
+          git switch -c "$BRANCH"
+          git add backend
+          git commit -m "conf(MCBH-65): qodana cleanup fixes and new baseline"
+          git push -u origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "conf(MCBH-65): qodana cleanup fixes and new baseline" \
+            --body "Changes
+          - Applies Qodana's safe automatic fixes to the backend.
+          - Saves the remaining problems in backend/.qodana/baseline.sarif.json, so PRs are only checked for new problems."

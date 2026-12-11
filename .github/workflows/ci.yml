@@ -35,8 +35,58 @@ jobs:
           path: backend/*/build/reports/jacoco/test/html/
           retention-days: 14
 
+  # Only checks the frontend files the PR changed, so code that was already in
+  # main doesn't fail anyone's PR. Files get cleaned up as people touch them.
+  frontend-lint:
+    name: Frontend lint (ESLint + Prettier)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # needed to compare with main
+      - name: Find the frontend files this PR changed
+        id: files
+        run: |
+          CHANGED=$(git diff --name-only --relative --diff-filter=ACMR "origin/${{ github.base_ref }}"...HEAD -- src)
+          LINT=$(echo "$CHANGED" | grep -E '\.(ts|html)$' | tr '\n' ' ' || true)
+          FORMAT=$(echo "$CHANGED" | grep -E '\.(ts|html|css)$' | tr '\n' ' ' || true)
+          echo "lint=$LINT" >> "$GITHUB_OUTPUT"
+          echo "format=$FORMAT" >> "$GITHUB_OUTPUT"
+          echo "Changed frontend files: ${FORMAT:-none}"
+      - uses: actions/setup-node@v4
+        if: steps.files.outputs.format != ''
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        if: steps.files.outputs.format != ''
+      - name: ESLint (errors fail, warnings don't)
+        if: steps.files.outputs.lint != ''
+        run: npx eslint ${{ steps.files.outputs.lint }}
+      - name: Prettier (formatting)
+        # run even if ESLint failed, so you see both
+        if: (success() || failure()) && steps.files.outputs.format != ''
+        run: npx prettier --check ${{ steps.files.outputs.format }}
+      - name: How to fix
+        if: failure()
+        run: |
+          echo "::error::Frontend lint or formatting failed. Fix: cd frontend && npm run lint:fix && npm run format. Or Actions > Quality fix > Run workflow > your branch."
+          {
+            echo "## Frontend lint or formatting failed"
+            echo ""
+            echo "Locally: \`cd frontend && npm run lint:fix && npm run format\`, then commit."
+            echo ""
+            echo "Or: Actions > **Quality fix** > Run workflow > pick **your branch** > **fix-branch**."
+          } >> "$GITHUB_STEP_SUMMARY"
+
   frontend:
-    name: Frontend (build + tests)
+    name: Frontend (build + tests + coverage)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -51,4 +101,12 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
-      - run: npm test -- --watch=false
+      - name: Tests with coverage (fails below the thresholds in angular.json)
+        run: npm run test:ci
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/
+          retention-days: 14

@@ -1,0 +1,54 @@
+# MCBH Qodana profile: only the rules the team picked.
+# Starts from an empty profile so nothing else is checked.
+name: "MCBH"
+baseProfile: empty
+
+groups:
+  # 1. Unused imports, variables and methods
+  - groupId: Unused
+    inspections:
+      - UNUSED_IMPORT        # import never used
+      - UnusedAssignment     # value assigned but never read
+      - unused               # class, method, field, parameter or local variable never used
+
+  # 2. Possible null pointer problems + conditions that are always true/false
+  - groupId: NullAndConstantConditions
+    inspections:
+      - DataFlowIssue        # possible NullPointerException, other data-flow bugs
+      - ConstantValue        # condition is always true / always false
+
+  # 3. Redundant or overly complicated code that could be simpler
+  - groupId: RedundantCode
+    groups:
+      - "category:Java/Verbose or redundant code constructs"
+
+  # 4. Typos in names and comments
+  - groupId: Typos
+    inspections:
+      - SpellCheckingInspection
+
+inspections:
+  - group: Unused
+    enabled: true
+  - group: NullAndConstantConditions
+    enabled: true
+  - group: RedundantCode
+    enabled: true
+  - group: Typos
+    enabled: true
+
+  # Severity decides what blocks a PR (see failureConditions in qodana.yaml).
+  # IntelliJ "WARNING" shows as High in Qodana, "WEAK WARNING" as Moderate.
+  - inspection: UNUSED_IMPORT
+    severity: WARNING
+  - inspection: UnusedAssignment
+    severity: WARNING
+  - inspection: DataFlowIssue
+    severity: WARNING
+  - inspection: ConstantValue
+    severity: WARNING
+  # The free linter doesn't understand Spring, so it can report controllers,
+  # @Bean methods and @Value fields as "never used". Reported, but not blocking.
+  - inspection: unused
+    severity: WEAK WARNING
+  # Typos keep their default TYPO severity (Low): reported, not blocking.

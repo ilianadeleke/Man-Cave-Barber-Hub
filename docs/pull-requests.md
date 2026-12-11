@@ -81,3 +81,34 @@ Examples: `feat(MCBH-14): add english/french localization`, `bug(MCBH-31): fix p
 - Use **Squash and merge**. The PR title becomes the commit on `main`, with the PR number added at the end, like `feat(MCBH-14): add english/french localization (#12)`. Don't remove the number.
 - The author merges their own PR once it's approved and green.
 - The branch is deleted automatically after the merge. Start your next ticket from a fresh `main` (step 1).
+
+## 7. Code quality checks
+
+Every PR to `main` runs these checks. They must be green before you can merge.
+
+| Check | What fails it | Fix it locally |
+| --- | --- | --- |
+| **Qodana (backend)** | A new unused import or value, possible null pointer, always-true/false condition or redundant code in the Java you changed | IntelliJ: **Code > Code Cleanup**, or **Alt+Enter** on the highlighted code |
+| **Frontend lint (ESLint + Prettier)** | An ESLint **error** (warnings don't fail), or a file that isn't formatted | `cd frontend`, then `npm run lint:fix`, then `npm run format` |
+| **Frontend (build + tests + coverage)** | A failing test, or coverage below the thresholds in `angular.json` (80% lines) | `cd frontend`, then `npm run test:ci` |
+| **Backend (Gradle tests + JaCoCo)** | A failing test | `cd backend`, then `.\gradlew test` |
+
+Run these before you push the frontend:
+
+```bash
+cd frontend
+npm run lint:fix
+npm run format
+npm run test:ci
+```
+
+**Quick fix in CI:** Actions > **Quality fix** > Run workflow > pick **your branch** > mode **fix-branch**. It fixes what can be fixed automatically in the files your branch changed and commits the fixes to your branch. Then run `git pull`. Anything left needs a manual fix.
+
+**Problems that were already in `main`** don't count against your PR (Qodana compares with `backend/.qodana/baseline.sarif.json`).
+
+**False alarm?** Don't disable the rule for everyone. Add a one-line exception with a reason, and mention it in the PR:
+
+- Java: `@SuppressWarnings("unused") // called by Spring`
+- TypeScript: `// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- tests pass partial routes`
+
+The rules are in `backend/.qodana/mcbh-profile.yaml` and `frontend/eslint.config.js`.
