@@ -1,0 +1,26 @@
+
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "mutate": [
+    "src/app/features/admin/settings/business-hours/business-hours-form.ts",
+    "src/app/features/admin/settings/business-hours/shop-hours.service.ts"
+  ],
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "npm test -- --watch=false --include=src/app/features/admin/settings/business-hours/business-hours-form.spec.ts"
+  },
+  "coverageAnalysis": "off",
+  "concurrency": 2,
+  "reporters": ["html", "clear-text", "progress", "json"],
+  "htmlReporter": {
+    "fileName": "reports/mutation/shop05.html"
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/shop05.json"
+  },
+  "thresholds": {
+    "high": 80,
+    "low": 60,
+    "break": 0
+  }
+}
