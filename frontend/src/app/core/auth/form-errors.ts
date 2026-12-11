@@ -45,6 +45,8 @@ export function fieldError(control: AbstractControl): FieldError | null {
     return { key: 'validation.maxLength', params: { max: errors['maxlength'].requiredLength } };
   }
   if (errors['pattern']) return { key: 'validation.phone' };
+  if (errors['positive']) return { key: 'validation.positive' };
+  if (errors['wholeNumber']) return { key: 'validation.wholeNumber' };
   return { key: 'validation.invalid' };
 }
 

@@ -48,8 +48,23 @@ describe('routes', () => {
     verifyRoutes(routes);
   });
 
-  it('has the admin dashboard and settings pages', () => {
-    expect(route('admin').children!.map((child) => child.path)).toEqual(['', 'settings']);
+  it('lets only logged-in admins open the services and pricing page', () => {
+    const services = route('admin').children!.find((child) => child.path === 'services');
+
+    expect(services?.canActivate).toEqual([authGuardFn, roleGuard]);
+    expect(canAccess('/admin/services', 'ADMIN')).toBe(true);
+    expect(canAccess('/admin/services', 'CUSTOMER')).toBe(false);
+    expect(canAccess('/admin/services', 'BARBER')).toBe(false);
+    expect(canAccess('/admin/services', null)).toBe(false);
+  });
+
+  it('has the admin dashboard, settings, services and employees pages', () => {
+    expect(route('admin').children!.map((child) => child.path)).toEqual([
+      '',
+      'settings',
+      'services',
+      'employees',
+    ]);
   });
 
   it('restricts the admin settings page to administrators', () => {
@@ -63,5 +78,11 @@ describe('routes', () => {
     const settings = route('admin').children!.find((child) => child.path === 'settings');
 
     expect(settings?.canActivate).toEqual([authGuardFn, roleGuard]);
+  });
+
+  it('protects the employee management child route', () => {
+    const employees = route('admin').children!.find((child) => child.path === 'employees');
+    expect(employees?.canActivate).toContain(authGuardFn);
+    expect(employees?.canActivate).toContain(roleGuard);
   });
 });

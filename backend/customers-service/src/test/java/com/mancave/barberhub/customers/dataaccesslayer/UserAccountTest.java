@@ -30,6 +30,22 @@ class UserAccountTest {
     }
 
     @Test
+    void createBarberAccount_linksProfileAndSetsRole() {
+        UUID barberId = UUID.randomUUID();
+        UserAccount account = UserAccount.createBarberAccount(AUTH0_ID, "  Alex@Mail.COM ", barberId);
+        assertThat(account.getRole()).isEqualTo(UserRoleEnum.BARBER);
+        assertThat(account.getLinkedProfileId()).isEqualTo(barberId);
+        assertThat(account.getEmail()).isEqualTo("alex@mail.com");
+        assertThat(account.isActive()).isTrue();
+    }
+
+    @Test
+    void createBarberAccount_withoutProfile_throws() {
+        assertThatThrownBy(() -> UserAccount.createBarberAccount(AUTH0_ID, "alex@mail.com", null))
+                .isInstanceOf(InvalidInputException.class);
+    }
+
+    @Test
     void createCustomerAccount_withoutProfile_throws() {
         assertThatThrownBy(() -> UserAccount.createCustomerAccount(AUTH0_ID, "alex@mail.com", null))
                 .isInstanceOf(InvalidInputException.class);

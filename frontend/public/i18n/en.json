@@ -13,7 +13,9 @@
     "admin": "Admin dashboard",
     "customerDashboard": "Customer dashboard",
     "barberDashboard": "Barber dashboard",
-    "settings": "Settings"
+    "settings": "Settings",
+    "adminServices": "Services and pricing",
+    "employees": "Employees"
   },
   "nav": {
     "home": "Home",
@@ -48,7 +50,66 @@
       "label": "Admin menu",
       "section": "Admin",
       "dashboard": "Dashboard",
-      "settings": "Settings"
+      "services": "Services and Pricing",
+      "settings": "Settings",
+      "employees": "Employees"
+    },
+    "services": {
+      "title": "Services and Pricing",
+      "countOne": "{{count}} service · prices before tax (GST 5% + QST 9.975%)",
+      "countOther": "{{count}} services · prices before tax (GST 5% + QST 9.975%)",
+      "add": "+ Add service",
+      "empty": "No services yet. Add the first one.",
+      "columns": {
+        "service": "Service",
+        "category": "Category",
+        "price": "Price",
+        "duration": "Duration",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "minutes": "{{count}} min",
+      "status": {
+        "active": "Active",
+        "hidden": "Hidden"
+      },
+      "categories": {
+        "haircut": "Haircut",
+        "beard": "Beard",
+        "shave": "Shave",
+        "colour": "Colour",
+        "kids": "Kids",
+        "package": "Package",
+        "other": "Other"
+      },
+      "edit": "Edit",
+      "editLabel": "Edit {{name}}",
+      "delete": "Delete",
+      "deleteLabel": "Delete {{name}}",
+      "form": {
+        "addTitle": "Add service",
+        "editTitle": "Edit service",
+        "photo": "Photo",
+        "name": "Service name",
+        "namePlaceholder": "e.g. Skin fade",
+        "description": "Description",
+        "descriptionPlaceholder": "Short line shown to customers",
+        "category": "Category",
+        "categoryPlaceholder": "Choose a category",
+        "price": "Price ($)",
+        "duration": "Duration (min)",
+        "status": "Status",
+        "addNotice": "The new service appears on the booking page as soon as it is Active.",
+        "editNotice": "Existing appointments keep their old price. The new price applies to new bookings only.",
+        "hint": "All fields required. Price > $0 · whole minutes > 0.",
+        "add": "Add service",
+        "save": "Save changes"
+      },
+      "deactivate": {
+        "title": "Delete “{{name}}”?",
+        "text": "It will be removed from the booking page. Past appointments and invoices keep it.",
+        "confirm": "Delete"
+      }
     }
   },
   "backups": {
@@ -68,7 +129,8 @@
   },
   "common": {
     "loading": "Loading…",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "cancel": "Cancel"
   },
   "validation": {
     "required": "This field is required.",
@@ -76,7 +138,9 @@
     "minLength": "Enter at least {{min}} characters.",
     "maxLength": "Enter at most {{max}} characters.",
     "phone": "Enter a valid phone number, for example 514-555-0123.",
-    "invalid": "This value is not valid."
+    "invalid": "This value is not valid.",
+    "positive": "Enter a number greater than 0.",
+    "wholeNumber": "Enter a whole number."
   },
   "auth": {
     "tabs": {
@@ -248,5 +312,43 @@
       "gstNumber": "GST no. {{number}}",
       "qstNumber": "QST no. {{number}}"
     }
+  },
+  "employees": {
+    "title": "Employee Management",
+    "subtitle": "Manage your barbers and employees.",
+    "addEmployee": "Add barber",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "fullName": "Full name",
+    "email": "Email address",
+    "phone": "Phone number",
+    "role": "Role",
+    "barber": "Barber",
+    "services": "Services offered",
+    "barberPercentage": "Barber commission (%)",
+    "shopPercentage": "Shop commission (%)",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "bio": "Biography / Specialty",
+    "photo": "Profile photo URL",
+    "cancel": "Cancel",
+    "save": "Add barber",
+    "saving": "Saving...",
+    "loading": "Loading employees...",
+    "empty": "No employees found.",
+    "required": "Please complete all required fields correctly.",
+    "invalidEmail": "Please enter a valid email address.",
+    "duplicate": "This email address is already registered.",
+    "invalidCommission": "Commission must be between 0 and 100%.",
+    "error": "Something went wrong. Please try again.",
+    "success": "Barber account created. Invitation requested.",
+    "invitation": "A password-setup invitation will be requested through Auth0.",
+    "invitationFailed": "Account created, but the invitation could not be requested. Contact an administrator.",
+    "noServices": "No active services are available.",
+    "catalogError": "Unable to load services.",
+    "bookingBarber": "Choose a barber",
+    "noBarbers": "No active barbers are available.",
+    "reviewRequired": "Creation could not be confirmed. Check the employee list and account status before attempting again."
   }
 }

@@ -15,6 +15,8 @@ spring:
           predicates:
             - Path=/api/v1/customers/**
         - id: barbers-service
+          metadata:
+            response-timeout: 65000
           uri: ${BARBERS_SERVICE_URL:http://localhost:7002}
           predicates:
             - Path=/api/v1/barbers/**
