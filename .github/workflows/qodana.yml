@@ -1,16 +1,9 @@
-# Qodana quality gate for the backend.
-# Fails a PR that adds a new High/Critical problem (rules: backend/.qodana/mcbh-profile.yaml).
-# Make "Qodana (backend) / qodana" a required check on main
-# (Settings > Branches > branch protection rule for main).
 name: Qodana (backend)
 
 on:
-  # No "paths" filter: a required check must run on every PR,
-  # otherwise frontend-only PRs would wait for it forever.
   pull_request:
     branches: [main]
 
-# A new push to the same PR cancels the old run.
 concurrency:
   group: qodana-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -20,14 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: read        # read the code (nothing is pushed)
-      pull-requests: write  # post the summary comment
-      checks: write         # mark problems on the changed lines
+      contents: read
+      pull-requests: write
+      checks: write
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }} # the PR's commit, not the merge commit
-          fetch-depth: 0 # full history, so Qodana can find the changed files
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -38,9 +31,6 @@ jobs:
       - name: Set up Gradle (with cache)
         uses: gradle/actions/setup-gradle@v4
 
-      # The baseline lists the problems that were already in main, so a PR
-      # only answers for what it adds. It's created by the "Quality fix"
-      # workflow (mode: refresh-baseline).
       - name: Use the baseline if it exists
         id: args
         run: |
@@ -55,14 +45,12 @@ jobs:
       - name: Qodana scan
         uses: JetBrains/qodana-action@v2025.3
         env:
-          # Optional for the free Community linter. Add it only if you
-          # want the Qodana Cloud web report.
           QODANA_TOKEN: ${{ secrets.QODANA_TOKEN }}
         with:
           args: ${{ steps.args.outputs.args }}
           post-pr-comment: true
           use-annotations: true
-          upload-result: true # report downloadable from the run's page
+          upload-result: true
 
       - name: How to fix
         if: failure()

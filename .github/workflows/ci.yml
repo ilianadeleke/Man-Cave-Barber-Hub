@@ -35,8 +35,6 @@ jobs:
           path: backend/*/build/reports/jacoco/test/html/
           retention-days: 14
 
-  # Only checks the frontend files the PR changed, so code that was already in
-  # main doesn't fail anyone's PR. Files get cleaned up as people touch them.
   frontend-lint:
     name: Frontend lint (ESLint + Prettier)
     if: github.event_name == 'pull_request'
@@ -48,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # needed to compare with main
+          fetch-depth: 0
       - name: Find the frontend files this PR changed
         id: files
         run: |
@@ -70,7 +68,6 @@ jobs:
         if: steps.files.outputs.lint != ''
         run: npx eslint ${{ steps.files.outputs.lint }}
       - name: Prettier (formatting)
-        # run even if ESLint failed, so you see both
         if: (success() || failure()) && steps.files.outputs.format != ''
         run: npx prettier --check ${{ steps.files.outputs.format }}
       - name: How to fix

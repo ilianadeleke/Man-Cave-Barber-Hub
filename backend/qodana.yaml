@@ -1,20 +1,12 @@
-# Qodana config for the MCBH backend (Spring Boot / Java 21).
-# Lives in backend/ because that's where the Gradle build is.
 version: "1.0"
 
-# Free linter (IntelliJ IDEA Community). Keep the version in step with the
-# qodana-action version in the workflow.
 linter: jetbrains/qodana-jvm-community:2025.3
 
-# Our services use Java 21.
 projectJDK: "21"
 
-# The rules we picked: see .qodana/mcbh-profile.yaml
 profile:
   path: .qodana/mcbh-profile.yaml
 
-# Don't spell-check French text (it would all be "typos").
-# Adjust the folder names if yours differ.
 exclude:
   - name: SpellCheckingInspection
     paths:
@@ -26,9 +18,6 @@ exclude:
       - loyalty-service/src/main/resources/messages_fr.properties
       - analytics-service/src/main/resources/messages_fr.properties
 
-# Quality gate. With the baseline, only NEW problems count:
-# any new High or Critical problem fails the check.
-# Moderate/Low problems (unused declarations, typos) are reported, not blocking.
 failureConditions:
   severityThresholds:
     critical: 0
