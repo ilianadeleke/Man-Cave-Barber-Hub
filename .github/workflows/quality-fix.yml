@@ -67,6 +67,11 @@ jobs:
           use-annotations: false
           upload-result: true
 
+      - name: Fix backend formatting in the files this branch changed
+        if: inputs.mode == 'fix-branch'
+        working-directory: backend
+        run: ./gradlew spotlessApply --no-daemon
+
       - name: Set up Node 22
         if: inputs.mode == 'fix-branch'
         uses: actions/setup-node@v4
