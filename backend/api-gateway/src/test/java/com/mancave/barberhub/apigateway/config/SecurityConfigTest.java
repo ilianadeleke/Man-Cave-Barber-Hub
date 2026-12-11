@@ -209,4 +209,26 @@ class SecurityConfigTest {
         webTestClient.mutateWith(user("BARBER", true)).get().uri("/api/v1/barbers")
                 .exchange().expectStatus().isForbidden();
     }
+    @Test
+    void shopHoursRead_isPublicAndRouted() {
+        webTestClient.get().uri("/api/v1/shop-hours").exchange().expectStatus().isEqualTo(503);
+    }
+
+    @Test
+    void shopHoursWrites_requireAdmin() {
+        var methods = new org.springframework.http.HttpMethod[] {
+                org.springframework.http.HttpMethod.PUT, org.springframework.http.HttpMethod.POST,
+                org.springframework.http.HttpMethod.DELETE};
+        var paths = new String[] {"/api/v1/shop-hours", "/api/v1/shop-hours/closed-dates",
+                "/api/v1/shop-hours/closed-dates/2099-01-01"};
+        for (int i = 0; i < methods.length; i++) {
+            webTestClient.method(methods[i]).uri(paths[i]).exchange().expectStatus().isUnauthorized();
+            for (String role : new String[]{"CUSTOMER", "BARBER"}) {
+                webTestClient.mutateWith(user(role, true)).method(methods[i]).uri(paths[i])
+                        .exchange().expectStatus().isForbidden();
+            }
+            webTestClient.mutateWith(user("ADMIN", true)).method(methods[i]).uri(paths[i])
+                    .exchange().expectStatus().isEqualTo(503);
+        }
+    }
 }

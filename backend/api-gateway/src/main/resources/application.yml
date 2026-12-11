@@ -27,7 +27,7 @@ spring:
         - id: appointments-service
           uri: ${APPOINTMENTS_SERVICE_URL:http://localhost:7004}
           predicates:
-            - Path=/api/v1/appointments/**
+            - Path=/api/v1/appointments/**,/api/v1/shop-hours,/api/v1/shop-hours/**
         - id: billing-service
           uri: ${BILLING_SERVICE_URL:http://localhost:7005}
           predicates:

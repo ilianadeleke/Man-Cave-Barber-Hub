@@ -2,6 +2,8 @@ package com.mancave.barberhub.appointments.dataaccesslayer.shophours;
 
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -17,6 +19,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @SpringBootTest
 @Transactional
 class ShopHoursPersistenceTest {
+
+    @MockBean private JwtDecoder jwtDecoder;
 
     @Autowired private ShopHoursRepository hours;
     @Autowired private ShopClosedDateRepository dates;

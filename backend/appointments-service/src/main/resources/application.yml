@@ -20,6 +20,12 @@ spring:
   flyway:
     schemas: appointments
     default-schema: appointments
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${AUTH0_ISSUER_URI:https://YOUR_TENANT.us.auth0.com/}
+          audiences: ${AUTH0_AUDIENCE:https://api.mancave-barberhub}
   messages:
     fallback-to-system-locale: false
 

@@ -74,7 +74,10 @@ services:
   appointments-service:
     build: ./backend/appointments-service
     ports: ["7004:7004"]
-    environment: *service-db
+    environment:
+      <<: *service-db
+      AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI:-https://YOUR_TENANT.us.auth0.com/}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-https://api.mancave-barberhub}
     depends_on: *depends-on-db
     healthcheck:
       <<: *spring-healthcheck
