@@ -23,4 +23,6 @@ describe('Footer', () => {
   it('hides booking from barbers', async () => expect(await links('BARBER')).not.toContain('/book'));
   it('hides booking from admins', async () => expect(await links('ADMIN')).not.toContain('/book'));
   it('shows booking to customers', async () => expect(await links('CUSTOMER')).toContain('/book'));
+  it('shows sign up to guests', async () => expect(await links(null)).toContain('/signup'));
+  it('hides sign up once logged in', async () => expect(await links('CUSTOMER')).not.toContain('/signup'));
 });

@@ -26,6 +26,7 @@
         {{ 'header.logout' | translate }}
       </button>
     } @else {
+      <a class="signup-link" routerLink="/signup">{{ 'nav.signup' | translate }}</a>
       <a class="btn btn-secondary" routerLink="/login">{{ 'nav.login' | translate }}</a>
     }
     @if (authorization.allows('/book')) {

@@ -15,6 +15,6 @@ export class Footer {
   private readonly authorization = inject(AuthorizationService);
   readonly links = computed(() => FOOTER_LINKS.filter((link) =>
     this.authorization.allows(link.path) &&
-    (link.path !== '/login' || !this.authorization.state().authenticated),
+    ((link.path !== '/login' && link.path !== '/signup') || !this.authorization.state().authenticated),
   ));
 }

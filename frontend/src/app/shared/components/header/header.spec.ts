@@ -34,6 +34,7 @@ describe('Header', () => {
     expect(links).toContain('/services');
     expect(links).not.toContain('/book');
     expect(links).not.toContain('/admin');
+    expect(links).toContain('/signup');
   });
 
   it('shows customer dashboard and booking only to customers', async () => {
@@ -43,6 +44,7 @@ describe('Header', () => {
     expect(links).not.toContain('/admin');
     expect(links).not.toContain('/barber');
     expect(fixture.nativeElement.textContent).toContain('Hi, Alex');
+    expect(links).not.toContain('/signup');
   });
 
   it('shows barber dashboard but no admin or customer links to barbers', async () => {
