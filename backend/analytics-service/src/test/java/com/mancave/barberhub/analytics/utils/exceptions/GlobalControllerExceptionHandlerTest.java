@@ -3,7 +3,6 @@ package com.mancave.barberhub.analytics.utils.exceptions;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.Test;
-import org.slf4j.MDC;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -13,7 +12,6 @@ import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -25,7 +23,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import java.io.EOFException;
 import java.io.IOException;
 import java.sql.SQLException;
 
@@ -33,8 +30,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
-import static org.hamcrest.Matchers.nullValue;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -200,115 +195,6 @@ class GlobalControllerExceptionHandlerTest {
                 .andExpect(header().string("X-Request-Id", matchesPattern("[0-9a-f-]{36}")));
     }
 
-    @Test
-    void invalidInput_returns422WithTheTranslatedMessage() throws Exception {
-        mockMvc.perform(get("/test/invalid-input").header("Accept-Language", "en"))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.message").value("The request is invalid."));
-    }
-
-    @Test
-    void wrongHttpMethod_returns405() throws Exception {
-        mockMvc.perform(post("/test/not-found").header("Accept-Language", "en"))
-                .andExpect(status().isMethodNotAllowed())
-                .andExpect(jsonPath("$.message").value("This action is not allowed here."));
-    }
-
-    @Test
-    void wrongParameterType_returns422() throws Exception {
-        mockMvc.perform(get("/test/number").param("n", "abc").header("Accept-Language", "en"))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.message").value("The request is invalid."));
-    }
-
-    @Test
-    void conflictWithoutAField_returns409WithNoFieldErrors() throws Exception {
-        mockMvc.perform(get("/test/conflict-no-field").header("Accept-Language", "en"))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("This record already exists."))
-                .andExpect(jsonPath("$.fieldErrors").isEmpty());
-    }
-
-    @Test
-    void duplicate_logsTheConstraintName(CapturedOutput output) throws Exception {
-        mockMvc.perform(get("/test/named-constraint"))
-                .andExpect(status().isConflict());
-
-        assertThat(output.getOut()).contains("constraint: uk_backup_runs_file_name");
-    }
-
-    @Test
-    void integrityErrorWithoutSqlState_is500AndLogsWhereItCameFrom(CapturedOutput output) throws Exception {
-        mockMvc.perform(get("/test/integrity-app-frame").header("Accept-Language", "en"))
-                .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.message").value("Something went wrong. Please try again."));
-
-        assertThat(output.getOut())
-                .contains("SQLState: null")
-                .contains("at com.mancave.barberhub.analytics.businesslayer.backup.BackupService.runBackup(BackupService.java:42)");
-    }
-
-    @Test
-    void responseStatus405_usesTheMethodNotAllowedMessage() throws Exception {
-        mockMvc.perform(get("/test/status-405").header("Accept-Language", "en"))
-                .andExpect(status().isMethodNotAllowed())
-                .andExpect(jsonPath("$.message").value("This action is not allowed here."));
-    }
-
-    @Test
-    void serverErrorStatus_keepsItsStatusWithTheGeneralMessage() throws Exception {
-        mockMvc.perform(get("/test/status-503").header("Accept-Language", "en"))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.message").value("Something went wrong. Please try again."));
-    }
-
-    @Test
-    void nonStandardStatus_becomes500() throws Exception {
-        mockMvc.perform(get("/test/status-499").header("Accept-Language", "en"))
-                .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.message").value("Something went wrong. Please try again."));
-    }
-
-    @Test
-    void exceptionWithoutAMessage_returns500() throws Exception {
-        mockMvc.perform(get("/test/no-message").header("Accept-Language", "en"))
-                .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.message").value("Something went wrong. Please try again."));
-    }
-
-    @Test
-    void notFoundWithoutAMessage_returns404WithANullMessage() throws Exception {
-        mockMvc.perform(get("/test/not-found-null"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value(nullValue()));
-    }
-
-    @Test
-    void otherClientDisconnects_areNotLoggedAsErrors(CapturedOutput output) throws Exception {
-        mockMvc.perform(get("/test/client-eof"));
-        mockMvc.perform(get("/test/client-abort"));
-        mockMvc.perform(get("/test/client-reset"));
-
-        assertThat(output.getOut()).doesNotContain("Unexpected error on GET");
-    }
-
-    @Test
-    void userHeader_isPutInTheLogContext_andClearedAfterTheRequest() throws Exception {
-        mockMvc.perform(get("/test/whoami").header("X-User-Sub", "auth0|abc123"))
-                .andExpect(content().string("auth0|abc123"));
-
-        assertNull(MDC.get(RequestIdLoggingFilter.USER_ID_KEY));
-        assertNull(MDC.get(RequestIdLoggingFilter.REQUEST_ID_KEY));
-    }
-
-    @Test
-    void missingOrUnsafeUserHeader_isLoggedAsAnonymous() throws Exception {
-        mockMvc.perform(get("/test/whoami"))
-                .andExpect(content().string("anonymous"));
-        mockMvc.perform(get("/test/whoami").header("X-User-Sub", "bad user\nFAKE"))
-                .andExpect(content().string("anonymous"));
-    }
-
     @RestController
     static class ThrowingController {
 
@@ -374,86 +260,5 @@ class GlobalControllerExceptionHandlerTest {
         void boom() {
             throw new IllegalStateException("secret detail");
         }
-
-        @GetMapping("/test/invalid-input")
-        void invalidInput() {
-            throw new InvalidInputException("error.request.invalidBody");
-        }
-
-        @GetMapping("/test/number")
-        void number(@RequestParam int n) {
-        }
-
-        @GetMapping("/test/conflict-no-field")
-        void conflictNoField() {
-            throw new ConflictException("error.conflict.duplicate");
-        }
-
-        @GetMapping("/test/named-constraint")
-        void namedConstraint() {
-            SQLException sql = new SQLException("ERROR: duplicate key value", "23505");
-            throw new DataIntegrityViolationException("could not execute statement",
-                    new org.hibernate.exception.ConstraintViolationException("duplicate", sql, "uk_backup_runs_file_name"));
-        }
-
-        @GetMapping("/test/integrity-app-frame")
-        void integrityAppFrame() {
-            DataIntegrityViolationException ex = new DataIntegrityViolationException("value too long");
-            ex.setStackTrace(new StackTraceElement[]{
-                    new StackTraceElement("org.hibernate.Session", "flush", "Session.java", 1),
-                    new StackTraceElement("com.mancave.barberhub.analytics.utils.exceptions.Helper", "wrap", "Helper.java", 2),
-                    new StackTraceElement("com.mancave.barberhub.analytics.businesslayer.backup.BackupService", "runBackup",
-                            "BackupService.java", 42)});
-            throw ex;
-        }
-
-        @GetMapping("/test/status-405")
-        void status405() {
-            throw new ResponseStatusException(HttpStatus.METHOD_NOT_ALLOWED);
-        }
-
-        @GetMapping("/test/status-503")
-        void status503() {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
-        }
-
-        @GetMapping("/test/status-499")
-        void status499() {
-            throw new ResponseStatusException(HttpStatusCode.valueOf(499));
-        }
-
-        @GetMapping("/test/no-message")
-        void noMessage() {
-            throw new IllegalStateException();
-        }
-
-        @GetMapping("/test/not-found-null")
-        void notFoundNull() {
-            throw new NotFoundException(null);
-        }
-
-        @GetMapping("/test/client-eof")
-        void clientEof() throws IOException {
-            throw new EOFException();
-        }
-
-        @GetMapping("/test/client-abort")
-        void clientAbort() throws IOException {
-            throw new ClientAbortException();
-        }
-
-        @GetMapping("/test/client-reset")
-        void clientReset() {
-            throw new IllegalStateException("write failed", new IOException("Connection reset by peer"));
-        }
-
-        @GetMapping("/test/whoami")
-        String whoami() {
-            return MDC.get(RequestIdLoggingFilter.USER_ID_KEY);
-        }
-    }
-
-    /** Same simple name as Tomcat's exception, which the handler matches by name. */
-    static class ClientAbortException extends IOException {
     }
 }

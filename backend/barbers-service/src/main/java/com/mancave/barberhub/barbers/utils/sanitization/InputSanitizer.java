@@ -7,21 +7,6 @@ import org.jsoup.safety.Safelist;
 import java.text.Normalizer;
 import java.util.regex.Pattern;
 
-/**
- * Cleans text a user typed before it is validated and saved (SEC-01), so it can't carry a script
- * into a page, an e-mail or an invoice PDF:
- * <ul>
- *   <li>HTML is removed and its text kept: {@code <b>Alex</b>} becomes {@code Alex};
- *       {@code <script>…</script>}, {@code <style>} and comments are removed with their content.</li>
- *   <li>Control characters (except new lines and tabs) and invisible direction-changing characters
- *       are removed. Windows new lines become {@code \n}.</li>
- *   <li>Accents are stored in one form (Unicode NFC), so "é" typed two ways is the same text.</li>
- *   <li>Spaces at the start and end are removed.</li>
- * </ul>
- * Text without {@code <} keeps its {@code &}, quotes and apostrophes as typed ("Fade & Beard", "O'Brien").
- * Apostrophes and quotes are safe in SQL because every query uses bound parameters (JPA), never string
- * concatenation; see docs/form-validation.md.
- */
 public final class InputSanitizer {
 
     // A pass removes one level of markup; text like "&lt;b&gt;" turns into a tag after the first pass.

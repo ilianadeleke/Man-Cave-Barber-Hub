@@ -98,7 +98,6 @@ class ServiceControllerTest {
         verifyNoInteractions(catalogService);
     }
 
-<<<<<<< HEAD
     // SEC-01: text is cleaned before it is validated, so markup never reaches the service.
     @Test
     void postService_removesHtmlFromTheTextBeforeSaving() throws Exception {
@@ -125,8 +124,6 @@ class ServiceControllerTest {
         verifyNoInteractions(catalogService);
     }
 
-=======
->>>>>>> b379da8e5bad62a0ed3134a4acaa095e4db085d7
     @Test
     void postService_withPriceWithThreeDecimals_returns422() throws Exception {
         mockMvc.perform(post("/api/v1/services")
