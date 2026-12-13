@@ -20,13 +20,31 @@ jobs:
         working-directory: backend
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Formatting (Spotless, changed files only)
+        run: ./gradlew spotlessCheck --no-daemon
       - name: Test every service
+        if: success() || failure()
         run: ./gradlew test jacocoTestReport --no-daemon
+      - name: Coverage minimum (80% of lines per service)
+        run: ./gradlew jacocoTestCoverageVerification --no-daemon
+      - name: How to fix
+        if: failure()
+        run: |
+          echo "::error::Backend check failed. Formatting: cd backend && ./gradlew spotlessApply. Coverage: add tests until each service covers 80% of its lines."
+          {
+            echo "## Backend check failed"
+            echo ""
+            echo "**Formatting:** \`cd backend\`, then \`./gradlew spotlessApply\`, then commit. Or Actions > **Quality fix** > your branch > **fix-branch**."
+            echo ""
+            echo "**Coverage:** each service must cover at least 80% of its lines. The report is in the backend-coverage artifact of this run."
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload coverage reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -34,6 +52,53 @@ jobs:
           name: backend-coverage
           path: backend/*/build/reports/jacoco/test/html/
           retention-days: 14
+
+  frontend-lint:
+    name: Frontend lint (ESLint + Prettier)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Find the frontend files this PR changed
+        id: files
+        run: |
+          CHANGED=$(git diff --name-only --relative --diff-filter=ACMR "origin/${{ github.base_ref }}"...HEAD -- src)
+          LINT=$(echo "$CHANGED" | grep -E '\.(ts|html)$' | tr '\n' ' ' || true)
+          FORMAT=$(echo "$CHANGED" | grep -E '\.(ts|html|css)$' | tr '\n' ' ' || true)
+          echo "lint=$LINT" >> "$GITHUB_OUTPUT"
+          echo "format=$FORMAT" >> "$GITHUB_OUTPUT"
+          echo "Changed frontend files: ${FORMAT:-none}"
+      - uses: actions/setup-node@v4
+        if: steps.files.outputs.format != ''
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        if: steps.files.outputs.format != ''
+      - name: ESLint (errors fail, warnings don't)
+        if: steps.files.outputs.lint != ''
+        run: npx eslint ${{ steps.files.outputs.lint }}
+      - name: Prettier (formatting)
+        if: (success() || failure()) && steps.files.outputs.format != ''
+        run: npx prettier --check ${{ steps.files.outputs.format }}
+      - name: How to fix
+        if: failure()
+        run: |
+          echo "::error::Frontend lint or formatting failed. Fix: cd frontend && npm run lint:fix && npm run format. Or Actions > Quality fix > Run workflow > your branch."
+          {
+            echo "## Frontend lint or formatting failed"
+            echo ""
+            echo "Locally: \`cd frontend && npm run lint:fix && npm run format\`, then commit."
+            echo ""
+            echo "Or: Actions > **Quality fix** > Run workflow > pick **your branch** > **fix-branch**."
+          } >> "$GITHUB_STEP_SUMMARY"
 
   frontend:
     name: Frontend (build + tests)
@@ -51,4 +116,12 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
-      - run: npm test -- --watch=false
+      - name: Tests with coverage (fails below the thresholds in angular.json)
+        run: npm run test:ci
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/
+          retention-days: 14

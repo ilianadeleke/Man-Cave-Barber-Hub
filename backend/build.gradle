@@ -1,0 +1,31 @@
+plugins {
+    id 'com.diffplug.spotless' version '8.12.0' apply false
+}
+
+subprojects {
+    apply plugin: 'com.diffplug.spotless'
+
+    spotless {
+        ratchetFrom 'origin/main'
+        enforceCheck false
+        java {
+            target 'src/**/*.java'
+            trimTrailingWhitespace()
+            leadingTabsToSpaces(4)
+            endWithNewline()
+        }
+    }
+
+    plugins.withId('jacoco') {
+        tasks.named('jacocoTestCoverageVerification') {
+            violationRules {
+                rule {
+                    limit {
+                        counter = 'LINE'
+                        minimum = 0.80
+                    }
+                }
+            }
+        }
+    }
+}
