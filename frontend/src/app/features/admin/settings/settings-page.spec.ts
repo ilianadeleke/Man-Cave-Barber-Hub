@@ -14,10 +14,14 @@ describe('SettingsPage', () => {
     const fixture = TestBed.createComponent(SettingsPage);
     fixture.detectChanges();
     const http = TestBed.inject(HttpTestingController);
-    http.expectOne('/api/v1/invoices/settings').flush(null, { status: 204, statusText: 'No Content' });
+    http
+      .expectOne('/api/v1/invoices/settings')
+      .flush(null, { status: 204, statusText: 'No Content' });
     http.expectOne('/api/v1/shop-hours').flush({ weeklyHours: [], closedDates: [] });
     http.verify();
-    expect(fixture.nativeElement.querySelector('#settings-business-hours app-business-hours-form')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('#settings-business-hours app-business-hours-form'),
+    ).not.toBeNull();
 
     const billing: HTMLDetailsElement = fixture.nativeElement.querySelector('#settings-billing');
     const invoices: HTMLDetailsElement = billing.querySelector('#settings-billing-invoices')!;

@@ -1,55 +1,115 @@
 <p class="hint">{{ 'shopHours.timezone' | translate }}</p>
-@if (error(); as key) { <p role="alert" class="error">{{ key | translate }}</p> }
-@if (notice(); as key) { <p role="status" class="notice">{{ key | translate }}</p> }
+@if (error(); as key) {
+  <p role="alert" class="error">{{ key | translate }}</p>
+}
+@if (notice(); as key) {
+  <p role="status" class="notice">{{ key | translate }}</p>
+}
 @if (!ready()) {
-  @if (busy()) { <p role="status">{{ 'shopHours.loading' | translate }}</p> }
-  @else { <button type="button" (click)="load()">{{ 'shopHours.retry' | translate }}</button> }
+  @if (busy()) {
+    <p role="status">{{ 'shopHours.loading' | translate }}</p>
+  } @else {
+    <button type="button" (click)="load()">{{ 'shopHours.retry' | translate }}</button>
+  }
 } @else {
   <fieldset [disabled]="busy()">
     <legend>{{ 'shopHours.weekly' | translate }}</legend>
     @for (day of days(); track day.dayOfWeek) {
       <div class="day">
-        <strong>{{ ('shopHours.days.' + day.dayOfWeek) | translate }}</strong>
+        <strong>{{ 'shopHours.days.' + day.dayOfWeek | translate }}</strong>
         <label class="closed">
-          <input type="checkbox" [id]="'closed-' + day.dayOfWeek" [checked]="day.closed" #closed
-            (change)="changeDay(day.dayOfWeek, {closed: closed.checked})" />
+          <input
+            type="checkbox"
+            [id]="'closed-' + day.dayOfWeek"
+            [checked]="day.closed"
+            #closed
+            (change)="changeDay(day.dayOfWeek, { closed: closed.checked })"
+          />
           {{ 'shopHours.closed' | translate }}
         </label>
         <label class="field" [for]="'open-' + day.dayOfWeek">
           {{ 'shopHours.opens' | translate }}
-          <input type="time" step="1" [id]="'open-' + day.dayOfWeek" [disabled]="day.closed"
-            [value]="day.openTime ?? ''" #open (input)="changeDay(day.dayOfWeek, {openTime: open.value})"
-            [attr.aria-invalid]="invalidDay(day)" />
+          <input
+            type="time"
+            step="1"
+            [id]="'open-' + day.dayOfWeek"
+            [disabled]="day.closed"
+            [value]="day.openTime ?? ''"
+            #open
+            (input)="changeDay(day.dayOfWeek, { openTime: open.value })"
+            [attr.aria-invalid]="invalidDay(day)"
+          />
         </label>
         <label class="field" [for]="'close-' + day.dayOfWeek">
           {{ 'shopHours.closes' | translate }}
-          <input type="time" step="1" [id]="'close-' + day.dayOfWeek" [disabled]="day.closed"
-            [value]="day.closeTime ?? ''" #close (input)="changeDay(day.dayOfWeek, {closeTime: close.value})"
-            [attr.aria-invalid]="invalidDay(day)" />
+          <input
+            type="time"
+            step="1"
+            [id]="'close-' + day.dayOfWeek"
+            [disabled]="day.closed"
+            [value]="day.closeTime ?? ''"
+            #close
+            (input)="changeDay(day.dayOfWeek, { closeTime: close.value })"
+            [attr.aria-invalid]="invalidDay(day)"
+          />
         </label>
-        @if (invalidDay(day)) { <p class="error day-error">{{ 'shopHours.errors.times' | translate }}</p> }
+        @if (invalidDay(day)) {
+          <p class="error day-error">{{ 'shopHours.errors.times' | translate }}</p>
+        }
       </div>
     }
-    <button class="primary" type="button" (click)="save()" [disabled]="invalid()">{{ 'shopHours.save' | translate }}</button>
+    <button class="primary" type="button" (click)="save()" [disabled]="invalid()">
+      {{ 'shopHours.save' | translate }}
+    </button>
   </fieldset>
   <fieldset [disabled]="busy()" class="holidays">
     <legend>{{ 'shopHours.holidays' | translate }}</legend>
-    @if (!dates().length) { <p>{{ 'shopHours.noDates' | translate }}</p> }
+    @if (!dates().length) {
+      <p>{{ 'shopHours.noDates' | translate }}</p>
+    }
     @for (item of dates(); track item.closedDate) {
       <div class="holiday">
-        <span>{{ item.closedDate }} @if (item.reason) { — {{ item.reason }} }</span>
-        <button type="button" [attr.aria-label]="('shopHours.remove' | translate) + ' ' + item.closedDate"
-          (click)="removeDate(item.closedDate)">{{ 'shopHours.remove' | translate }}</button>
+        <span
+          >{{ item.closedDate }}
+          @if (item.reason) {
+            — {{ item.reason }}
+          }
+        </span>
+        <button
+          type="button"
+          [attr.aria-label]="('shopHours.remove' | translate) + ' ' + item.closedDate"
+          (click)="removeDate(item.closedDate)"
+        >
+          {{ 'shopHours.remove' | translate }}
+        </button>
       </div>
     }
     <div class="date-form">
-      <label class="field" for="holiday-date">{{ 'shopHours.date' | translate }}
-        <input id="holiday-date" type="date" [min]="today" [value]="date()" #dateInput (input)="date.set(dateInput.value)" />
+      <label class="field" for="holiday-date"
+        >{{ 'shopHours.date' | translate }}
+        <input
+          id="holiday-date"
+          type="date"
+          [min]="today"
+          [value]="date()"
+          #dateInput
+          (input)="date.set(dateInput.value)"
+        />
       </label>
-      <label class="field" for="holiday-reason">{{ 'shopHours.reason' | translate }}
-        <input id="holiday-reason" type="text" maxlength="255" [value]="reason()" #reasonInput (input)="reason.set(reasonInput.value)" />
+      <label class="field" for="holiday-reason"
+        >{{ 'shopHours.reason' | translate }}
+        <input
+          id="holiday-reason"
+          type="text"
+          maxlength="255"
+          [value]="reason()"
+          #reasonInput
+          (input)="reason.set(reasonInput.value)"
+        />
       </label>
-      <button type="button" (click)="addDate()" [disabled]="!date()">{{ 'shopHours.add' | translate }}</button>
+      <button type="button" (click)="addDate()" [disabled]="!date()">
+        {{ 'shopHours.add' | translate }}
+      </button>
     </div>
     <p class="hint">{{ 'shopHours.dateHint' | translate }}</p>
   </fieldset>

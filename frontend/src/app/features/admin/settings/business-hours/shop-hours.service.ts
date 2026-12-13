@@ -34,10 +34,14 @@ export class ShopHoursService {
   }
 
   addDate(closedDate: ShopClosedDate) {
-    return this.http.post<ShopClosedDate>(`${this.url}/closed-dates`, closedDate, { context: silentErrors() });
+    return this.http.post<ShopClosedDate>(`${this.url}/closed-dates`, closedDate, {
+      context: silentErrors(),
+    });
   }
 
   removeDate(date: string) {
-    return this.http.delete<void>(`${this.url}/closed-dates/${encodeURIComponent(date)}`, { context: silentErrors() });
+    return this.http.delete<void>(`${this.url}/closed-dates/${encodeURIComponent(date)}`, {
+      context: silentErrors(),
+    });
   }
 }

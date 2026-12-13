@@ -7,9 +7,12 @@ import { ShopClosedDate, ShopDay, ShopHoursService, ShopSchedule } from './shop-
 // The API uses local shop time, regardless of the browser's time zone.
 export function shopToday(): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit',
+    timeZone: 'America/Toronto',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
   }).formatToParts(new Date());
-  const part = (type: string) => parts.find(p => p.type === type)?.value;
+  const part = (type: string) => parts.find((p) => p.type === type)?.value;
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
@@ -36,23 +39,36 @@ export class BusinessHoursForm implements OnInit {
   readonly date = signal('');
   readonly reason = signal('');
   readonly today = shopToday();
-  readonly invalid = computed(() => this.days().some(d => this.invalidDay(d)));
+  readonly invalid = computed(() => this.days().some((d) => this.invalidDay(d)));
 
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void {
+    this.load();
+  }
 
   load(): void {
     if (this.busy()) return;
     this.busy.set(true);
     this.clearMessages();
-    this.api.get().pipe(finalize(() => this.busy.set(false))).subscribe({
-      next: schedule => { this.show(schedule); this.ready.set(true); },
-      error: () => this.error.set('shopHours.errors.load'),
-    });
+    this.api
+      .get()
+      .pipe(finalize(() => this.busy.set(false)))
+      .subscribe({
+        next: (schedule) => {
+          this.show(schedule);
+          this.ready.set(true);
+        },
+        error: () => this.error.set('shopHours.errors.load'),
+      });
   }
 
-  changeDay(dayOfWeek: number, changes: Partial<Pick<ShopDay, 'openTime' | 'closeTime' | 'closed'>>): void {
+  changeDay(
+    dayOfWeek: number,
+    changes: Partial<Pick<ShopDay, 'openTime' | 'closeTime' | 'closed'>>,
+  ): void {
     this.clearMessages();
-    this.days.update(days => days.map(day => day.dayOfWeek === dayOfWeek ? { ...day, ...changes } : day));
+    this.days.update((days) =>
+      days.map((day) => (day.dayOfWeek === dayOfWeek ? { ...day, ...changes } : day)),
+    );
   }
 
   invalidDay(day: ShopDay): boolean {
@@ -62,31 +78,61 @@ export class BusinessHoursForm implements OnInit {
   save(): void {
     if (this.busy() || !this.ready()) return;
     this.clearMessages();
-    if (this.invalid()) { this.error.set('shopHours.errors.times'); return; }
+    if (this.invalid()) {
+      this.error.set('shopHours.errors.times');
+      return;
+    }
     this.busy.set(true);
-    const weeklyHours = this.days().map(day => day.closed ? { ...day, openTime: null, closeTime: null } : day);
-    this.api.save(weeklyHours).pipe(finalize(() => this.busy.set(false))).subscribe({
-      next: schedule => { this.show(schedule); this.notice.set('shopHours.saved'); },
-      error: () => this.error.set('shopHours.errors.save'),
-    });
+    const weeklyHours = this.days().map((day) =>
+      day.closed ? { ...day, openTime: null, closeTime: null } : day,
+    );
+    this.api
+      .save(weeklyHours)
+      .pipe(finalize(() => this.busy.set(false)))
+      .subscribe({
+        next: (schedule) => {
+          this.show(schedule);
+          this.notice.set('shopHours.saved');
+        },
+        error: () => this.error.set('shopHours.errors.save'),
+      });
   }
 
   addDate(): void {
     if (this.busy() || !this.ready()) return;
     this.clearMessages();
     const closedDate = this.date();
-    if (!closedDate || closedDate < shopToday()) { this.error.set('shopHours.errors.date'); return; }
-    if (this.dates().some(d => d.closedDate === closedDate)) { this.error.set('shopHours.errors.duplicate'); return; }
-    if (this.reason().trim().length > 255) { this.error.set('shopHours.errors.reason'); return; }
+    if (!closedDate || closedDate < shopToday()) {
+      this.error.set('shopHours.errors.date');
+      return;
+    }
+    if (this.dates().some((d) => d.closedDate === closedDate)) {
+      this.error.set('shopHours.errors.duplicate');
+      return;
+    }
+    if (this.reason().trim().length > 255) {
+      this.error.set('shopHours.errors.reason');
+      return;
+    }
     this.busy.set(true);
-    this.api.addDate({ closedDate, reason: this.reason().trim() || null })
-      .pipe(finalize(() => this.busy.set(false))).subscribe({
-        next: date => {
-          this.dates.update(dates => [...dates, date].sort((a, b) => a.closedDate.localeCompare(b.closedDate)));
-          this.date.set(''); this.reason.set(''); this.notice.set('shopHours.dateAdded');
+    this.api
+      .addDate({ closedDate, reason: this.reason().trim() || null })
+      .pipe(finalize(() => this.busy.set(false)))
+      .subscribe({
+        next: (date) => {
+          this.dates.update((dates) =>
+            [...dates, date].sort((a, b) => a.closedDate.localeCompare(b.closedDate)),
+          );
+          this.date.set('');
+          this.reason.set('');
+          this.notice.set('shopHours.dateAdded');
         },
-        error: (err: unknown) => this.error.set(err instanceof HttpErrorResponse && err.status === 409
-          ? 'shopHours.errors.duplicate' : 'shopHours.errors.add'),
+        error: (err: unknown) =>
+          this.error.set(
+            err instanceof HttpErrorResponse && err.status === 409
+              ? 'shopHours.errors.duplicate'
+              : 'shopHours.errors.add',
+          ),
       });
   }
 
@@ -94,13 +140,16 @@ export class BusinessHoursForm implements OnInit {
     if (this.busy() || !this.ready()) return;
     this.clearMessages();
     this.busy.set(true);
-    this.api.removeDate(date).pipe(finalize(() => this.busy.set(false))).subscribe({
-      next: () => {
-        this.dates.update(dates => dates.filter(d => d.closedDate !== date));
-        this.notice.set('shopHours.dateRemoved');
-      },
-      error: () => this.error.set('shopHours.errors.remove'),
-    });
+    this.api
+      .removeDate(date)
+      .pipe(finalize(() => this.busy.set(false)))
+      .subscribe({
+        next: () => {
+          this.dates.update((dates) => dates.filter((d) => d.closedDate !== date));
+          this.notice.set('shopHours.dateRemoved');
+        },
+        error: () => this.error.set('shopHours.errors.remove'),
+      });
   }
 
   private show(schedule: ShopSchedule): void {

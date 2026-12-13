@@ -81,4 +81,6 @@ summary:focus-visible {
   }
 }
 
-.section + .section { margin-top: var(--space-16); }
+.section + .section {
+  margin-top: var(--space-16);
+}
