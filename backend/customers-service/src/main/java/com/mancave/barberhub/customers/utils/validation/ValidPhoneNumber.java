@@ -1,4 +1,4 @@
-package com.mancave.barberhub.billing.utils.validation;
+package com.mancave.barberhub.customers.utils.validation;
 
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
@@ -16,7 +16,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidPhoneNumber {
 
-    String message() default "{validation.billing.phone.invalid}";
+    String message() default "{validation.phoneNumber.invalid}";
 
     Class<?>[] groups() default {};
 

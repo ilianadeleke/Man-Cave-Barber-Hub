@@ -1,9 +1,9 @@
-package com.mancave.barberhub.billing.utils.validation;
+package com.mancave.barberhub.customers.utils.validation;
 
 import java.util.regex.Pattern;
 
 /**
- * Phone numbers are stored in E.164 (+15145550123), the same rule as customers-service
+ * Phone numbers are stored in E.164 (+15145550123)
  * ({@code Customer.normalizePhoneNumber}): "+..." is already international, and 10 digits without "+"
  * is a North American number.
  */

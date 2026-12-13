@@ -1,4 +1,4 @@
-package com.mancave.barberhub.billing.utils.validation;
+package com.mancave.barberhub.customers.utils.validation;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;

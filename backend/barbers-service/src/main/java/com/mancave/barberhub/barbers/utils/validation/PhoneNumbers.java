@@ -1,4 +1,4 @@
-package com.mancave.barberhub.billing.utils.validation;
+package com.mancave.barberhub.barbers.utils.validation;
 
 import java.util.regex.Pattern;
 
