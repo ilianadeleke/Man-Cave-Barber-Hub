@@ -90,8 +90,8 @@ Every PR to `main` runs these checks. They must be green before you can merge.
 | --- | --- | --- |
 | **Qodana (backend)** | A new unused import or value, possible null pointer, always-true/false condition or redundant code in the Java you changed | IntelliJ: **Code > Code Cleanup**, or **Alt+Enter** on the highlighted code |
 | **Frontend lint (ESLint + Prettier)** | An ESLint **error** (warnings don't fail), or a file you changed that isn't formatted | Fix only the files you changed (see below), or use **Quality fix** |
-| **Frontend (build + tests + coverage)** | A failing test, or coverage below the thresholds in `angular.json` (80% lines) | `cd frontend`, then `npm run test:ci` |
-| **Backend (format + tests + coverage)** | A Java file you changed with trailing spaces, tab indents or no final newline; a failing test; or a service covering less than 80% of its lines | `cd backend`, then `.\gradlew spotlessApply` for formatting, and `.\gradlew test jacocoTestReport jacocoTestCoverageVerification` for tests and coverage |
+| **Frontend (build + tests)** | A failing test, or coverage below the thresholds in `angular.json` (80% lines) | `cd frontend`, then `npm run test:ci` |
+| **Backend (Gradle tests + JaCoCo)** | A Java file you changed with trailing spaces, tab indents or no final newline; a failing test; or a service covering less than 80% of its lines | `cd backend`, then `.\gradlew spotlessApply` for formatting, and `.\gradlew test jacocoTestReport jacocoTestCoverageVerification` for tests and coverage |
 
 Before you push frontend changes, fix and check only the files you changed. Don't run `npm run lint:fix` or `npm run format` on their own: they rewrite every file in `src`, not just yours, and fill your PR with unrelated changes.
 
