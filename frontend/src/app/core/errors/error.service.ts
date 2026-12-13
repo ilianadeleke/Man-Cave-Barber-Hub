@@ -33,7 +33,9 @@ export class ErrorService {
       return;
     }
 
-    this.list.update((notices) => [...notices, { id: this.nextId++, ...notice }].slice(-MAX_NOTICES));
+    this.list.update((notices) =>
+      [...notices, { id: this.nextId++, ...notice }].slice(-MAX_NOTICES),
+    );
   }
 
   dismiss(id: number): void {

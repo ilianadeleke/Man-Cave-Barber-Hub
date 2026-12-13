@@ -8,6 +8,11 @@ profile:
   path: .qodana/mcbh-profile.yaml
 
 exclude:
+  - name: unused
+    paths:
+      - billing-service/src/main/java/com/mancave/barberhub/billing/utils/validation/ValidPhoneNumber.java
+      - barbers-service/src/main/java/com/mancave/barberhub/barbers/utils/validation/ValidPhoneNumber.java
+      - customers-service/src/main/java/com/mancave/barberhub/customers/utils/validation/ValidPhoneNumber.java
   - name: SpellCheckingInspection
     paths:
       - customers-service/src/main/resources/messages_fr.properties
@@ -17,7 +22,6 @@ exclude:
       - billing-service/src/main/resources/messages_fr.properties
       - loyalty-service/src/main/resources/messages_fr.properties
       - analytics-service/src/main/resources/messages_fr.properties
-
 failureConditions:
   severityThresholds:
     critical: 0

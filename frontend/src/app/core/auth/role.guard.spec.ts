@@ -1,5 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  Router,
+  RouterStateSnapshot,
+  UrlTree,
+  provideRouter,
+} from '@angular/router';
 import { AuthService } from '@auth0/auth0-angular';
 import { Observable, firstValueFrom } from 'rxjs';
 import { UserRole, ROLES_CLAIM } from './authorization.config';
@@ -10,10 +16,14 @@ describe('roleGuard', () => {
   function run(role: UserRole | null, path: string, missingRole = false) {
     const auth = mockAuthorizationUser(role);
     if (missingRole) auth.user$.next({ name: 'Alex', [ROLES_CLAIM]: [] });
-    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: AuthService, useValue: auth }] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: AuthService, useValue: auth }],
+    });
     const route = { routeConfig: { path } } as ActivatedRouteSnapshot;
-    const state = { url: '/' + path } as RouterStateSnapshot;
-    return firstValueFrom(TestBed.runInInjectionContext(() => roleGuard(route, state)) as Observable<boolean | UrlTree>);
+    const state = { url: `/${path}` } as RouterStateSnapshot;
+    return firstValueFrom(
+      TestBed.runInInjectionContext(() => roleGuard(route, state)) as Observable<boolean | UrlTree>,
+    );
   }
 
   it('permits an admin to open the admin dashboard', async () => {

@@ -1,4 +1,3 @@
-
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
@@ -10,13 +9,7 @@ import { Footer } from './shared/components/footer/footer';
 import { ErrorToasts } from './shared/components/error-toasts/error-toasts';
 
 @Component({
-  imports: [
-    RouterOutlet,
-    Header,
-    Footer,
-    TranslatePipe,
-    ErrorToasts
-  ],
+  imports: [RouterOutlet, Header, Footer, TranslatePipe, ErrorToasts],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -26,18 +19,11 @@ export class App {
 
   readonly accessDenied = toSignal(
     this.router.events.pipe(
-      filter(
-        (event): event is NavigationEnd =>
-          event instanceof NavigationEnd
-      ),
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       map((event) => event.urlAfterRedirects),
       startWith(this.router.url),
-      map(
-        (url) =>
-          this.router.parseUrl(url)
-            .queryParams['accessDenied'] === '1'
-      ),
+      map((url) => this.router.parseUrl(url).queryParams['accessDenied'] === '1'),
     ),
-    { initialValue: false }
+    { initialValue: false },
   );
 }

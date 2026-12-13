@@ -5,9 +5,12 @@ import { FormField } from './form-field';
 @Component({
   imports: [FormField],
   template: `<app-form-field fieldId="email" label="Email" [error]="error">
-               <input id="email" class="input" /></app-form-field>`,
+    <input id="email" class="input"
+  /></app-form-field>`,
 })
-class Host { error: string | null = null; }
+class Host {
+  error: string | null = null;
+}
 
 describe('FormField', () => {
   it('links the label to the projected input', async () => {

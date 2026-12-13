@@ -6,5 +6,9 @@
   box-shadow: var(--shadow-card);
   overflow: hidden;
 }
-:host(.pad-md) { padding: var(--space-16); }
-:host(.pad-lg) { padding: var(--space-24); }
+:host(.pad-md) {
+  padding: var(--space-16);
+}
+:host(.pad-lg) {
+  padding: var(--space-24);
+}

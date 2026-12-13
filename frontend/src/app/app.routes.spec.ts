@@ -27,8 +27,7 @@ describe('routes', () => {
       for (const item of items) {
         if (item.path === '**') continue;
 
-        const path =
-          '/' + [parent, item.path].filter(Boolean).join('/').split('/').filter(Boolean).join('/');
+        const path = `/${[parent, item.path].filter(Boolean).join('/').split('/').filter(Boolean).join('/')}`;
 
         const policy = accessFor(path);
 

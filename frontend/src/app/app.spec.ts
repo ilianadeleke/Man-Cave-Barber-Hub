@@ -13,8 +13,11 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([{ path: '', component: TestPage }]), provideTranslateService(),
-        { provide: AuthService, useValue: mockAuthorizationUser() }],
+      providers: [
+        provideRouter([{ path: '', component: TestPage }]),
+        provideTranslateService(),
+        { provide: AuthService, useValue: mockAuthorizationUser() },
+      ],
     }).compileComponents();
   });
 
@@ -34,11 +37,15 @@ describe('App', () => {
     await router.navigateByUrl('/?accessDenied=1');
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Access denied');
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(
+      'Access denied',
+    );
     translate.use('fr');
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Accès refusé');
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(
+      'Accès refusé',
+    );
     await router.navigateByUrl('/');
     await fixture.whenStable();
     fixture.detectChanges();

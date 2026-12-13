@@ -98,6 +98,32 @@ class ServiceControllerTest {
         verifyNoInteractions(catalogService);
     }
 
+    // SEC-01: text is cleaned before it is validated, so markup never reaches the service.
+    @Test
+    void postService_removesHtmlFromTheTextBeforeSaving() throws Exception {
+        when(catalogService.addService(any())).thenReturn(haircut);
+
+        mockMvc.perform(post("/api/v1/services")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY
+                                .replace("Haircut and Beard", "<b>Fade</b> & Beard<img src=x onerror=alert(1)>")
+                                .replace("Full cut plus beard shape-up", " Full cut <script>alert(1)</script>")))
+                .andExpect(status().isCreated());
+
+        verify(catalogService).addService(new ServiceRequestModel("Fade & Beard",
+                "Full cut", ServiceCategoryEnum.PACKAGE, 60, new BigDecimal("50.00"), true));
+    }
+
+    @Test
+    void postService_withANameThatIsOnlyAScript_returns422() throws Exception {
+        mockMvc.perform(post("/api/v1/services")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY.replace("Haircut and Beard", "<script>alert(1)</script>")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.fieldErrors.name").value("Service name is required."));
+        verifyNoInteractions(catalogService);
+    }
+
     @Test
     void postService_withPriceWithThreeDecimals_returns422() throws Exception {
         mockMvc.perform(post("/api/v1/services")

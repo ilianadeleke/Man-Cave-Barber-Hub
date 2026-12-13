@@ -16,8 +16,14 @@ export class BookingPage implements OnInit {
 
   ngOnInit(): void {
     this.api.getActiveBarbers().subscribe({
-      next: barbers => { this.barbers.set(barbers); this.loading.set(false); },
-      error: () => { this.failed.set(true); this.loading.set(false); },
+      next: (barbers) => {
+        this.barbers.set(barbers);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.failed.set(true);
+        this.loading.set(false);
+      },
     });
   }
 }

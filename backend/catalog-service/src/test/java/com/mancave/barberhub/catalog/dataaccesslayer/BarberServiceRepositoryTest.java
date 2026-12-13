@@ -63,6 +63,19 @@ class BarberServiceRepositoryTest {
                 .containsExactly("Colour treatment", "Senior cut");
     }
 
+    // SEC-01: JPA sends values as bound parameters, never inside the SQL text, so SQL typed in a field
+    // is saved as plain text and runs nothing.
+    @Test
+    void save_withSqlInTheName_storesItAsTextAndRunsNothing() {
+        String attack = "Fade'); DROP TABLE barber_services; --";
+        save("Haircut", true);
+
+        BarberService saved = save(attack, true);
+
+        assertThat(barberServiceRepository.findById(saved.getServiceId()).orElseThrow().getName()).isEqualTo(attack);
+        assertThat(barberServiceRepository.count()).isEqualTo(2);
+    }
+
     @Test
     void deactivate_keepsTheServiceInTheDatabase() {
         BarberService service = save("Haircut", true);

@@ -83,7 +83,7 @@ export class GlobalErrorHandler implements ErrorHandler {
 
 function isAuth0SessionError(error: unknown): boolean {
   if (typeof error !== 'object' || error === null || !('error' in error)) return false;
-  const code = (error as { error: unknown }).error;
+  const code = error.error;
   return typeof code === 'string' && AUTH0_SESSION_ERRORS.has(code);
 }
 

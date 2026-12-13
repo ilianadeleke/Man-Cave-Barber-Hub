@@ -1,4 +1,3 @@
-
 :host {
   display: block;
   font-family: Arial, sans-serif;
@@ -63,7 +62,7 @@ button {
   border: 1px solid #d9d3ca;
 }
 
-.language-switch button[aria-pressed="true"] {
+.language-switch button[aria-pressed='true'] {
   background: #98713e;
   color: white;
 }
@@ -88,7 +87,8 @@ table {
   white-space: nowrap;
 }
 
-th, td {
+th,
+td {
   padding: 17px;
   border-bottom: 1px solid #eee9e2;
   font-size: 14px;

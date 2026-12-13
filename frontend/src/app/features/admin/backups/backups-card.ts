@@ -36,9 +36,18 @@ import { BackupRun, BackupService } from './backup.service';
     </section>
   `,
   styles: `
-    .card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; max-width: 320px; }
-    .ok { color: green; }
-    .fail { color: #b00020; }
+    .card {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 1rem;
+      max-width: 320px;
+    }
+    .ok {
+      color: green;
+    }
+    .fail {
+      color: #b00020;
+    }
   `,
 })
 export class BackupsCard implements OnInit {

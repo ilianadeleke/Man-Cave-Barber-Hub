@@ -1,4 +1,15 @@
-:host { display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-16); }
-.label { color: var(--text-primary); }
-p { margin: 0; }
-.error { color: var(--status-error); }
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-bottom: var(--space-16);
+}
+.label {
+  color: var(--text-primary);
+}
+p {
+  margin: 0;
+}
+.error {
+  color: var(--status-error);
+}

@@ -90,6 +90,42 @@ class CustomerControllerTest {
         verifyNoInteractions(customerService);
     }
 
+    // SEC-01: names are cleaned of HTML before validation; the password goes to Auth0 exactly as typed.
+    @Test
+    void postSignup_removesHtmlFromTheNameButKeepsThePasswordAsTyped() throws Exception {
+        when(customerService.signUp(any())).thenReturn(alex);
+
+        mockMvc.perform(post("/api/v1/customers/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(SIGNUP_BODY
+                                .replace("\"Alex\"", "\" <b>Alex</b><script>alert(1)</script> \"")
+                                .replace("S3cure-pass!", " <S3cure>-pass! ")))
+                .andExpect(status().isCreated());
+
+        verify(customerService).signUp(new CustomerSignupRequestModel(
+                "Alex", "Martin", "alex.martin@email.com", "514-555-0123", " <S3cure>-pass! ", LanguageEnum.FR));
+    }
+
+    @Test
+    void postSignup_withANameThatIsOnlyAScript_returns422() throws Exception {
+        mockMvc.perform(post("/api/v1/customers/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(SIGNUP_BODY.replace("\"Alex\"", "\"<script>alert(1)</script>\"")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.fieldErrors.firstName").value("First name is required."));
+        verifyNoInteractions(customerService);
+    }
+
+    @Test
+    void postSignup_withAnEmailWithoutADomainExtension_returns422() throws Exception {
+        mockMvc.perform(post("/api/v1/customers/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(SIGNUP_BODY.replace("alex.martin@email.com", "alex@email")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.fieldErrors.email").value("Enter a valid email address."));
+        verifyNoInteractions(customerService);
+    }
+
     @Test
     void postSignup_inFrench_returnsTheMessagesInFrench() throws Exception {
         mockMvc.perform(post("/api/v1/customers/signup")

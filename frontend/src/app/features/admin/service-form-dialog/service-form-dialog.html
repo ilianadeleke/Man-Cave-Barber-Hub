@@ -13,53 +13,39 @@
     </h2>
 
     <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <p class="hint">{{ 'validation.requiredLegend' | translate }}</p>
+
       <div class="field">
         <span class="label">{{ 'admin.services.form.photo' | translate }}</span>
         <div class="thumb thumb-lg" aria-hidden="true"></div>
       </div>
 
-      <div class="field">
-        <label for="service-name">{{ 'admin.services.form.name' | translate }}</label>
-        <input
-          #nameInput
-          id="service-name"
-          type="text"
-          formControlName="name"
-          [placeholder]="'admin.services.form.namePlaceholder' | translate"
-          [attr.aria-invalid]="!!errors().name"
-          [attr.aria-describedby]="errors().name ? 'service-name-error' : null"
-        />
-        @if (errors().name; as error) {
-          <p class="field-error" id="service-name-error">
-            {{ error.text || (error.key | translate: error.params) }}
-          </p>
-        }
-      </div>
+      <app-form-input
+        #nameInput
+        formControlName="name"
+        label="admin.services.form.name"
+        inputId="service-name"
+        placeholder="admin.services.form.namePlaceholder"
+      />
+
+      <app-form-input
+        formControlName="description"
+        label="admin.services.form.description"
+        inputId="service-description"
+        placeholder="admin.services.form.descriptionPlaceholder"
+      />
 
       <div class="field">
-        <label for="service-description">{{ 'admin.services.form.description' | translate }}</label>
-        <input
-          id="service-description"
-          type="text"
-          formControlName="description"
-          [placeholder]="'admin.services.form.descriptionPlaceholder' | translate"
-          [attr.aria-invalid]="!!errors().description"
-          [attr.aria-describedby]="errors().description ? 'service-description-error' : null"
-        />
-        @if (errors().description; as error) {
-          <p class="field-error" id="service-description-error">
-            {{ error.text || (error.key | translate: error.params) }}
-          </p>
-        }
-      </div>
-
-      <div class="field">
-        <label for="service-category">{{ 'admin.services.form.category' | translate }}</label>
+        <label for="service-category">
+          {{ 'admin.services.form.category' | translate }}
+          <span class="required-marker" aria-hidden="true">*</span>
+        </label>
         <select
           id="service-category"
           formControlName="category"
-          [attr.aria-invalid]="!!errors().category"
-          [attr.aria-describedby]="errors().category ? 'service-category-error' : null"
+          aria-required="true"
+          [attr.aria-invalid]="!!categoryError()"
+          [attr.aria-describedby]="categoryError() ? 'service-category-error' : null"
         >
           <option value="" disabled>
             {{ 'admin.services.form.categoryPlaceholder' | translate }}
@@ -68,7 +54,7 @@
             <option [value]="category">{{ categoryLabels[category] | translate }}</option>
           }
         </select>
-        @if (errors().category; as error) {
+        @if (categoryError(); as error) {
           <p class="field-error" id="service-category-error">
             {{ error.text || (error.key | translate: error.params) }}
           </p>
@@ -76,45 +62,27 @@
       </div>
 
       <div class="row">
-        <div class="field">
-          <label for="service-price">{{ 'admin.services.form.price' | translate }}</label>
-          <input
-            id="service-price"
-            type="number"
-            inputmode="decimal"
-            min="0.01"
-            step="0.01"
-            placeholder="0.00"
-            formControlName="price"
-            [attr.aria-invalid]="!!errors().price"
-            [attr.aria-describedby]="errors().price ? 'service-price-error' : null"
-          />
-          @if (errors().price; as error) {
-            <p class="field-error" id="service-price-error">
-              {{ error.text || (error.key | translate: error.params) }}
-            </p>
-          }
-        </div>
+        <app-form-input
+          formControlName="price"
+          type="number"
+          label="admin.services.form.price"
+          inputId="service-price"
+          inputmode="decimal"
+          min="0.01"
+          step="0.01"
+          placeholder="0.00"
+        />
 
-        <div class="field">
-          <label for="service-duration">{{ 'admin.services.form.duration' | translate }}</label>
-          <input
-            id="service-duration"
-            type="number"
-            inputmode="numeric"
-            min="1"
-            step="1"
-            placeholder="30"
-            formControlName="durationMinutes"
-            [attr.aria-invalid]="!!errors().durationMinutes"
-            [attr.aria-describedby]="errors().durationMinutes ? 'service-duration-error' : null"
-          />
-          @if (errors().durationMinutes; as error) {
-            <p class="field-error" id="service-duration-error">
-              {{ error.text || (error.key | translate: error.params) }}
-            </p>
-          }
-        </div>
+        <app-form-input
+          formControlName="durationMinutes"
+          type="number"
+          label="admin.services.form.duration"
+          inputId="service-duration"
+          inputmode="numeric"
+          min="1"
+          step="1"
+          placeholder="30"
+        />
 
         <div class="field">
           <label for="service-status">{{ 'admin.services.form.status' | translate }}</label>
@@ -144,10 +112,10 @@
         <button type="submit" class="btn btn-primary" [disabled]="submitting()">
           {{
             (submitting()
-                ? 'common.saving'
-                : service()
-                  ? 'admin.services.form.save'
-                  : 'admin.services.form.add'
+              ? 'common.saving'
+              : service()
+                ? 'admin.services.form.save'
+                : 'admin.services.form.add'
             ) | translate
           }}
         </button>

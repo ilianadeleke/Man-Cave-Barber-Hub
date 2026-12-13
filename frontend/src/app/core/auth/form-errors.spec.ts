@@ -28,6 +28,35 @@ describe('form errors', () => {
     expect(fieldError(duration)).toEqual({ key: 'validation.wholeNumber' });
   });
 
+  it('gives a message for the phone, price, date and min/max rules', () => {
+    const cases: [Record<string, unknown>, unknown][] = [
+      [{ phone: true }, { key: 'validation.phone' }],
+      [{ price: true }, { key: 'validation.price' }],
+      [{ priceDecimals: true }, { key: 'validation.priceDecimals' }],
+      [{ date: true }, { key: 'validation.date' }],
+      [{ datePast: true }, { key: 'validation.datePast' }],
+      [{ dateFuture: true }, { key: 'validation.dateFuture' }],
+      [{ min: { min: 1, actual: 0 } }, { key: 'validation.min', params: { min: 1 } }],
+      [{ max: { max: 100, actual: 120 } }, { key: 'validation.max', params: { max: 100 } }],
+    ];
+    for (const [errors, expected] of cases) {
+      const control = new FormControl('x');
+      control.setErrors(errors);
+      control.markAsTouched();
+      expect(fieldError(control)).toEqual(expected);
+    }
+  });
+
+  it('uses the message a form gives for an error, with its values', () => {
+    const control = new FormControl('abc', Validators.pattern(/^\d+$/));
+    control.markAsTouched();
+
+    expect(fieldError(control, { pattern: 'billing.postalCode' })).toMatchObject({
+      key: 'billing.postalCode',
+      params: { actualValue: 'abc' },
+    });
+  });
+
   it('reads the field errors of a backend error', () => {
     const error = new HttpErrorResponse({
       status: 422,

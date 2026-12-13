@@ -44,7 +44,7 @@ legend {
   min-width: 0;
 }
 
-.field.narrow {
+.narrow {
   max-width: 200px;
 }
 
@@ -53,10 +53,7 @@ label {
   font-weight: 500;
 }
 
-input,
-select,
-textarea,
-.readonly {
+select {
   width: 100%;
   min-height: 44px;
   padding: 0 var(--space-12);
@@ -68,21 +65,7 @@ textarea,
   background: var(--bg-surface);
 }
 
-textarea {
-  padding: var(--space-12);
-  resize: vertical;
-}
-
-.readonly {
-  display: flex;
-  align-items: center;
-  background: #f5f3ef;
-  color: #55524d;
-}
-
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
+select:focus-visible {
   outline: 2px solid var(--brand-accent);
   outline-offset: 1px;
   border-color: var(--brand-accent);
@@ -96,6 +79,10 @@ textarea:focus-visible {
   margin: 0;
   font-size: 12px;
   color: #6b675f;
+}
+
+.required-marker {
+  color: #b3261e;
 }
 
 .field-error,

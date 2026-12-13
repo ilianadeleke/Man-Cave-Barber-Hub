@@ -17,7 +17,10 @@ interface BackendErrorBody {
   requestId?: unknown;
 }
 
-export function toAppError(error: HttpErrorResponse, sentRequestId: string | null = null): AppError {
+export function toAppError(
+  error: HttpErrorResponse,
+  sentRequestId: string | null = null,
+): AppError {
   const body: BackendErrorBody =
     typeof error.error === 'object' && error.error !== null ? error.error : {};
   const fromService = typeof body.message === 'string' && 'fieldErrors' in body;
