@@ -32,9 +32,11 @@ import {
   wholeNumber,
 } from '../../../core/catalog/catalog.models';
 import { CatalogService } from '../../../core/catalog/catalog.service';
+import { AppValidators } from '../../../core/validation/app-validators';
+import { FormInput } from '../../../shared/components/form-input/form-input';
 
 @Component({
-  imports: [ReactiveFormsModule, TranslatePipe],
+  imports: [ReactiveFormsModule, TranslatePipe, FormInput],
   selector: 'app-service-form-dialog',
   styleUrls: ['../admin.css', './service-form-dialog.css'],
   templateUrl: './service-form-dialog.html',
@@ -51,10 +53,13 @@ export class ServiceFormDialog implements OnInit {
   readonly categoryLabels = CATEGORY_LABELS;
 
   readonly form = this.fb.group({
-    name: ['', [Validators.required, Validators.maxLength(SERVICE_NAME_MAX_LENGTH)]],
-    description: ['', [Validators.required, Validators.maxLength(SERVICE_DESCRIPTION_MAX_LENGTH)]],
+    name: ['', [AppValidators.notBlank, Validators.maxLength(SERVICE_NAME_MAX_LENGTH)]],
+    description: [
+      '',
+      [AppValidators.notBlank, Validators.maxLength(SERVICE_DESCRIPTION_MAX_LENGTH)],
+    ],
     category: ['' as ServiceCategory | '', Validators.required],
-    price: [null as number | null, [Validators.required, positive]],
+    price: [null as number | null, [Validators.required, AppValidators.price]],
     durationMinutes: [null as number | null, [Validators.required, positive, wholeNumber]],
     active: [true],
   });
@@ -62,23 +67,17 @@ export class ServiceFormDialog implements OnInit {
   readonly submitting = signal(false);
   readonly formError = signal<string | null>(null);
 
-  private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
+  private readonly nameInput = viewChild('nameInput', { read: ElementRef<HTMLElement> });
   private readonly formState = toSignal(this.form.events);
 
-  readonly errors = computed(() => {
+  // Only the category <select> needs this: app-form-input shows its own errors.
+  readonly categoryError = computed(() => {
     this.formState();
-    const c = this.form.controls;
-    return {
-      name: fieldError(c.name),
-      description: fieldError(c.description),
-      category: fieldError(c.category),
-      price: fieldError(c.price),
-      durationMinutes: fieldError(c.durationMinutes),
-    };
+    return fieldError(this.form.controls.category);
   });
 
   constructor() {
-    afterNextRender(() => this.nameInput()?.nativeElement.focus());
+    afterNextRender(() => this.nameInput()?.nativeElement.querySelector('input')?.focus());
   }
 
   ngOnInit(): void {

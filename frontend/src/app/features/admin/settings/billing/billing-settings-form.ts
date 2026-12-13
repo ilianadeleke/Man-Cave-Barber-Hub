@@ -3,7 +3,9 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
-import { readApiError } from '../../../../core/auth/form-errors';
+import { applyApiFieldErrors, fieldError, readApiError } from '../../../../core/auth/form-errors';
+import { AppValidators } from '../../../../core/validation/app-validators';
+import { FormInput } from '../../../../shared/components/form-input/form-input';
 import {
   DEFAULT_BILLING_VALUES,
   GST_NUMBER_PATTERN,
@@ -20,29 +22,10 @@ import {
 import { BillingSettingsService } from './billing-settings.service';
 import { InvoicePreview } from './invoice-preview';
 
-type FieldName = keyof ShopBillingSettingsRequest;
-
-/** Message shown when a field breaks its format rule (frontend check or the backend's 422). */
-const FORMAT_ERRORS: Partial<Record<FieldName, string>> = {
-  phone: 'billing.errors.phone',
-  province: 'billing.errors.province',
-  postalCode: 'billing.errors.postalCode',
-  gstNumber: 'billing.errors.gstNumber',
-  qstNumber: 'billing.errors.qstNumber',
-  gstRate: 'billing.errors.rate',
-  qstRate: 'billing.errors.rate',
-  invoicePrefix: 'billing.errors.invoicePrefix',
-};
-
-export interface BillingFieldError {
-  key: string;
-  params?: Record<string, unknown>;
-}
-
 /** Settings > Billing > Invoices: the shop's billing information and a sample invoice (MCBH-58). */
 @Component({
   selector: 'app-billing-settings-form',
-  imports: [ReactiveFormsModule, TranslatePipe, InvoicePreview],
+  imports: [ReactiveFormsModule, TranslatePipe, InvoicePreview, FormInput],
   templateUrl: './billing-settings-form.html',
   styleUrl: './billing-settings-form.css',
 })
@@ -60,11 +43,11 @@ export class BillingSettingsForm implements OnInit {
   ];
 
   readonly form = this.fb.group({
-    businessName: ['', [Validators.required, Validators.maxLength(100)]],
-    email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
+    businessName: ['', [AppValidators.notBlank, Validators.maxLength(100)]],
+    email: ['', [AppValidators.notBlank, AppValidators.email, Validators.maxLength(254)]],
     phone: ['', [Validators.required, phoneNumber()]],
-    street: ['', [Validators.required, Validators.maxLength(150)]],
-    city: ['', [Validators.required, Validators.maxLength(80)]],
+    street: ['', [AppValidators.notBlank, Validators.maxLength(150)]],
+    city: ['', [AppValidators.notBlank, Validators.maxLength(80)]],
     province: [DEFAULT_BILLING_VALUES.province, [Validators.required]],
     postalCode: ['', [Validators.required, Validators.pattern(POSTAL_CODE_PATTERN)]],
     gstNumber: ['', [Validators.required, Validators.pattern(GST_NUMBER_PATTERN)]],
@@ -93,14 +76,10 @@ export class BillingSettingsForm implements OnInit {
     return this.form.dirty;
   });
 
-  readonly errors = computed(() => {
+  // Only the province <select> needs this: app-form-input shows its own errors.
+  readonly provinceError = computed(() => {
     this.formState();
-    const result: Partial<Record<FieldName, BillingFieldError>> = {};
-    for (const name of Object.keys(this.form.controls) as FieldName[]) {
-      const error = this.errorFor(name);
-      if (error) result[name] = error;
-    }
-    return result;
+    return fieldError(this.form.controls.province);
   });
 
   ngOnInit(): void {
@@ -135,14 +114,7 @@ export class BillingSettingsForm implements OnInit {
         },
         error: (error: unknown) => {
           const apiError = readApiError(error);
-          let placed = false;
-          for (const field of Object.keys(apiError.fieldErrors)) {
-            const control = this.form.get(field);
-            if (!control) continue;
-            control.setErrors({ server: true });
-            control.markAsTouched();
-            placed = true;
-          }
+          const placed = applyApiFieldErrors(this.form, apiError, {});
           this.formError.set(placed ? 'billing.errors.invalid' : 'billing.errors.save');
         },
       });
@@ -166,17 +138,5 @@ export class BillingSettingsForm implements OnInit {
       qstRate: v.qstRate!,
       invoiceNote: v.invoiceNote.trim() || null,
     };
-  }
-
-  private errorFor(name: FieldName): BillingFieldError | null {
-    const control = this.form.controls[name];
-    const errors = control.errors;
-    if (!errors || !control.touched) return null;
-    if (errors['required']) return { key: 'validation.required' };
-    if (errors['email']) return { key: 'validation.email' };
-    if (errors['maxlength']) {
-      return { key: 'validation.maxLength', params: { max: errors['maxlength'].requiredLength } };
-    }
-    return { key: FORMAT_ERRORS[name] ?? 'validation.invalid' };
   }
 }

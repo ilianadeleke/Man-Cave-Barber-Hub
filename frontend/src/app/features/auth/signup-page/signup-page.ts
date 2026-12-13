@@ -9,7 +9,6 @@ import {
   NAME_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
-  PHONE_PATTERN,
   toApiLanguage,
 } from '../../../core/auth/account.models';
 import { AccountService } from '../../../core/auth/account.service';
@@ -20,10 +19,12 @@ import {
   readApiError,
 } from '../../../core/auth/form-errors';
 import { LanguageService } from '../../../core/i18n/language.service';
+import { AppValidators } from '../../../core/validation/app-validators';
+import { FormInput } from '../../../shared/components/form-input/form-input';
 import { AuthShell } from '../auth-shell/auth-shell';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, AuthShell],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, AuthShell, FormInput],
   selector: 'app-signup-page',
   styleUrls: ['../auth-form.css', './signup-page.css'],
   templateUrl: './signup-page.html',
@@ -35,10 +36,10 @@ export class SignupPage {
   private language = inject(LanguageService);
 
   readonly form = this.fb.group({
-    firstName: ['', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]],
-    lastName: ['', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]],
-    email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
-    phoneNumber: ['', [Validators.required, Validators.pattern(PHONE_PATTERN)]],
+    firstName: ['', [AppValidators.notBlank, Validators.maxLength(NAME_MAX_LENGTH)]],
+    lastName: ['', [AppValidators.notBlank, Validators.maxLength(NAME_MAX_LENGTH)]],
+    email: ['', [AppValidators.notBlank, AppValidators.email, Validators.maxLength(254)]],
+    phoneNumber: ['', [AppValidators.notBlank, AppValidators.phone]],
     password: [
       '',
       [
@@ -56,19 +57,10 @@ export class SignupPage {
   // Components are OnPush by default: this signal makes the template follow the form's state.
   private readonly formState = toSignal(this.form.events);
 
-  readonly errors = computed(() => {
+  readonly emailTaken = computed(() => {
     this.formState();
-    const c = this.form.controls;
-    return {
-      firstName: fieldError(c.firstName),
-      lastName: fieldError(c.lastName),
-      email: fieldError(c.email),
-      phoneNumber: fieldError(c.phoneNumber),
-      password: fieldError(c.password),
-    };
+    return fieldError(this.form.controls.email)?.key === 'auth.signup.emailTaken';
   });
-
-  readonly emailTaken = computed(() => this.errors().email?.key === 'auth.signup.emailTaken');
 
   submit(): void {
     this.formError.set(null);

@@ -348,6 +348,7 @@
     "required": "Please complete all required fields correctly.",
     "invalidEmail": "Please enter a valid email address.",
     "duplicate": "This email address is already registered.",
+    "invalidPhotoUrl": "Enter a web address that starts with https://.",
     "invalidCommission": "Commission must be between 0 and 100%.",
     "error": "Something went wrong. Please try again.",
     "success": "Barber account created. Invitation requested.",

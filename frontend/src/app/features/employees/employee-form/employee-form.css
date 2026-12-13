@@ -34,35 +34,42 @@ h2 {
   grid-column: 1 / -1;
 }
 
-label {
-  font-size: 14px;
+.field label {
+  font-size: 12px;
   font-weight: 500;
 }
 
-input:not([type="checkbox"]),
-select,
-textarea {
+select {
   box-sizing: border-box;
   width: 100%;
-  padding: 11px;
-  border: 1px solid #d9d3ca;
-  border-radius: 7px;
+  height: 44px;
+  padding: 0 var(--space-12);
+  border: 1px solid #e3dfd8;
+  border-radius: 6px;
   font: inherit;
+  font-size: 14px;
   background: white;
   color: inherit;
 }
 
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible,
 button:focus-visible {
   outline: 2px solid #98713e;
   outline-offset: 3px;
 }
 
-input[readonly],
 select:disabled {
   background: #f5f2ed;
+}
+
+.hint {
+  font-size: 12px;
+  color: #55524d;
+}
+
+.required-marker {
+  color: #b3261e;
 }
 
 fieldset {

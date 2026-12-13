@@ -52,5 +52,6 @@
 @if (error(); as error) {
   <p class="field-error" [id]="errorId()">
     {{ error.text || (error.key! | translate: error.params) }}
+    <ng-content select="[errorAction]" />
   </p>
 }

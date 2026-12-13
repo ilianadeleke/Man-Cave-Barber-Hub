@@ -145,7 +145,7 @@ describe('BillingSettingsForm', () => {
       );
     await fixture.whenStable();
 
-    expect(text()).toContain('billing.errors.qstNumber');
+    expect(text()).toContain('Enter a QST number like 1234567890TQ0001.');
     expect(text()).toContain('billing.errors.invalid');
   });
 

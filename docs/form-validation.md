@@ -1,8 +1,5 @@
 # Form validation and input cleaning (SEC-01)
 
-Every rule is checked **twice**: in the Angular form, so the user sees the problem right away, and again in the service, so a request that skips the form (Postman, curl, a modified page) is refused the same way. On top of that, every service **cleans the text** it receives before checking it. 
-
-
 ```
  <app-form-input>         JSON          InputSanitizer          @Valid            JPA
  "*" + red error  ───────────────▶  remove HTML, trim  ───▶  same rules  ───▶  bound parameters
@@ -13,7 +10,6 @@ Every rule is checked **twice**: in the Angular form, so the user sees the probl
 
 ## 1. Frontend: `<app-form-input>`
 
-`shared/components/form-input/` is one input with its label and its error message. Use it for every field that takes typed characters: `text`, `email`, `password`, `number`, `tel`, `url`, `search`, `date`, `time`, `datetime-local`, `month` and `textarea` for several lines.
 
 ```ts
 import { FormInput } from '../../../shared/components/form-input/form-input';
