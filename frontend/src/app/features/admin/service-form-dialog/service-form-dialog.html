@@ -112,10 +112,10 @@
         <button type="submit" class="btn btn-primary" [disabled]="submitting()">
           {{
             (submitting()
-                ? 'common.saving'
-                : service()
-                  ? 'admin.services.form.save'
-                  : 'admin.services.form.add'
+              ? 'common.saving'
+              : service()
+                ? 'admin.services.form.save'
+                : 'admin.services.form.add'
             ) | translate
           }}
         </button>

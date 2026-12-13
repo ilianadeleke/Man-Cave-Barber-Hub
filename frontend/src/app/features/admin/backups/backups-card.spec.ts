@@ -44,7 +44,9 @@ describe('BackupsCard', () => {
   afterEach(() => http.verify());
 
   it('shows the latest backup', async () => {
-    http.expectOne('/api/v1/backups/latest').flush({ ...run, status: 'SUCCESS', errorMessage: null });
+    http
+      .expectOne('/api/v1/backups/latest')
+      .flush({ ...run, status: 'SUCCESS', errorMessage: null });
     await fixture.whenStable();
 
     expect(fixture.nativeElement.textContent).toContain('Success');

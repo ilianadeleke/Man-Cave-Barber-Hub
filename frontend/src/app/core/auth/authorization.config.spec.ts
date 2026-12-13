@@ -3,7 +3,15 @@ import { canAccess, dashboardFor, readRole, ROLES_CLAIM, USER_ROLES } from './au
 describe('centralized authorization policy', () => {
   it('keeps public pages public for all roles and guests', () => {
     for (const role of [null, ...USER_ROLES]) {
-      for (const path of ['/', '/services', '/barbers', '/about', '/contact', '/login', '/signup']) {
+      for (const path of [
+        '/',
+        '/services',
+        '/barbers',
+        '/about',
+        '/contact',
+        '/login',
+        '/signup',
+      ]) {
         expect(canAccess(path, role)).toBe(true);
       }
     }
@@ -31,7 +39,13 @@ describe('centralized authorization policy', () => {
 
   it('reads only recognized Auth0 role claims', () => {
     for (const role of USER_ROLES) expect(readRole({ [ROLES_CLAIM]: [role] })).toBe(role);
-    for (const user of [null, {}, { [ROLES_CLAIM]: 'ADMIN' }, { [ROLES_CLAIM]: ['OWNER'] },
-      { [ROLES_CLAIM]: ['CUSTOMER', 'BARBER'] }]) expect(readRole(user)).toBeNull();
+    for (const user of [
+      null,
+      {},
+      { [ROLES_CLAIM]: 'ADMIN' },
+      { [ROLES_CLAIM]: ['OWNER'] },
+      { [ROLES_CLAIM]: ['CUSTOMER', 'BARBER'] },
+    ])
+      expect(readRole(user)).toBeNull();
   });
 });

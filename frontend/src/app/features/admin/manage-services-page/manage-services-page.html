@@ -29,16 +29,16 @@
         <div class="table-scroll">
           <table class="table">
             <thead>
-            <tr>
-              <th scope="col">{{ 'admin.services.columns.service' | translate }}</th>
-              <th scope="col">{{ 'admin.services.columns.category' | translate }}</th>
-              <th scope="col">{{ 'admin.services.columns.price' | translate }}</th>
-              <th scope="col">{{ 'admin.services.columns.duration' | translate }}</th>
-              <th scope="col">{{ 'admin.services.columns.status' | translate }}</th>
-              <th scope="col" class="actions">
-                {{ 'admin.services.columns.actions' | translate }}
-              </th>
-            </tr>
+              <tr>
+                <th scope="col">{{ 'admin.services.columns.service' | translate }}</th>
+                <th scope="col">{{ 'admin.services.columns.category' | translate }}</th>
+                <th scope="col">{{ 'admin.services.columns.price' | translate }}</th>
+                <th scope="col">{{ 'admin.services.columns.duration' | translate }}</th>
+                <th scope="col">{{ 'admin.services.columns.status' | translate }}</th>
+                <th scope="col" class="actions">
+                  {{ 'admin.services.columns.actions' | translate }}
+                </th>
+              </tr>
             </thead>
             <tbody>
               @for (service of services(); track service.serviceId) {
@@ -61,8 +61,8 @@
                     <span class="badge" [class.badge-hidden]="!service.active">
                       {{
                         (service.active
-                            ? 'admin.services.status.active'
-                            : 'admin.services.status.hidden'
+                          ? 'admin.services.status.active'
+                          : 'admin.services.status.hidden'
                         ) | translate
                       }}
                     </span>
@@ -71,7 +71,9 @@
                     <button
                       type="button"
                       class="action edit"
-                      [attr.aria-label]="'admin.services.editLabel' | translate: { name: service.name }"
+                      [attr.aria-label]="
+                        'admin.services.editLabel' | translate: { name: service.name }
+                      "
                       (click)="openEdit(service)"
                     >
                       {{ 'admin.services.edit' | translate }}
@@ -80,7 +82,9 @@
                       <button
                         type="button"
                         class="action delete"
-                        [attr.aria-label]="'admin.services.deleteLabel' | translate: { name: service.name }"
+                        [attr.aria-label]="
+                          'admin.services.deleteLabel' | translate: { name: service.name }
+                        "
                         (click)="askDeactivate(service)"
                       >
                         {{ 'admin.services.delete' | translate }}

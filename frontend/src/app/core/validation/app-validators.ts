@@ -1,6 +1,6 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
-// Shared form rules (SEC-01). 
+// Shared form rules (SEC-01).
 // Each rule has the same twin on the backend, so a request that skips the form is refused with the same message (see docs/form-validation.md):
 
 export const EMAIL_PATTERN = /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
@@ -15,7 +15,7 @@ function isEmpty(value: unknown): boolean {
   return value === null || value === undefined || value === '';
 }
 
-//The phone number in E.164 (+15145550123), or null. Same rule as PhoneNumbers.toE164 in billing-service. 
+//The phone number in E.164 (+15145550123), or null. Same rule as PhoneNumbers.toE164 in billing-service.
 export function toE164(raw: string): string | null {
   const trimmed = raw.trim();
   if (!PHONE_CHARACTERS.test(trimmed)) return null;
@@ -86,7 +86,7 @@ export class AppValidators {
     return null;
   }
 
-  // A real calendar date as yyyy-mm-dd (refuses 2026-02-30), optionally not in the past or future. 
+  // A real calendar date as yyyy-mm-dd (refuses 2026-02-30), optionally not in the past or future.
   static date(rules: DateRules = {}): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = control.value;
@@ -94,7 +94,7 @@ export class AppValidators {
       const text = String(value);
       if (!isRealDate(text)) return { date: true };
       const today = todayIso();
-      
+
       // yyyy-mm-dd strings compare in date order.
       if (rules.notPast && text < today) return { datePast: true };
       if (rules.notFuture && text > today) return { dateFuture: true };

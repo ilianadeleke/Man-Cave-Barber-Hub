@@ -8,14 +8,12 @@
         [routerLink]="link.path"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
-
-      >{{ link.label | translate }}</a
+        >{{ link.label | translate }}</a
       >
     }
   </nav>
 
   <div class="actions">
-
     <app-language-switcher />
 
     @if (authorization.state().loading) {

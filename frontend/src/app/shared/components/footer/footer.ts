@@ -13,8 +13,12 @@ import { AuthorizationService } from '../../../core/auth/authorization.service';
 export class Footer {
   readonly year = new Date().getFullYear();
   private readonly authorization = inject(AuthorizationService);
-  readonly links = computed(() => FOOTER_LINKS.filter((link) =>
-    this.authorization.allows(link.path) &&
-    ((link.path !== '/login' && link.path !== '/signup') || !this.authorization.state().authenticated),
-  ));
+  readonly links = computed(() =>
+    FOOTER_LINKS.filter(
+      (link) =>
+        this.authorization.allows(link.path) &&
+        ((link.path !== '/login' && link.path !== '/signup') ||
+          !this.authorization.state().authenticated),
+    ),
+  );
 }

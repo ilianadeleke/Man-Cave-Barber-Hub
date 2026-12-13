@@ -13,7 +13,7 @@ export const roleGuard: CanActivateFn = (route) => {
     .map((item) => item.routeConfig?.path)
     .filter((segment): segment is string => !!segment);
 
-  const path = route.routeConfig?.path === undefined ? '/__unknown__' : '/' + segments.join('/');
+  const path = route.routeConfig?.path === undefined ? '/__unknown__' : `/${segments.join('/')}`;
 
   return authorization.state$.pipe(
     filter((state) => !state.loading),
@@ -37,8 +37,7 @@ export function withPageAccess(route: Route): Route {
 function applyPageAccess(route: Route, parentPath = ''): Route {
   const segment = route.path ?? '__unknown__';
 
-  const path =
-    '/' + [parentPath, segment].filter(Boolean).join('/').split('/').filter(Boolean).join('/');
+  const path = `/${[parentPath, segment].filter(Boolean).join('/').split('/').filter(Boolean).join('/')}`;
 
   const access = accessFor(path);
 

@@ -1,24 +1,15 @@
-
 <div class="management-page">
-
-
   <div class="page-heading">
-
     <div>
       <h1>{{ 'employees.title' | translate }}</h1>
       <p>{{ 'employees.subtitle' | translate }}</p>
     </div>
 
     @if (!showForm()) {
-      <button
-        class="add-button"
-        type="button"
-        (click)="openForm()"
-      >
+      <button class="add-button" type="button" (click)="openForm()">
         + {{ 'employees.addEmployee' | translate }}
       </button>
     }
-
   </div>
 
   @if (success()) {
@@ -28,14 +19,8 @@
   }
 
   @if (showForm()) {
-
-    <app-employee-form
-      (cancelled)="closeForm()"
-      (employeeAdded)="onEmployeeAdded($event)"
-    />
-
+    <app-employee-form (cancelled)="closeForm()" (employeeAdded)="onEmployeeAdded($event)" />
   } @else {
-
     @if (loading()) {
       <p>{{ 'employees.loading' | translate }}</p>
     } @else if (error()) {
@@ -45,30 +30,21 @@
         {{ 'employees.empty' | translate }}
       </div>
     } @else {
-
       <div class="table-container">
-
         <table>
-
           <thead>
-          <tr>
-            <th>{{ 'employees.fullName' | translate }}</th>
-            <th>{{ 'employees.email' | translate }}</th>
-            <th>{{ 'employees.phone' | translate }}</th>
-            <th>{{ 'employees.barberPercentage' | translate }}</th>
-            <th>{{ 'employees.status' | translate }}</th>
-          </tr>
+            <tr>
+              <th>{{ 'employees.fullName' | translate }}</th>
+              <th>{{ 'employees.email' | translate }}</th>
+              <th>{{ 'employees.phone' | translate }}</th>
+              <th>{{ 'employees.barberPercentage' | translate }}</th>
+              <th>{{ 'employees.status' | translate }}</th>
+            </tr>
           </thead>
 
           <tbody>
-
-            @for (
-              employee of employees();
-              track employee.barberId
-              ) {
-
+            @for (employee of employees(); track employee.barberId) {
               <tr>
-
                 <td>
                   {{ employee.firstName }}
                   {{ employee.lastName }}
@@ -81,25 +57,19 @@
                 <td>{{ employee.barberPercentage }}%</td>
 
                 <td>
-                  <span
-                    class="status"
-                    [class.active]="employee.barberStatus === 'ACTIVE'"
-                  >
+                  <span class="status" [class.active]="employee.barberStatus === 'ACTIVE'">
                     {{
                       (employee.barberStatus === 'ACTIVE'
                         ? 'employees.active'
-                        : 'employees.inactive') | translate
+                        : 'employees.inactive'
+                      ) | translate
                     }}
                   </span>
                 </td>
-
               </tr>
             }
-
           </tbody>
-
         </table>
-
       </div>
     }
   }

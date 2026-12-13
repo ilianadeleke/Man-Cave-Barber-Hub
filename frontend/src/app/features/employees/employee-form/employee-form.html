@@ -1,14 +1,10 @@
-
 <section class="employee-form">
-
   <h2>{{ 'employees.addEmployee' | translate }}</h2>
 
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-
     <p class="hint">{{ 'validation.requiredLegend' | translate }}</p>
 
     <div class="form-grid">
-
       <app-form-input
         formControlName="firstName"
         label="employees.firstName"
@@ -93,11 +89,13 @@
         type="url"
         [errorMessages]="{ pattern: 'employees.invalidPhotoUrl' }"
       />
-
     </div>
 
     <fieldset [attr.aria-describedby]="servicesError ? 'serviceIds-error' : null">
-      <legend>{{ 'employees.services' | translate }} <span class="required-marker" aria-hidden="true">*</span></legend>
+      <legend>
+        {{ 'employees.services' | translate }}
+        <span class="required-marker" aria-hidden="true">*</span>
+      </legend>
 
       @if (catalogLoading()) {
         <p>{{ 'employees.loading' | translate }}</p>
@@ -108,9 +106,11 @@
       }
       @for (service of services(); track service.serviceId) {
         <label class="service-option">
-          <input type="checkbox"
+          <input
+            type="checkbox"
             [checked]="form.controls.serviceIds.value.includes(service.serviceId)"
-            (change)="toggleService(service.serviceId, $event)" />
+            (change)="toggleService(service.serviceId, $event)"
+          />
           {{ service.name }}
         </label>
       }
@@ -132,26 +132,13 @@
     }
 
     <div class="actions">
-
-      <button
-        type="button"
-        class="cancel"
-        [disabled]="submitting()"
-        (click)="cancelled.emit()"
-      >
+      <button type="button" class="cancel" [disabled]="submitting()" (click)="cancelled.emit()">
         {{ 'employees.cancel' | translate }}
       </button>
 
-      <button
-        type="submit"
-        class="primary"
-        [disabled]="submitting() || needsReview()"
-      >
+      <button type="submit" class="primary" [disabled]="submitting() || needsReview()">
         {{ (submitting() ? 'employees.saving' : 'employees.save') | translate }}
       </button>
-
     </div>
-
   </form>
-
 </section>

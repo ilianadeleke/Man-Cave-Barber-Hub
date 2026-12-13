@@ -8,7 +8,7 @@ export interface FieldError {
   text?: string;
 }
 
-// The parts of the backend's HttpErrorInfo the forms need. 
+// The parts of the backend's HttpErrorInfo the forms need.
 export interface ApiError {
   status: number;
   fieldErrors: Record<string, string>;
@@ -69,7 +69,6 @@ function paramsOf(error: unknown): Record<string, unknown> | undefined {
   return error && typeof error === 'object' ? (error as Record<string, unknown>) : undefined;
 }
 
-
 export function applyApiFieldErrors(
   form: FormGroup,
   apiError: ApiError,
@@ -87,7 +86,7 @@ export function applyApiFieldErrors(
   return placed;
 }
 
-// Translation key for an error that is not about one field. 
+// Translation key for an error that is not about one field.
 export function generalErrorKey(apiError: ApiError): string {
   if (apiError.status === 0 || apiError.status === 503) return 'auth.errors.unavailable';
   return 'auth.errors.generic';

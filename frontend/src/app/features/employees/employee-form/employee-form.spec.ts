@@ -11,7 +11,17 @@ describe('EmployeeForm', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [EmployeeForm],
-      providers: [provideTranslateService({ fallbackLang: 'en' }), { provide: EmployeeApiClient, useValue: { getServices: () => of([]), getBarbers: () => of([]), getActiveBarbers: () => of([]) } }],
+      providers: [
+        provideTranslateService({ fallbackLang: 'en' }),
+        {
+          provide: EmployeeApiClient,
+          useValue: {
+            getServices: () => of([]),
+            getBarbers: () => of([]),
+            getActiveBarbers: () => of([]),
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EmployeeForm);

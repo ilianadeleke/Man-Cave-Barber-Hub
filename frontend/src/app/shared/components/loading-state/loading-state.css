@@ -1,11 +1,29 @@
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-24); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-24);
+}
 .bar {
-  height: 10px; border-radius: var(--radius-sm);
+  height: 10px;
+  border-radius: var(--radius-sm);
   background: var(--bg-muted);
   animation: pulse 1.4s ease-in-out infinite;
 }
-.bar + .bar { margin-top: var(--space-12); }
-.short { width: 40%; }
-.tall { width: 80%; height: 24px; }
-.medium { width: 60%; }
-@keyframes pulse { 50% { opacity: 0.5; } }
+.bar + .bar {
+  margin-top: var(--space-12);
+}
+.short {
+  width: 40%;
+}
+.tall {
+  width: 80%;
+  height: 24px;
+}
+.medium {
+  width: 60%;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

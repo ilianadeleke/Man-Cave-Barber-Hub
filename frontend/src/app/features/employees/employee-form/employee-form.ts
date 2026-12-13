@@ -9,11 +9,7 @@ import { EmployeeFormDTO } from '../models/employee-form.dto';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
-import {
-  applyApiFieldErrors,
-  fieldError,
-  readApiError,
-} from '../../../core/auth/form-errors';
+import { applyApiFieldErrors, fieldError, readApiError } from '../../../core/auth/form-errors';
 import { AppValidators } from '../../../core/validation/app-validators';
 import { FormInput } from '../../../shared/components/form-input/form-input';
 import { maxDecimals } from '../../admin/settings/billing/billing-settings.models';
@@ -45,8 +41,14 @@ export class EmployeeForm implements OnInit {
 
   ngOnInit(): void {
     this.api.getServices().subscribe({
-      next: (services) => { this.services.set(services.filter(s => s.active)); this.catalogLoading.set(false); },
-      error: () => { this.catalogError.set(true); this.catalogLoading.set(false); },
+      next: (services) => {
+        this.services.set(services.filter((s) => s.active));
+        this.catalogLoading.set(false);
+      },
+      error: () => {
+        this.catalogError.set(true);
+        this.catalogLoading.set(false);
+      },
     });
   }
 
@@ -68,10 +70,7 @@ export class EmployeeForm implements OnInit {
 
     bio: ['', Validators.maxLength(2000)],
 
-    profilePhotoUrl: [
-      '',
-      [Validators.maxLength(2048), Validators.pattern(HTTPS_URL_PATTERN)],
-    ],
+    profilePhotoUrl: ['', [Validators.maxLength(2048), Validators.pattern(HTTPS_URL_PATTERN)]],
 
     serviceIds: this.fb.nonNullable.control<string[]>([], AppValidators.notBlank),
   });
@@ -99,7 +98,9 @@ export class EmployeeForm implements OnInit {
     const checkbox = event.target as HTMLInputElement;
 
     const selected = this.form.controls.serviceIds.value;
-    this.form.controls.serviceIds.setValue(checkbox.checked ? [...new Set([...selected, id])] : selected.filter(x => x !== id));
+    this.form.controls.serviceIds.setValue(
+      checkbox.checked ? [...new Set([...selected, id])] : selected.filter((x) => x !== id),
+    );
 
     this.form.controls.serviceIds.markAsTouched();
   }

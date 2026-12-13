@@ -24,7 +24,11 @@ describe('ErrorService', () => {
 
   it('keeps at most 3 messages, dropping the oldest', () => {
     ['errors.a', 'errors.b', 'errors.c', 'errors.d'].forEach((key) => service.show(key));
-    expect(service.notices().map((n) => n.messageKey)).toEqual(['errors.b', 'errors.c', 'errors.d']);
+    expect(service.notices().map((n) => n.messageKey)).toEqual([
+      'errors.b',
+      'errors.c',
+      'errors.d',
+    ]);
   });
 
   it('keeps the request ID of an AppError', () => {

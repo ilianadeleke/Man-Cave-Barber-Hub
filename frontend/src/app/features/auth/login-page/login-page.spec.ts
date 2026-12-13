@@ -19,7 +19,10 @@ describe('LoginPage', () => {
         provideRouter([]),
         provideTranslateService(),
         { provide: AuthService, useValue: auth },
-        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } } },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } },
+        },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(LoginPage);
@@ -43,13 +46,17 @@ describe('LoginPage', () => {
   it('pre-fills the email that comes from the signup page', async () => {
     await create({ email: 'alex@email.com' });
     button('auth.login.submit').click();
-    expect(auth.loginWithRedirect.mock.calls[0][0].authorizationParams.login_hint).toBe('alex@email.com');
+    expect(auth.loginWithRedirect.mock.calls[0][0].authorizationParams.login_hint).toBe(
+      'alex@email.com',
+    );
   });
 
   it('logs in with Google', async () => {
     await create();
     button('auth.signup.google').click();
-    expect(auth.loginWithRedirect.mock.calls[0][0].authorizationParams.connection).toBe('google-oauth2');
+    expect(auth.loginWithRedirect.mock.calls[0][0].authorizationParams.connection).toBe(
+      'google-oauth2',
+    );
   });
 
   it('links to the sign-up page', async () => {
