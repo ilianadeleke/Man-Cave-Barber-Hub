@@ -1,6 +1,7 @@
 package com.mancave.barberhub.barbers.presentationlayer;
 
 import com.mancave.barberhub.barbers.dataaccesslayer.BarberStatusEnum;
+import com.mancave.barberhub.barbers.utils.validation.ValidPhoneNumber;
 import com.mancave.barberhub.barbers.utils.validation.ValidationPatterns;
 import jakarta.validation.constraints.*;
 
@@ -25,7 +26,7 @@ public record EmployeeFormDTO(
         String email,
 
         @NotBlank(message = "{validation.required}")
-        @Pattern(regexp = ValidationPatterns.PHONE, message = "{validation.phone.invalid}")
+        @ValidPhoneNumber(message = "{validation.phone.invalid}")
         String phoneNumber,
 
         @NotBlank(message = "{validation.required}")
