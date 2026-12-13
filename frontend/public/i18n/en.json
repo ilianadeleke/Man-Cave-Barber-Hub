@@ -10,7 +10,12 @@
     "signup": "Create an account",
     "completeProfile": "Complete your profile",
     "verifyEmail": "Verify your email",
-    "admin": "Admin dashboard"
+    "admin": "Admin dashboard",
+    "customerDashboard": "Customer dashboard",
+    "barberDashboard": "Barber dashboard",
+    "settings": "Settings",
+    "adminServices": "Services and pricing",
+    "employees": "Employees"
   },
   "nav": {
     "home": "Home",
@@ -19,7 +24,11 @@
     "about": "About us",
     "contact": "Contact us",
     "book": "Book",
-    "login": "Log in"
+    "login": "Log in",
+    "signup": "Sign up",
+    "customerDashboard": "Customer dashboard",
+    "barberDashboard": "Barber dashboard",
+    "adminDashboard": "Admin dashboard"
   },
   "header": {
     "bookNow": "Book now",
@@ -36,7 +45,72 @@
     "switchToLabel": "Passer au français"
   },
   "admin": {
-    "title": "Admin dashboard"
+    "title": "Admin dashboard",
+    "nav": {
+      "label": "Admin menu",
+      "section": "Admin",
+      "dashboard": "Dashboard",
+      "services": "Services and Pricing",
+      "settings": "Settings",
+      "employees": "Employees"
+    },
+    "services": {
+      "title": "Services and Pricing",
+      "countOne": "{{count}} service · prices before tax (GST 5% + QST 9.975%)",
+      "countOther": "{{count}} services · prices before tax (GST 5% + QST 9.975%)",
+      "add": "+ Add service",
+      "empty": "No services yet. Add the first one.",
+      "columns": {
+        "service": "Service",
+        "category": "Category",
+        "price": "Price",
+        "duration": "Duration",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "minutes": "{{count}} min",
+      "status": {
+        "active": "Active",
+        "hidden": "Hidden"
+      },
+      "categories": {
+        "haircut": "Haircut",
+        "beard": "Beard",
+        "shave": "Shave",
+        "colour": "Colour",
+        "kids": "Kids",
+        "package": "Package",
+        "other": "Other"
+      },
+      "edit": "Edit",
+      "editLabel": "Edit {{name}}",
+      "delete": "Delete",
+      "deleteLabel": "Delete {{name}}",
+      "form": {
+        "addTitle": "Add service",
+        "editTitle": "Edit service",
+        "photo": "Photo",
+        "name": "Service name",
+        "namePlaceholder": "e.g. Skin fade",
+        "description": "Description",
+        "descriptionPlaceholder": "Short line shown to customers",
+        "category": "Category",
+        "categoryPlaceholder": "Choose a category",
+        "price": "Price ($)",
+        "duration": "Duration (min)",
+        "status": "Status",
+        "addNotice": "The new service appears on the booking page as soon as it is Active.",
+        "editNotice": "Existing appointments keep their old price. The new price applies to new bookings only.",
+        "hint": "All fields required. Price > $0 · whole minutes > 0.",
+        "add": "Add service",
+        "save": "Save changes"
+      },
+      "deactivate": {
+        "title": "Delete “{{name}}”?",
+        "text": "It will be removed from the booking page. Past appointments and invoices keep it.",
+        "confirm": "Delete"
+      }
+    }
   },
   "backups": {
     "title": "Backups",
@@ -55,7 +129,8 @@
   },
   "common": {
     "loading": "Loading…",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "cancel": "Cancel"
   },
   "validation": {
     "required": "This field is required.",
@@ -63,7 +138,17 @@
     "minLength": "Enter at least {{min}} characters.",
     "maxLength": "Enter at most {{max}} characters.",
     "phone": "Enter a valid phone number, for example 514-555-0123.",
-    "invalid": "This value is not valid."
+    "invalid": "This value is not valid.",
+    "positive": "Enter a number greater than 0.",
+    "wholeNumber": "Enter a whole number.",
+    "min": "Enter a number of at least {{min}}.",
+    "max": "Enter a number no greater than {{max}}.",
+    "price": "Enter a price, for example 25.00.",
+    "priceDecimals": "Enter a price with at most 2 decimals, for example 25.50.",
+    "date": "Enter a valid date.",
+    "datePast": "Choose today or a later date.",
+    "dateFuture": "Choose today or an earlier date.",
+    "requiredLegend": "Fields marked with * are required."
   },
   "auth": {
     "tabs": {
@@ -122,6 +207,156 @@
     "errors": {
       "generic": "Something went wrong. Please try again.",
       "unavailable": "We can't reach our servers right now. Please try again in a few minutes."
+    },
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Log in to book, see your appointments and your reward points.",
+      "submit": "Log in with email",
+      "failed": "We couldn’t log you in. Please try again.",
+      "noAccount": "New here?",
+      "signup": "Create an account"
     }
+  },
+  "errors": {
+    "network": "We couldn't reach the server. Check your internet connection and try again.",
+    "sessionExpired": "Your session has expired. Please log in again.",
+    "forbidden": "You don't have access to this. If you think this is a mistake, contact the shop.",
+    "notFound": "We couldn't find what you were looking for. It may have been removed. Refresh the page and try again.",
+    "conflict": "This was changed by someone else in the meantime. Refresh the page and try again.",
+    "invalidInput": "Some information wasn't accepted. Check what you entered and try again.",
+    "validationFailed": "Some fields need your attention. Fix the highlighted fields and try again.",
+    "tooManyRequests": "Too many attempts. Wait a minute and try again.",
+    "unavailable": "The service is temporarily unavailable. Please try again in a few minutes.",
+    "unexpected": "Something went wrong on our side. Please try again. If it keeps happening, contact the shop.",
+    "reference": "Reference: {{ref}}",
+    "dismiss": "Dismiss this message"
+  },
+  "authorization": {
+    "customerDashboard": "Customer dashboard",
+    "barberDashboard": "Barber dashboard",
+    "denied": "You do not have permission to access that page."
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage how your shop runs.",
+    "billing": {
+      "title": "Billing",
+      "description": "Invoices and taxes."
+    },
+    "invoices": {
+      "title": "Invoices",
+      "description": "The shop’s billing information, printed on every invoice."
+    }
+  },
+  "billing": {
+    "sections": {
+      "business": "Business",
+      "address": "Billing address",
+      "taxes": "Taxes",
+      "invoice": "Invoice"
+    },
+    "fields": {
+      "businessName": "Business name",
+      "email": "Billing email",
+      "phone": "Phone",
+      "street": "Street address",
+      "city": "City",
+      "province": "Province or territory",
+      "postalCode": "Postal code",
+      "gstNumber": "GST number",
+      "qstNumber": "QST number",
+      "gstRate": "GST rate (%)",
+      "qstRate": "QST rate (%)",
+      "invoicePrefix": "Invoice number prefix",
+      "invoiceNote": "Note at the bottom of invoices (optional)"
+    },
+    "hints": {
+      "gstNumber": "For example 123456789RT0001",
+      "qstNumber": "For example 1234567890TQ0001",
+      "rates": "Quebec rates: GST 5%, QST 9.975%.",
+      "invoicePrefix": "Invoices will be numbered like INV-1049."
+    },
+    "provinces": {
+      "AB": "Alberta",
+      "BC": "British Columbia",
+      "MB": "Manitoba",
+      "NB": "New Brunswick",
+      "NL": "Newfoundland and Labrador",
+      "NS": "Nova Scotia",
+      "NT": "Northwest Territories",
+      "NU": "Nunavut",
+      "ON": "Ontario",
+      "PE": "Prince Edward Island",
+      "QC": "Quebec",
+      "SK": "Saskatchewan",
+      "YT": "Yukon"
+    },
+    "errors": {
+      "phone": "Enter a valid phone number, for example 514-555-0123.",
+      "province": "Choose a province or territory.",
+      "postalCode": "Enter a valid postal code, for example H2X 1Y4.",
+      "gstNumber": "Enter a GST number like 123456789RT0001 (9 digits, RT, 4 digits).",
+      "qstNumber": "Enter a QST number like 1234567890TQ0001 (10 digits, TQ, 4 digits).",
+      "rate": "Enter a rate between 0 and 100, with at most 3 decimals.",
+      "invoicePrefix": "Use up to 10 letters, digits or dashes.",
+      "invalid": "Some fields are not valid. Check the highlighted fields.",
+      "load": "Could not load the billing information. Refresh the page to try again.",
+      "save": "Could not save the billing information. Try again in a moment."
+    },
+    "save": "Save billing information",
+    "saved": "Billing information saved.",
+    "unsaved": "You have unsaved changes. The preview shows the saved information.",
+    "firstTime": "No billing information yet. Fill in the form and save it to see an invoice preview.",
+    "preview": {
+      "title": "Invoice preview",
+      "caption": "A sample invoice for a $35.00 haircut, using the saved information.",
+      "invoice": "Invoice {{number}}",
+      "date": "Date",
+      "sampleItem": "Haircut (sample)",
+      "subtotal": "Subtotal",
+      "gst": "GST ({{rate}}%)",
+      "qst": "QST ({{rate}}%)",
+      "total": "Total",
+      "gstNumber": "GST no. {{number}}",
+      "qstNumber": "QST no. {{number}}"
+    }
+  },
+  "employees": {
+    "title": "Employee Management",
+    "subtitle": "Manage your barbers and employees.",
+    "addEmployee": "Add barber",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "fullName": "Full name",
+    "email": "Email address",
+    "phone": "Phone number",
+    "role": "Role",
+    "barber": "Barber",
+    "services": "Services offered",
+    "barberPercentage": "Barber commission (%)",
+    "shopPercentage": "Shop commission (%)",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "bio": "Biography / Specialty",
+    "photo": "Profile photo URL",
+    "cancel": "Cancel",
+    "save": "Add barber",
+    "saving": "Saving...",
+    "loading": "Loading employees...",
+    "empty": "No employees found.",
+    "required": "Please complete all required fields correctly.",
+    "invalidEmail": "Please enter a valid email address.",
+    "duplicate": "This email address is already registered.",
+    "invalidCommission": "Commission must be between 0 and 100%.",
+    "error": "Something went wrong. Please try again.",
+    "success": "Barber account created. Invitation requested.",
+    "invitation": "A password-setup invitation will be requested through Auth0.",
+    "invitationFailed": "Account created, but the invitation could not be requested. Contact an administrator.",
+    "noServices": "No active services are available.",
+    "catalogError": "Unable to load services.",
+    "bookingBarber": "Choose a barber",
+    "noBarbers": "No active barbers are available.",
+    "reviewRequired": "Creation could not be confirmed. Check the employee list and account status before attempting again."
   }
 }

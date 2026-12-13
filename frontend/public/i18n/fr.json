@@ -10,7 +10,12 @@
     "admin": "Tableau de bord administrateur",
     "signup": "Créer un compte",
     "completeProfile": "Compléter votre profil",
-    "verifyEmail": "Vérifier votre courriel"
+    "verifyEmail": "Vérifier votre courriel",
+    "customerDashboard": "Tableau de bord client",
+    "barberDashboard": "Tableau de bord barbier",
+    "settings": "Paramètres",
+    "adminServices": "Services et tarifs",
+    "employees": "Employés"
   },
   "nav": {
     "home": "Accueil",
@@ -19,7 +24,11 @@
     "about": "À propos",
     "contact": "Nous joindre",
     "book": "Réserver",
-    "login": "Connexion"
+    "login": "Connexion",
+    "signup": "S'inscrire",
+    "customerDashboard": "Tableau de bord client",
+    "barberDashboard": "Tableau de bord barbier",
+    "adminDashboard": "Tableau de bord administrateur"
   },
   "header": {
     "bookNow": "Réserver",
@@ -36,7 +45,72 @@
     "switchToLabel": "Switch to English"
   },
   "admin": {
-    "title": "Tableau de bord administrateur"
+    "title": "Tableau de bord administrateur",
+    "nav": {
+      "label": "Menu administrateur",
+      "section": "Admin",
+      "dashboard": "Tableau de bord",
+      "services": "Services et tarifs",
+      "settings": "Paramètres",
+      "employees": "Employés"
+    },
+    "services": {
+      "title": "Services et tarifs",
+      "countOne": "{{count}} service · prix avant taxes (TPS 5 % + TVQ 9,975 %)",
+      "countOther": "{{count}} services · prix avant taxes (TPS 5 % + TVQ 9,975 %)",
+      "add": "+ Ajouter un service",
+      "empty": "Aucun service pour le moment. Ajoutez le premier.",
+      "columns": {
+        "service": "Service",
+        "category": "Catégorie",
+        "price": "Prix",
+        "duration": "Durée",
+        "status": "Statut",
+        "actions": "Actions"
+      },
+      "minutes": "{{count}} min",
+      "status": {
+        "active": "Actif",
+        "hidden": "Masqué"
+      },
+      "categories": {
+        "haircut": "Coupe",
+        "beard": "Barbe",
+        "shave": "Rasage",
+        "colour": "Coloration",
+        "kids": "Enfants",
+        "package": "Forfait",
+        "other": "Autre"
+      },
+      "edit": "Modifier",
+      "editLabel": "Modifier {{name}}",
+      "delete": "Supprimer",
+      "deleteLabel": "Supprimer {{name}}",
+      "form": {
+        "addTitle": "Ajouter un service",
+        "editTitle": "Modifier le service",
+        "photo": "Photo",
+        "name": "Nom du service",
+        "namePlaceholder": "ex. Dégradé à blanc",
+        "description": "Description",
+        "descriptionPlaceholder": "Courte phrase affichée aux clients",
+        "category": "Catégorie",
+        "categoryPlaceholder": "Choisir une catégorie",
+        "price": "Prix ($)",
+        "duration": "Durée (min)",
+        "status": "Statut",
+        "addNotice": "Le nouveau service apparaît sur la page de réservation dès qu'il est Actif.",
+        "editNotice": "Les rendez-vous existants gardent leur ancien prix. Le nouveau prix s'applique seulement aux nouvelles réservations.",
+        "hint": "Tous les champs sont obligatoires. Prix > 0 $ · minutes entières > 0.",
+        "add": "Ajouter le service",
+        "save": "Enregistrer"
+      },
+      "deactivate": {
+        "title": "Supprimer « {{name}} » ?",
+        "text": "Il sera retiré de la page de réservation. Les rendez-vous et factures passés le conservent.",
+        "confirm": "Supprimer"
+      }
+    }
   },
   "backups": {
     "title": "Sauvegardes",
@@ -55,7 +129,8 @@
   },
   "common": {
     "loading": "Chargement…",
-    "saving": "Enregistrement…"
+    "saving": "Enregistrement…",
+    "cancel": "Annuler"
   },
   "validation": {
     "required": "Ce champ est obligatoire.",
@@ -63,7 +138,17 @@
     "minLength": "Entrez au moins {{min}} caractères.",
     "maxLength": "Entrez au plus {{max}} caractères.",
     "phone": "Entrez un numéro de téléphone valide, par exemple 514-555-0123.",
-    "invalid": "Cette valeur n'est pas valide."
+    "invalid": "Cette valeur n'est pas valide.",
+    "positive": "Entrez un nombre plus grand que 0.",
+    "wholeNumber": "Entrez un nombre entier.",
+    "min": "Entrez un nombre d'au moins {{min}}.",
+    "max": "Entrez un nombre d'au plus {{max}}.",
+    "price": "Entrez un prix, par exemple 25,00.",
+    "priceDecimals": "Entrez un prix avec au plus 2 décimales, par exemple 25,50.",
+    "date": "Entrez une date valide.",
+    "datePast": "Choisissez aujourd'hui ou une date ultérieure.",
+    "dateFuture": "Choisissez aujourd'hui ou une date antérieure.",
+    "requiredLegend": "Les champs marqués d'un * sont obligatoires."
   },
   "auth": {
     "tabs": {
@@ -122,6 +207,156 @@
     "errors": {
       "generic": "Une erreur est survenue. Veuillez réessayer.",
       "unavailable": "Nous n'arrivons pas à joindre nos serveurs pour le moment. Veuillez réessayer dans quelques minutes."
+    },
+    "login": {
+      "title": "Bon retour",
+      "subtitle": "Connectez-vous pour réserver, voir vos rendez-vous et vos points de fidélité.",
+      "submit": "Se connecter avec un courriel",
+      "failed": "La connexion a échoué. Veuillez réessayer.",
+      "noAccount": "Nouveau client?",
+      "signup": "Créer un compte"
     }
+  },
+  "errors": {
+    "network": "Impossible de joindre le serveur. Vérifiez votre connexion Internet et réessayez.",
+    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "forbidden": "Vous n'avez pas accès à cette page. Si vous croyez qu'il s'agit d'une erreur, communiquez avec le salon.",
+    "notFound": "Nous n'avons pas trouvé ce que vous cherchez. Il a peut-être été supprimé. Actualisez la page et réessayez.",
+    "conflict": "Ces informations ont été modifiées par quelqu'un d'autre entre-temps. Actualisez la page et réessayez.",
+    "invalidInput": "Certaines informations n'ont pas été acceptées. Vérifiez ce que vous avez saisi et réessayez.",
+    "validationFailed": "Certains champs sont à corriger. Corrigez les champs indiqués et réessayez.",
+    "tooManyRequests": "Trop de tentatives. Attendez une minute et réessayez.",
+    "unavailable": "Le service est temporairement indisponible. Veuillez réessayer dans quelques minutes.",
+    "unexpected": "Une erreur s'est produite de notre côté. Veuillez réessayer. Si le problème persiste, communiquez avec le salon.",
+    "reference": "Référence : {{ref}}",
+    "dismiss": "Fermer ce message"
+  },
+  "authorization": {
+    "customerDashboard": "Tableau de bord client",
+    "barberDashboard": "Tableau de bord barbier",
+    "denied": "Vous n’avez pas l’autorisation d’accéder à cette page."
+  },
+  "settings": {
+    "title": "Paramètres",
+    "subtitle": "Gérez le fonctionnement de votre salon.",
+    "billing": {
+      "title": "Facturation",
+      "description": "Factures et taxes."
+    },
+    "invoices": {
+      "title": "Factures",
+      "description": "Les informations de facturation du salon, imprimées sur chaque facture."
+    }
+  },
+  "billing": {
+    "sections": {
+      "business": "Entreprise",
+      "address": "Adresse de facturation",
+      "taxes": "Taxes",
+      "invoice": "Facture"
+    },
+    "fields": {
+      "businessName": "Nom de l’entreprise",
+      "email": "Courriel de facturation",
+      "phone": "Téléphone",
+      "street": "Adresse",
+      "city": "Ville",
+      "province": "Province ou territoire",
+      "postalCode": "Code postal",
+      "gstNumber": "Numéro de TPS",
+      "qstNumber": "Numéro de TVQ",
+      "gstRate": "Taux de TPS (%)",
+      "qstRate": "Taux de TVQ (%)",
+      "invoicePrefix": "Préfixe des numéros de facture",
+      "invoiceNote": "Note au bas des factures (facultatif)"
+    },
+    "hints": {
+      "gstNumber": "Par exemple 123456789RT0001",
+      "qstNumber": "Par exemple 1234567890TQ0001",
+      "rates": "Taux du Québec : TPS 5 %, TVQ 9,975 %.",
+      "invoicePrefix": "Les factures seront numérotées comme INV-1049."
+    },
+    "provinces": {
+      "AB": "Alberta",
+      "BC": "Colombie-Britannique",
+      "MB": "Manitoba",
+      "NB": "Nouveau-Brunswick",
+      "NL": "Terre-Neuve-et-Labrador",
+      "NS": "Nouvelle-Écosse",
+      "NT": "Territoires du Nord-Ouest",
+      "NU": "Nunavut",
+      "ON": "Ontario",
+      "PE": "Île-du-Prince-Édouard",
+      "QC": "Québec",
+      "SK": "Saskatchewan",
+      "YT": "Yukon"
+    },
+    "errors": {
+      "phone": "Entrez un numéro de téléphone valide, par exemple 514-555-0123.",
+      "province": "Choisissez une province ou un territoire.",
+      "postalCode": "Entrez un code postal valide, par exemple H2X 1Y4.",
+      "gstNumber": "Entrez un numéro de TPS comme 123456789RT0001 (9 chiffres, RT, 4 chiffres).",
+      "qstNumber": "Entrez un numéro de TVQ comme 1234567890TQ0001 (10 chiffres, TQ, 4 chiffres).",
+      "rate": "Entrez un taux entre 0 et 100, avec au plus 3 décimales.",
+      "invoicePrefix": "Utilisez jusqu’à 10 lettres, chiffres ou tirets.",
+      "invalid": "Certains champs ne sont pas valides. Vérifiez les champs en surbrillance.",
+      "load": "Impossible de charger les informations de facturation. Actualisez la page pour réessayer.",
+      "save": "Impossible d’enregistrer les informations de facturation. Réessayez dans un moment."
+    },
+    "save": "Enregistrer les informations de facturation",
+    "saved": "Informations de facturation enregistrées.",
+    "unsaved": "Vous avez des modifications non enregistrées. L’aperçu montre les informations enregistrées.",
+    "firstTime": "Aucune information de facturation pour l’instant. Remplissez le formulaire et enregistrez-le pour voir un aperçu de facture.",
+    "preview": {
+      "title": "Aperçu de la facture",
+      "caption": "Une facture type pour une coupe à 35,00 $, avec les informations enregistrées.",
+      "invoice": "Facture {{number}}",
+      "date": "Date",
+      "sampleItem": "Coupe de cheveux (exemple)",
+      "subtotal": "Sous-total",
+      "gst": "TPS ({{rate}} %)",
+      "qst": "TVQ ({{rate}} %)",
+      "total": "Total",
+      "gstNumber": "No de TPS {{number}}",
+      "qstNumber": "No de TVQ {{number}}"
+    }
+  },
+  "employees": {
+    "title": "Gestion des employés",
+    "subtitle": "Gérez vos barbiers et vos employés.",
+    "addEmployee": "Ajouter un barbier",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "fullName": "Nom complet",
+    "email": "Adresse courriel",
+    "phone": "Numéro de téléphone",
+    "role": "Rôle",
+    "barber": "Barbier",
+    "services": "Services offerts",
+    "barberPercentage": "Commission du barbier (%)",
+    "shopPercentage": "Commission du salon (%)",
+    "status": "Statut",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "bio": "Biographie / Spécialité",
+    "photo": "URL de la photo de profil",
+    "cancel": "Annuler",
+    "save": "Ajouter le barbier",
+    "saving": "Enregistrement...",
+    "loading": "Chargement des employés...",
+    "empty": "Aucun employé trouvé.",
+    "required": "Veuillez remplir correctement tous les champs obligatoires.",
+    "invalidEmail": "Veuillez saisir une adresse courriel valide.",
+    "duplicate": "Cette adresse courriel est déjà utilisée.",
+    "invalidCommission": "La commission doit être comprise entre 0 et 100 %.",
+    "error": "Une erreur est survenue. Veuillez réessayer.",
+    "success": "Compte créé. Invitation demandée.",
+    "invitation": "Une invitation de création de mot de passe sera demandée à Auth0.",
+    "invitationFailed": "Compte créé, mais l’invitation n’a pas pu être demandée. Contactez un administrateur.",
+    "noServices": "Aucun service actif disponible.",
+    "catalogError": "Impossible de charger les services.",
+    "bookingBarber": "Choisir un barbier",
+    "noBarbers": "Aucun barbier actif disponible.",
+    "reviewRequired": "La création n’a pas pu être confirmée. Vérifiez la liste des employés et le compte avant de réessayer."
   }
 }
