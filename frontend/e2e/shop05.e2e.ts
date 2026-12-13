@@ -58,12 +58,15 @@ test('admin adds and removes a holiday, with bilingual controls', async ({page})
   await page.locator('#holiday-reason').fill('Holiday');
   await page.getByRole('button', {name: 'Add holiday'}).click();
   await expect(page.getByText('Holiday added.')).toBeVisible();
-  await expect(page.getByText(`${DATE} — Holiday`)).toBeVisible();
+  await expect(page.getByText('December 25, 2099 — Holiday')).toBeVisible();
+
   await page.locator('app-language-switcher button').click();
   await expect(page.getByRole('button', {name: 'Enregistrer les heures d’ouverture'})).toBeVisible();
-  await page.getByRole('button', {name: `Supprimer ${DATE}`}).click();
+  await expect(page.getByText('25 décembre 2099 — Holiday')).toBeVisible();
+
+  await page.getByRole('button', {name: 'Supprimer 25 décembre 2099'}).click();
   await expect(page.getByText('Fermeture supprimée.')).toBeVisible();
-  await expect(page.getByText(`${DATE} — Holiday`)).toHaveCount(0);
+  await expect(page.getByText('25 décembre 2099 — Holiday')).toHaveCount(0);
 });
 
 for (const role of ['CUSTOMER', 'BARBER']) {

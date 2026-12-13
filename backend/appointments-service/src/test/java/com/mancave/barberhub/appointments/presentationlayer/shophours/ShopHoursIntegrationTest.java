@@ -134,4 +134,51 @@ class ShopHoursIntegrationTest {
         mvc.perform(post(URL + "/closed-dates")).andExpect(status().isUnauthorized());
         mvc.perform(delete(URL + "/closed-dates/2099-01-01")).andExpect(status().isUnauthorized());
     }
+
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "  Christmas  ",
+            "<b>Christmas</b>",
+            "<script>alert(1)</script>Christmas"
+    })
+    void holidayReasonIsSanitized(String reason) throws Exception {
+        LocalDate date = today().plusYears(10);
+
+        String body = mapper.createObjectNode()
+                .put("closedDate", date.toString())
+                .put("reason", reason)
+                .toString();
+
+        mvc.perform(post(URL + "/closed-dates")
+                        .with(jwt().authorities(
+                                new SimpleGrantedAuthority("ROLE_ADMIN")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.reason").value("Christmas"));
+
+        assertThat(dates.findById(date).orElseThrow().getReason())
+                .isEqualTo("Christmas");
+    }
+
+    @Test
+    void overlongHolidayReasonReturns400() throws Exception {
+        LocalDate date = today().plusYears(10);
+
+        String body = mapper.createObjectNode()
+                .put("closedDate", date.toString())
+                .put("reason", "x".repeat(256))
+                .toString();
+
+        mvc.perform(post(URL + "/closed-dates")
+                        .with(jwt().authorities(
+                                new SimpleGrantedAuthority("ROLE_ADMIN")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest());
+
+        assertThat(dates.existsById(date)).isFalse();
+    }
+
 }

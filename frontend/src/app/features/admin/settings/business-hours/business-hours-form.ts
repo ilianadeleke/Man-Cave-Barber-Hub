@@ -2,7 +2,11 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
+import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
+import { FormField } from '../../../../shared/components/form-field/form-field';
+import { LoadingState } from '../../../../shared/components/loading-state/loading-state';
 import { ShopClosedDate, ShopDay, ShopHoursService, ShopSchedule } from './shop-hours.service';
+import { LocalDatePipe } from '../../../../shared/pipes/local-date.pipe';
 
 // The API uses local shop time, regardless of the browser's time zone.
 export function shopToday(): string {
@@ -24,7 +28,7 @@ function seconds(time: string | null): number {
 
 @Component({
   selector: 'app-business-hours-form',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, EmptyState, FormField, LoadingState, LocalDatePipe],
   templateUrl: './business-hours-form.html',
   styleUrl: './business-hours-form.css',
 })
