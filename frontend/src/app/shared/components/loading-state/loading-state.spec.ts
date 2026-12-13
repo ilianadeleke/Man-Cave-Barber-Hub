@@ -23,4 +23,4 @@ describe('LoadingState', () => {
     expect(el.querySelectorAll('app-card').length).toBe(2);
     expect(el.querySelector('.grid')!.getAttribute('aria-hidden')).toBe('true');
   });
-
+});
