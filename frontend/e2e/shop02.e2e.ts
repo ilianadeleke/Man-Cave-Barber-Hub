@@ -1,0 +1,50 @@
+import { test, expect } from '@playwright/test';
+
+const serviceId = '11111111-1111-4111-8111-111111111111';
+
+test('admin can add an employee using a catalog service', async ({ page }) => {
+  let employees: Record<string, unknown>[] = [];
+  await page.route('**/api/v1/services', route => route.fulfill({ json: [{ serviceId, name: 'Haircut', active: true }] }));
+  await page.route('**/api/v1/barbers', async route => {
+    if (route.request().method() === 'POST') {
+      const payload = route.request().postDataJSON();
+      expect(payload.serviceIds).toEqual([serviceId]);
+      expect(payload.role).toBe('BARBER');
+      expect(payload.shopPercentage).toBe(40);
+      const created = { ...payload, barberId: 'test-barber', invitationRequested: true };
+      employees = [created];
+      await route.fulfill({ status: 201, json: created });
+    } else {
+      await route.fulfill({ json: employees });
+    }
+  });
+  await page.goto('/admin/employees?testRole=ADMIN');
+  await expect(page.getByRole('heading', { name: 'Employee Management' })).toBeVisible();
+  await page.getByRole('button', { name: /Add barber/ }).click();
+  await page.locator('#firstName').fill('Test');
+  await page.locator('#lastName').fill('Barber');
+  await page.locator('#email').fill('employee@example.com');
+  await page.locator('#phoneNumber').fill('5145550100');
+  await page.getByLabel('Haircut').check();
+  await page.getByRole('button', { name: 'Add barber', exact: true }).click();
+  await expect(page.getByText('Barber account created. Invitation requested.')).toBeVisible();
+  await expect(page.getByText('employee@example.com')).toBeVisible();
+});
+
+for (const role of ['CUSTOMER', 'BARBER']) {
+  test(`${role} cannot open employee management`, async ({ page }) => {
+    await page.goto(`/admin/employees?testRole=${role}`);
+    await expect(page).toHaveURL(new RegExp(`/${role.toLowerCase()}\\?accessDenied=1$`));
+    await expect(page.locator('.access-denied')).toBeVisible();
+  });
+}
+
+test('customer can select an active barber without private employee data', async ({ page }) => {
+  await page.route('**/api/v1/barbers/active', route => route.fulfill({ json: [
+    { barberId: 'test-barber', firstName: 'Test', lastName: 'Barber', serviceIds: [serviceId] },
+  ] }));
+  await page.goto('/book?testRole=CUSTOMER');
+  await expect(page.locator('#booking-barber')).toBeVisible();
+  await expect(page.locator('#booking-barber option')).toHaveText('Test Barber');
+  await page.locator('#booking-barber').selectOption('test-barber');
+});

@@ -63,6 +63,7 @@ class BarberServiceRepositoryTest {
                 .containsExactly("Colour treatment", "Senior cut");
     }
 
+<<<<<<< HEAD
     // SEC-01: JPA sends values as bound parameters, never inside the SQL text, so SQL typed in a field
     // is saved as plain text and runs nothing.
     @Test
@@ -76,6 +77,8 @@ class BarberServiceRepositoryTest {
         assertThat(barberServiceRepository.count()).isEqualTo(2);
     }
 
+=======
+>>>>>>> b379da8e5bad62a0ed3134a4acaa095e4db085d7
     @Test
     void deactivate_keepsTheServiceInTheDatabase() {
         BarberService service = save("Haircut", true);

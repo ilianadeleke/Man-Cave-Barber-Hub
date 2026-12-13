@@ -1,13 +1,21 @@
+<<<<<<< HEAD
 package com.mancave.barberhub.barbers.presentationlayer;
 
 import com.mancave.barberhub.barbers.dataaccesslayer.BarberStatusEnum;
 import com.mancave.barberhub.barbers.utils.validation.ValidationPatterns;
+=======
+
+package com.mancave.barberhub.barbers.presentationlayer;
+
+import com.mancave.barberhub.barbers.dataaccesslayer.BarberStatusEnum;
+>>>>>>> b379da8e5bad62a0ed3134a4acaa095e4db085d7
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 import java.util.Set;
 import java.util.UUID;
 
+<<<<<<< HEAD
 /** The employee form. The Angular form checks the same rules; messages: validation.* in messages.properties. */
 public record EmployeeFormDTO(
 
@@ -54,6 +62,52 @@ public record EmployeeFormDTO(
         String profilePhotoUrl,
 
         @NotEmpty(message = "{validation.services.required}")
+=======
+public record EmployeeFormDTO(
+
+        @NotBlank
+        @Size(max = 100)
+        String firstName,
+
+        @NotBlank
+        @Size(max = 100)
+        String lastName,
+
+        @NotBlank
+        @Email
+        @Size(max = 254)
+        String email,
+
+        @NotBlank
+        @Size(max = 30)
+        String phoneNumber,
+
+        @NotBlank
+        String role,
+
+        @NotNull
+        @DecimalMin("0.0")
+        @DecimalMax("100.0")
+        @Digits(integer = 3, fraction = 2)
+        BigDecimal barberPercentage,
+
+        @NotNull
+        @DecimalMin("0.0")
+        @DecimalMax("100.0")
+        @Digits(integer = 3, fraction = 2)
+        BigDecimal shopPercentage,
+
+        @NotNull
+        BarberStatusEnum barberStatus,
+
+        @Size(max = 2000)
+        String bio,
+
+        @Size(max = 2048)
+        String profilePhotoUrl,
+
+        @NotEmpty
+>>>>>>> b379da8e5bad62a0ed3134a4acaa095e4db085d7
         Set<@NotNull UUID> serviceIds
 
 ) {

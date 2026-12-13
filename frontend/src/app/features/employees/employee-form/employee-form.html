@@ -1,0 +1,166 @@
+
+<section class="employee-form">
+
+  <h2>{{ 'employees.addEmployee' | translate }}</h2>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+
+    <div class="form-grid">
+
+      <div class="field">
+        <label for="firstName">{{ 'employees.firstName' | translate }} *</label>
+        <input id="firstName" formControlName="firstName" />
+      </div>
+
+      <div class="field">
+        <label for="lastName">{{ 'employees.lastName' | translate }} *</label>
+        <input id="lastName" formControlName="lastName" />
+      </div>
+
+      <div class="field">
+        <label for="email">{{ 'employees.email' | translate }} *</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+        />
+
+        @if (
+          form.controls.email.touched &&
+          form.controls.email.invalid
+          ) {
+          <small class="error">
+            {{ 'employees.invalidEmail' | translate }}
+          </small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="phoneNumber">{{ 'employees.phone' | translate }} *</label>
+        <input
+          id="phoneNumber"
+          type="tel"
+          formControlName="phoneNumber"
+        />
+      </div>
+
+      <div class="field">
+        <label for="role">{{ 'employees.role' | translate }}</label>
+        <select id="role" disabled>
+          <option>{{ 'employees.barber' | translate }}</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="status">{{ 'employees.status' | translate }}</label>
+        <select id="status" disabled>
+          <option>{{ 'employees.active' | translate }}</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="barberPercentage">
+          {{ 'employees.barberPercentage' | translate }} *
+        </label>
+
+        <input
+          id="barberPercentage"
+          type="number"
+          min="0"
+          max="100"
+          step="0.01"
+          formControlName="barberPercentage"
+        />
+
+        @if (
+          form.controls.barberPercentage.touched &&
+          form.controls.barberPercentage.invalid
+          ) {
+          <small class="error">
+            {{ 'employees.invalidCommission' | translate }}
+          </small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="shopPercentage">
+          {{ 'employees.shopPercentage' | translate }}
+        </label>
+
+        <input
+          id="shopPercentage"
+          type="number"
+          [value]="shopPercentage"
+          readonly
+        />
+      </div>
+
+      <div class="field full-width">
+        <label for="bio">{{ 'employees.bio' | translate }}</label>
+        <textarea id="bio" formControlName="bio"></textarea>
+      </div>
+
+      <div class="field full-width">
+        <label for="profilePhotoUrl">{{ 'employees.photo' | translate }}</label>
+        <input
+          id="profilePhotoUrl"
+          formControlName="profilePhotoUrl"
+        />
+      </div>
+
+    </div>
+
+    <fieldset>
+      <legend>{{ 'employees.services' | translate }} *</legend>
+
+      @if (catalogLoading()) {
+        <p>{{ 'employees.loading' | translate }}</p>
+      } @else if (catalogError()) {
+        <p role="alert">{{ 'employees.catalogError' | translate }}</p>
+      } @else if (services().length === 0) {
+        <p>{{ 'employees.noServices' | translate }}</p>
+      }
+      @for (service of services(); track service.serviceId) {
+        <label class="service-option">
+          <input type="checkbox"
+            [checked]="form.controls.serviceIds.value.includes(service.serviceId)"
+            (change)="toggleService(service.serviceId, $event)" />
+          {{ service.name }}
+        </label>
+      }
+    </fieldset>
+
+    <div class="invitation">
+      {{ 'employees.invitation' | translate }}
+    </div>
+
+    @if (error()) {
+      <p class="error" role="alert">
+        {{ getErrorMessage() | translate }}
+      </p>
+    }
+
+    <div class="actions">
+
+      <button
+        type="button"
+        class="cancel"
+        [disabled]="submitting()"
+        (click)="cancelled.emit()"
+      >
+        {{ 'employees.cancel' | translate }}
+      </button>
+
+      <button
+        type="submit"
+        class="primary"
+        [disabled]="form.invalid || submitting() || needsReview()"
+      >
+        {{ (submitting() ? 'employees.saving' : 'employees.save') | translate }}
+      </button>
+
+    </div>
+
+  </form>
+
+</section>

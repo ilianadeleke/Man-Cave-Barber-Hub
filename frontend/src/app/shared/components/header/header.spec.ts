@@ -1,51 +1,66 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { provideRouter } from '@angular/router';
+import { AuthService } from '@auth0/auth0-angular';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { Header } from './header';
+import { mockAuthorizationUser } from '../../../core/auth/authorization-test-support';
+import { UserRole } from '../../../core/auth/authorization.config';
 
 describe('Header', () => {
-  let component: Header;
   let fixture: ComponentFixture<Header>;
 
-  beforeEach(async () => {
+  async function setup(role: UserRole | null) {
     await TestBed.configureTestingModule({
       imports: [Header],
-
-      providers: [provideRouter([]), provideTranslateService({ fallbackLang: 'en' })],
+      providers: [provideRouter([]), provideTranslateService({ fallbackLang: 'en' }),
+        { provide: AuthService, useValue: mockAuthorizationUser(role) }],
     }).compileComponents();
-
-    // Give the test a few English words instead of loading en.json.
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('en', {
       nav: { login: 'Log in' },
       header: { bookNow: 'Book now', logout: 'Log out', greeting: 'Hi, {{name}}' },
     });
     translate.use('en');
-
-
     fixture = TestBed.createComponent(Header);
-    component = fixture.componentInstance;
+    fixture.detectChanges();
     await fixture.whenStable();
+    return Array.from(fixture.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>)
+      .map((link) => link.getAttribute('href'));
+  }
+
+  it('shows login and public links but no restricted links to guests', async () => {
+    const links = await setup(null);
+    expect(links).toContain('/login');
+    expect(links).toContain('/services');
+    expect(links).not.toContain('/book');
+    expect(links).not.toContain('/admin');
+    expect(links).toContain('/signup');
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('shows customer dashboard and booking only to customers', async () => {
+    const links = await setup('CUSTOMER');
+    expect(links).toContain('/customer');
+    expect(links).toContain('/book');
+    expect(links).not.toContain('/admin');
+    expect(links).not.toContain('/barber');
+    expect(fixture.nativeElement.textContent).toContain('Hi, Alex');
+    expect(links).not.toContain('/signup');
   });
 
-  it('shows Log in and Book now when logged out', () => {
-    const text = fixture.nativeElement.textContent;
-    expect(text).toContain('Log in');
-    expect(text).toContain('Book now');
+  it('shows barber dashboard but no admin or customer links to barbers', async () => {
+    const links = await setup('BARBER');
+    expect(links).toContain('/barber');
+    expect(links).not.toContain('/book');
+    expect(links).not.toContain('/admin');
+    expect(links).not.toContain('/customer');
   });
 
-  it('shows the user name and Log out when logged in', async () => {
-    fixture.componentRef.setInput('isLoggedIn', true);
-    fixture.componentRef.setInput('userName', 'Alex');
-    await fixture.whenStable();
-
-    const text = fixture.nativeElement.textContent;
-    expect(text).toContain('Hi, Alex');
-    expect(text).toContain('Log out');
+  it('shows admin dashboard but no booking or barber links to admins', async () => {
+    const links = await setup('ADMIN');
+    expect(links).toContain('/admin');
+    expect(links).not.toContain('/book');
+    expect(links).not.toContain('/barber');
+    expect(links).not.toContain('/customer');
+    expect(fixture.nativeElement.textContent).toContain('Log out');
   });
 });

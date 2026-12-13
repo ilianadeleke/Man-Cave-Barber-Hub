@@ -4,13 +4,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.web.reactive.server.SecurityMockServerConfigurers;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.reactive.server.SecurityMockServerConfigurers.mockJwt;
-
+import java.util.UUID;
 
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -18,9 +19,12 @@ import static org.springframework.security.test.web.reactive.server.SecurityMock
                 "app.security.enabled=true",
                 // Nothing listens here, so forwarding fails fast instead of hanging.
                 "CUSTOMERS_SERVICE_URL=http://localhost:1",
-                "APPOINTMENTS_SERVICE_URL=http://localhost:1"
+                "APPOINTMENTS_SERVICE_URL=http://localhost:1",
+                "CATALOG_SERVICE_URL=http://localhost:1",
+                "BILLING_SERVICE_URL=http://localhost:1"
         })
-@AutoConfigureWebTestClient
+// Forwarding to a closed port is slow on Windows (~2 s per retry), so allow more than the 5 s default.
+@AutoConfigureWebTestClient(timeout = "30s")
 class SecurityConfigTest {
 
     private static final String EMAIL_VERIFIED = "https://mancave-barberhub/email_verified";
@@ -42,6 +46,24 @@ class SecurityConfigTest {
                 .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
     }
 
+
+    @Test
+    void clientErrorReport_withoutToken_isAllowed() {
+        webTestClient.post().uri("/api/v1/client-errors")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue("{\"message\":\"test crash\",\"url\":\"/\"}")
+                .exchange()
+                .expectStatus().isAccepted();
+    }
+
+    @Test
+    void unauthorized_stillHasTheRequestId() {
+        webTestClient.get().uri("/api/v1/customers/me")
+                .header("X-Request-Id", "test-401")
+                .exchange()
+                .expectStatus().isUnauthorized()
+                .expectHeader().valueEquals("X-Request-Id", "test-401");
+    }
 
     @Test
     void customersMe_withoutToken_isUnauthorized() {
@@ -97,5 +119,94 @@ class SecurityConfigTest {
                 .post().uri("/api/v1/appointments/holds")
                 .exchange()
                 .expectStatus().isForbidden();
+    }
+
+    @Test
+    void billingSettings_withoutToken_isUnauthorized() {
+        webTestClient.get().uri("/api/v1/invoices/settings")
+                .exchange()
+                .expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void billingSettings_asBarber_isForbidden() {
+        webTestClient.mutateWith(user("BARBER", true))
+                .put().uri("/api/v1/invoices/settings")
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
+    @Test
+    void billingSettings_asCustomer_isForbidden() {
+        webTestClient.mutateWith(user("CUSTOMER", true))
+                .get().uri("/api/v1/invoices/settings")
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
+    @Test
+    void billingSettings_asAdmin_isAllowed() {
+        webTestClient.mutateWith(user("ADMIN", true))
+                .put().uri("/api/v1/invoices/settings")
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
+    @Test
+    void listServices_withoutToken_isAllowed() {
+        webTestClient.get().uri("/api/v1/services")
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
+    @Test
+    void listAllServices_withoutToken_isUnauthorized() {
+        webTestClient.get().uri("/api/v1/services/all")
+                .exchange()
+                .expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void listAllServices_asCustomer_isForbidden() {
+        webTestClient.mutateWith(user("CUSTOMER", true))
+                .get().uri("/api/v1/services/all")
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
+    @Test
+    void addService_asBarber_isForbidden() {
+        webTestClient.mutateWith(user("BARBER", true))
+                .post().uri("/api/v1/services")
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
+    @Test
+    void addService_asAdmin_isAllowed() {
+        webTestClient.mutateWith(user("ADMIN", true))
+                .post().uri("/api/v1/services")
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
+    @Test
+    void deactivateService_asCustomer_isForbidden() {
+        webTestClient.mutateWith(user("CUSTOMER", true))
+                .delete().uri("/api/v1/services/" + UUID.randomUUID())
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
+    @Test
+    void employeeCreation_asCustomer_isForbidden() {
+        webTestClient.mutateWith(user("CUSTOMER", true)).post().uri("/api/v1/barbers")
+                .exchange().expectStatus().isForbidden();
+    }
+
+    @Test
+    void privateEmployeeList_asBarber_isForbidden() {
+        webTestClient.mutateWith(user("BARBER", true)).get().uri("/api/v1/barbers")
+                .exchange().expectStatus().isForbidden();
     }
 }

@@ -4,6 +4,7 @@ import localeEnCa from '@angular/common/locales/en-CA';
 import localeFrCa from '@angular/common/locales/fr-CA';
 import {
   ApplicationConfig,
+  ErrorHandler,
   inject,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
@@ -15,6 +16,8 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
+import { errorInterceptor } from './core/errors/error.interceptor';
+import { GlobalErrorHandler } from './core/errors/global-error-handler';
 import { languageInterceptor } from './core/i18n/language.interceptor';
 import { LanguageService } from './core/i18n/language.service';
 import { TranslatedTitleStrategy } from './core/i18n/translated-title.strategy'
@@ -25,8 +28,9 @@ registerLocaleData(localeFrCa);
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    { provide: ErrorHandler, useClass: GlobalErrorHandler },
     provideRouter(routes),
-    provideHttpClient(withInterceptors([languageInterceptor, authHttpInterceptorFn])),
+    provideHttpClient(withInterceptors([languageInterceptor, authHttpInterceptorFn, errorInterceptor])),
     provideAuth0({
       domain: environment.auth0.domain,
       clientId: environment.auth0.clientId,

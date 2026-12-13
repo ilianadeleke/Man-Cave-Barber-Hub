@@ -6,12 +6,17 @@ spring:
     name: api-gateway
   cloud:
     gateway:
+      httpclient:
+        connect-timeout: 5000
+        response-timeout: 30s
       routes:
         - id: customers-service
           uri: ${CUSTOMERS_SERVICE_URL:http://localhost:7001}
           predicates:
             - Path=/api/v1/customers/**
         - id: barbers-service
+          metadata:
+            response-timeout: 65000
           uri: ${BARBERS_SERVICE_URL:http://localhost:7002}
           predicates:
             - Path=/api/v1/barbers/**

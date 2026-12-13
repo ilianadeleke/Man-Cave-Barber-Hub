@@ -217,6 +217,7 @@ class BarberControllerIntegrationTest {
                 .andExpect(status().isUnprocessableEntity());
     }
 
+<<<<<<< HEAD
     // SEC-01: the same format rules as the Angular form, with a message under each field.
     @Test
     void shouldRejectInvalidPhoneAndUnsafePhotoUrl() throws Exception {
@@ -248,6 +249,8 @@ class BarberControllerIntegrationTest {
                 .andExpect(jsonPath("$.firstName").value("Leo"));
     }
 
+=======
+>>>>>>> b379da8e5bad62a0ed3134a4acaa095e4db085d7
     @Test
     void shouldRejectInvalidCommission() throws Exception {
 
