@@ -81,3 +81,39 @@ Examples: `feat(MCBH-14): add english/french localization`, `bug(MCBH-31): fix p
 - Use **Squash and merge**. The PR title becomes the commit on `main`, with the PR number added at the end, like `feat(MCBH-14): add english/french localization (#12)`. Don't remove the number.
 - The author merges their own PR once it's approved and green.
 - The branch is deleted automatically after the merge. Start your next ticket from a fresh `main` (step 1).
+
+## 7. Code quality checks
+
+Every PR to `main` runs these checks. They must be green before you can merge.
+
+| Check | What fails it | Fix it locally |
+| --- | --- | --- |
+| **Qodana (backend)** | A new unused import or value, possible null pointer, always-true/false condition or redundant code in the Java you changed | IntelliJ: **Code > Code Cleanup**, or **Alt+Enter** on the highlighted code |
+| **Frontend lint (ESLint + Prettier)** | An ESLint **error** (warnings don't fail), or a file you changed that isn't formatted | Fix only the files you changed (see below), or use **Quality fix** |
+| **Frontend (build + tests)** | A failing test, or coverage below the thresholds in `angular.json` (80% lines) | `cd frontend`, then `npm run test:ci` |
+| **Backend (Gradle tests + JaCoCo)** | A Java file you changed with trailing spaces, tab indents or no final newline; a failing test; or a service covering less than 80% of its lines | `cd backend`, then `.\gradlew spotlessApply` for formatting, and `.\gradlew test jacocoTestReport jacocoTestCoverageVerification` for tests and coverage |
+
+Before you push frontend changes, fix and check only the files you changed. Don't run `npm run lint:fix` or `npm run format` on their own: they rewrite every file in `src`, not just yours, and fill your PR with unrelated changes.
+
+```bash
+cd frontend
+npx eslint --fix src/app/features/booking/booking-page/booking-page.ts
+npx prettier --write src/app/features/booking/booking-page/booking-page.ts src/app/features/booking/booking-page/booking-page.html
+npm run test:ci
+```
+
+Replace the example paths with your own files. `git status` lists the files you changed; drop the `frontend/` at the start of each path, since the commands run from `frontend`.
+
+**In IntelliJ:** turn on **Settings > Languages & Frameworks > JavaScript > Code Quality Tools > ESLint > Run eslint --fix on save** and **Settings > Languages & Frameworks > JavaScript > Prettier > Run on save**. Your files are then fixed every time you save, and you don't need the commands above.
+
+**Quick fix in CI:** Actions > **Quality fix** > Run workflow > pick **your branch** > mode **fix-branch**. It fixes what can be fixed automatically in the files your branch changed and commits the fixes to your branch. Then run `git pull`. Anything left needs a manual fix.
+
+**Problems that were already in `main`** don't count against your PR (Qodana compares with `backend/.qodana/baseline.sarif.json`).
+
+**False alarm?** Don't disable the rule for everyone. Add a one-line exception with a reason, and mention it in the PR:
+
+- Java: `@SuppressWarnings("unused") // called by Spring`
+- TypeScript: `// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- tests pass partial routes`
+
+The rules are in `backend/.qodana/mcbh-profile.yaml` and `frontend/eslint.config.js`.
+ 
