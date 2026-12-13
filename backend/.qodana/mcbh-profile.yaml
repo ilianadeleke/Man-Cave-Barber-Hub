@@ -1,0 +1,43 @@
+name: "MCBH"
+baseProfile: empty
+
+groups:
+  - groupId: Unused
+    inspections:
+      - UNUSED_IMPORT
+      - UnusedAssignment
+      - unused
+
+  - groupId: NullAndConstantConditions
+    inspections:
+      - DataFlowIssue
+      - ConstantValue
+
+  - groupId: RedundantCode
+    groups:
+      - "category:Java/Verbose or redundant code constructs"
+
+  - groupId: Typos
+    inspections:
+      - SpellCheckingInspection
+
+inspections:
+  - group: Unused
+    enabled: true
+  - group: NullAndConstantConditions
+    enabled: true
+  - group: RedundantCode
+    enabled: true
+  - group: Typos
+    enabled: true
+
+  - inspection: UNUSED_IMPORT
+    severity: WARNING
+  - inspection: UnusedAssignment
+    severity: WARNING
+  - inspection: DataFlowIssue
+    severity: WARNING
+  - inspection: ConstantValue
+    severity: WARNING
+  - inspection: unused
+    severity: WEAK WARNING
