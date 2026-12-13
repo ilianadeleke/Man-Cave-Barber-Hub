@@ -1,6 +1,8 @@
 package com.mancave.barberhub.customers.presentationlayer;
 
 import com.mancave.barberhub.customers.dataaccesslayer.LanguageEnum;
+import com.mancave.barberhub.customers.utils.sanitization.RawInput;
+import com.mancave.barberhub.customers.utils.validation.ValidationPatterns;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -17,7 +19,7 @@ public record CustomerSignupRequestModel(
         String lastName,
 
         @NotBlank(message = "{validation.email.required}")
-        @Email(message = "{validation.email.invalid}")
+        @Email(regexp = ValidationPatterns.EMAIL, message = "{validation.email.invalid}")
         @Size(max = 254, message = "{validation.email.invalid}")
         String email,
 
@@ -25,6 +27,8 @@ public record CustomerSignupRequestModel(
         @Pattern(regexp = PhoneNumberFormat.REGEX, message = "{validation.phoneNumber.invalid}")
         String phoneNumber,
 
+        // Sent to Auth0 exactly as typed: not cleaned like the other fields (see InputSanitizer).
+        @RawInput
         @NotBlank(message = "{validation.password.required}")
         @Size(min = 8, max = 128, message = "{validation.password.size}")
         String password,
