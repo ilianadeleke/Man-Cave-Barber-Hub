@@ -1,0 +1,12 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-16);
+  margin-bottom: var(--space-24);
+}
+.title, .subtitle { margin: 0; }
+.subtitle { margin-top: var(--space-4); }
+.actions { display: flex; gap: var(--space-12); }
+.actions:empty { display: none; }
