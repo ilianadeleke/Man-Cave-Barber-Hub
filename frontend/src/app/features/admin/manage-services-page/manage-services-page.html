@@ -1,99 +1,102 @@
 <section class="page">
   <div class="page-inner">
-    <div class="page-header">
-      <div>
-        <h1 class="title">{{ 'admin.services.title' | translate }}</h1>
-        @if (!loading() && !loadError()) {
-          <p class="subtitle">
-            {{
-              (services().length === 1 ? 'admin.services.countOne' : 'admin.services.countOther')
-                | translate: { count: services().length }
-            }}
-          </p>
-        }
-      </div>
-      <button type="button" class="btn btn-primary add" (click)="openAdd()">
+    <app-section-heading
+      [title]="'admin.services.title' | translate"
+      [subtitle]="
+        loading() || loadError()
+          ? null
+          : ((services().length === 1 ? 'admin.services.countOne' : 'admin.services.countOther')
+            | translate: { count: services().length })
+      "
+    >
+      <button actions type="button" class="btn btn-primary add" (click)="openAdd()">
         {{ 'admin.services.add' | translate }}
       </button>
-    </div>
+    </app-section-heading>
 
     @if (loading()) {
-      <p class="message" role="status">{{ 'common.loading' | translate }}</p>
+      <app-loading-state [label]="'common.loading' | translate" [count]="1" />
     } @else if (loadError(); as errorKey) {
       <p class="form-error" role="alert">{{ errorKey | translate }}</p>
     } @else if (services().length === 0) {
-      <p class="message">{{ 'admin.services.empty' | translate }}</p>
+      <app-empty-state [title]="'admin.services.empty' | translate">
+        <button type="button" class="btn btn-primary" (click)="openAdd()">
+          {{ 'admin.services.add' | translate }}
+        </button>
+      </app-empty-state>
     } @else {
-      <div class="table-card">
-        <table class="table">
-          <thead>
-          <tr>
-            <th scope="col">{{ 'admin.services.columns.service' | translate }}</th>
-            <th scope="col">{{ 'admin.services.columns.category' | translate }}</th>
-            <th scope="col">{{ 'admin.services.columns.price' | translate }}</th>
-            <th scope="col">{{ 'admin.services.columns.duration' | translate }}</th>
-            <th scope="col">{{ 'admin.services.columns.status' | translate }}</th>
-            <th scope="col" class="actions">
-              {{ 'admin.services.columns.actions' | translate }}
-            </th>
-          </tr>
-          </thead>
-          <tbody>
-            @for (service of services(); track service.serviceId) {
+      <app-card padding="none">
+        <div class="table-scroll">
+          <table class="table">
+            <thead>
               <tr>
-                <td>
-                  <div class="service">
-                    <div class="thumb" aria-hidden="true"></div>
-                    <div>
-                      <p class="service-name">{{ service.name }}</p>
-                      <p class="service-description">{{ service.description }}</p>
+                <th scope="col">{{ 'admin.services.columns.service' | translate }}</th>
+                <th scope="col">{{ 'admin.services.columns.category' | translate }}</th>
+                <th scope="col">{{ 'admin.services.columns.price' | translate }}</th>
+                <th scope="col">{{ 'admin.services.columns.duration' | translate }}</th>
+                <th scope="col">{{ 'admin.services.columns.status' | translate }}</th>
+                <th scope="col" class="actions">
+                  {{ 'admin.services.columns.actions' | translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (service of services(); track service.serviceId) {
+                <tr>
+                  <td>
+                    <div class="service">
+                      <div class="thumb" aria-hidden="true"></div>
+                      <div>
+                        <p class="service-name">{{ service.name }}</p>
+                        <p class="service-description">{{ service.description }}</p>
+                      </div>
                     </div>
-                  </div>
-                </td>
-                <td>{{ categoryLabels[service.category] | translate }}</td>
-                <td>{{ service.price | localCurrency }}</td>
-                <td>
-                  {{ 'admin.services.minutes' | translate: { count: service.durationMinutes } }}
-                </td>
-                <td>
-                  <span class="badge" [class.badge-hidden]="!service.active">
-                    {{
-                      (service.active
+                  </td>
+                  <td>{{ categoryLabels[service.category] | translate }}</td>
+                  <td>{{ service.price | localCurrency }}</td>
+                  <td>
+                    {{ 'admin.services.minutes' | translate: { count: service.durationMinutes } }}
+                  </td>
+                  <td>
+                    <span class="badge" [class.badge-hidden]="!service.active">
+                      {{
+                        (service.active
                           ? 'admin.services.status.active'
                           : 'admin.services.status.hidden'
-                      ) | translate
-                    }}
-                  </span>
-                </td>
-                <td class="actions">
-                  <button
-                    type="button"
-                    class="action edit"
-                    [attr.aria-label]="
-                      'admin.services.editLabel' | translate: { name: service.name }
-                    "
-                    (click)="openEdit(service)"
-                  >
-                    {{ 'admin.services.edit' | translate }}
-                  </button>
-                  @if (service.active) {
+                        ) | translate
+                      }}
+                    </span>
+                  </td>
+                  <td class="actions">
                     <button
                       type="button"
-                      class="action delete"
+                      class="action edit"
                       [attr.aria-label]="
-                        'admin.services.deleteLabel' | translate: { name: service.name }
+                        'admin.services.editLabel' | translate: { name: service.name }
                       "
-                      (click)="askDeactivate(service)"
+                      (click)="openEdit(service)"
                     >
-                      {{ 'admin.services.delete' | translate }}
+                      {{ 'admin.services.edit' | translate }}
                     </button>
-                  }
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+                    @if (service.active) {
+                      <button
+                        type="button"
+                        class="action delete"
+                        [attr.aria-label]="
+                          'admin.services.deleteLabel' | translate: { name: service.name }
+                        "
+                        (click)="askDeactivate(service)"
+                      >
+                        {{ 'admin.services.delete' | translate }}
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </app-card>
     }
   </div>
 </section>

@@ -3,9 +3,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: calc(100vh - 72px); 
+  min-height: calc(100vh - 72px);
   padding: var(--space-48) var(--space-16);
-  background-color: #fffdd0; 
+  background-color: #fffdd0;
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -13,7 +13,7 @@
   /* How to add a background image:
      1. Put your image in frontend/public/images/ (for example signup-background.jpg).
      2. Replace "none" below with: url('/images/signup-background.jpg') */
-  background-image: none;;
+  background-image: none;
 }
 
 /* Darkens the image a little so the white card stands out. */

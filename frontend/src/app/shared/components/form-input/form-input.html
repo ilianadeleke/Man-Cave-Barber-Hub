@@ -1,0 +1,57 @@
+<label class="label" [for]="inputId()">
+  {{ label() | translate }}
+  @if (isRequired()) {
+    <span class="required-marker" aria-hidden="true">*</span>
+  }
+</label>
+
+@if (type() === 'textarea') {
+  <textarea
+    class="control"
+    [id]="inputId()"
+    [rows]="rows()"
+    [value]="value()"
+    [disabled]="disabled()"
+    [readOnly]="readonly()"
+    [attr.placeholder]="placeholder() ? (placeholder() | translate) : null"
+    [attr.autocomplete]="autocomplete()"
+    [attr.maxlength]="maxlength()"
+    [attr.aria-required]="isRequired() || null"
+    [attr.aria-invalid]="!!error()"
+    [attr.aria-describedby]="describedBy()"
+    (input)="onInput($event)"
+    (blur)="onBlur()"
+  ></textarea>
+} @else {
+  <input
+    class="control"
+    [id]="inputId()"
+    [type]="type()"
+    [value]="value()"
+    [disabled]="disabled()"
+    [readOnly]="readonly()"
+    [attr.placeholder]="placeholder() ? (placeholder() | translate) : null"
+    [attr.autocomplete]="autocomplete()"
+    [attr.inputmode]="inputmode()"
+    [attr.min]="min()"
+    [attr.max]="max()"
+    [attr.step]="step()"
+    [attr.maxlength]="maxlength()"
+    [attr.aria-required]="isRequired() || null"
+    [attr.aria-invalid]="!!error()"
+    [attr.aria-describedby]="describedBy()"
+    (input)="onInput($event)"
+    (blur)="onBlur()"
+  />
+}
+
+@if (hint()) {
+  <p class="hint" [id]="hintId()">{{ hint() | translate }}</p>
+}
+
+@if (error(); as error) {
+  <p class="field-error" [id]="errorId()">
+    {{ error.text || (error.key! | translate: error.params) }}
+    <ng-content select="[errorAction]" />
+  </p>
+}

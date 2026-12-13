@@ -140,7 +140,15 @@
     "phone": "Entrez un numéro de téléphone valide, par exemple 514-555-0123.",
     "invalid": "Cette valeur n'est pas valide.",
     "positive": "Entrez un nombre plus grand que 0.",
-    "wholeNumber": "Entrez un nombre entier."
+    "wholeNumber": "Entrez un nombre entier.",
+    "min": "Entrez un nombre d'au moins {{min}}.",
+    "max": "Entrez un nombre d'au plus {{max}}.",
+    "price": "Entrez un prix, par exemple 25,00.",
+    "priceDecimals": "Entrez un prix avec au plus 2 décimales, par exemple 25,50.",
+    "date": "Entrez une date valide.",
+    "datePast": "Choisissez aujourd'hui ou une date ultérieure.",
+    "dateFuture": "Choisissez aujourd'hui ou une date antérieure.",
+    "requiredLegend": "Les champs marqués d'un * sont obligatoires."
   },
   "auth": {
     "tabs": {
@@ -340,6 +348,7 @@
     "required": "Veuillez remplir correctement tous les champs obligatoires.",
     "invalidEmail": "Veuillez saisir une adresse courriel valide.",
     "duplicate": "Cette adresse courriel est déjà utilisée.",
+    "invalidPhotoUrl": "Entrez une adresse Web qui commence par https://.",
     "invalidCommission": "La commission doit être comprise entre 0 et 100 %.",
     "error": "Une erreur est survenue. Veuillez réessayer.",
     "success": "Compte créé. Invitation demandée.",

@@ -59,5 +59,4 @@ export class EmployeeManagement implements OnInit {
 
     this.loadEmployees();
   }
-
 }

@@ -140,7 +140,15 @@
     "phone": "Enter a valid phone number, for example 514-555-0123.",
     "invalid": "This value is not valid.",
     "positive": "Enter a number greater than 0.",
-    "wholeNumber": "Enter a whole number."
+    "wholeNumber": "Enter a whole number.",
+    "min": "Enter a number of at least {{min}}.",
+    "max": "Enter a number no greater than {{max}}.",
+    "price": "Enter a price, for example 25.00.",
+    "priceDecimals": "Enter a price with at most 2 decimals, for example 25.50.",
+    "date": "Enter a valid date.",
+    "datePast": "Choose today or a later date.",
+    "dateFuture": "Choose today or an earlier date.",
+    "requiredLegend": "Fields marked with * are required."
   },
   "auth": {
     "tabs": {
@@ -340,6 +348,7 @@
     "required": "Please complete all required fields correctly.",
     "invalidEmail": "Please enter a valid email address.",
     "duplicate": "This email address is already registered.",
+    "invalidPhotoUrl": "Enter a web address that starts with https://.",
     "invalidCommission": "Commission must be between 0 and 100%.",
     "error": "Something went wrong. Please try again.",
     "success": "Barber account created. Invitation requested.",

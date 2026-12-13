@@ -1,0 +1,14 @@
+:host {
+  display: block;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+:host(.pad-md) {
+  padding: var(--space-16);
+}
+:host(.pad-lg) {
+  padding: var(--space-24);
+}

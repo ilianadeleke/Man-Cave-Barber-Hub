@@ -217,6 +217,37 @@ class BarberControllerIntegrationTest {
                 .andExpect(status().isUnprocessableEntity());
     }
 
+    // SEC-01: the same format rules as the Angular form, with a message under each field.
+    @Test
+    void shouldRejectInvalidPhoneAndUnsafePhotoUrl() throws Exception {
+
+        String request = employeeJson("photo@example.com")
+                .replace("\"phoneNumber\": \"5145550100\"", "\"phoneNumber\": \"call me\"")
+                .replace("\"profilePhotoUrl\": null", "\"profilePhotoUrl\": \"javascript:alert(1)\"");
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.fieldErrors.phoneNumber")
+                        .value("Enter a valid phone number, for example 514-555-0123."))
+                .andExpect(jsonPath("$.fieldErrors.profilePhotoUrl")
+                        .value("Enter a web address that starts with https://."));
+    }
+
+    @Test
+    void shouldRemoveHtmlFromTheNamesBeforeSaving() throws Exception {
+
+        String request = employeeJson("html@example.com")
+                .replace("\"Leo\"", "\"<b>Leo</b><img src=x onerror=alert(1)>\"");
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.firstName").value("Leo"));
+    }
+
     @Test
     void shouldRejectInvalidCommission() throws Exception {
 

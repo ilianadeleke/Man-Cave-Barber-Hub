@@ -10,7 +10,6 @@ import { emailVerifiedGuard } from './core/auth/email-verified.guard';
 import { withPageAccess } from './core/auth/role.guard';
 import { postLoginGuard } from './core/auth/post-login.guard';
 
-
 const pages: Routes = [
   { path: '', component: HomePage, title: 'titles.home' },
   { path: 'services', component: ServicesPage, title: 'titles.services' },
@@ -83,12 +82,14 @@ const pages: Routes = [
   },
   {
     path: 'customer',
-    loadComponent: () => import('./features/customer/customer-dashboard').then((m) => m.CustomerDashboard),
+    loadComponent: () =>
+      import('./features/customer/customer-dashboard').then((m) => m.CustomerDashboard),
     title: 'titles.customerDashboard',
   },
   {
     path: 'barber',
-    loadComponent: () => import('./features/barber/barber-dashboard').then((m) => m.BarberDashboard),
+    loadComponent: () =>
+      import('./features/barber/barber-dashboard').then((m) => m.BarberDashboard),
     title: 'titles.barberDashboard',
   },
 ];

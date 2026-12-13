@@ -15,7 +15,9 @@ import { AuthorizationService } from '../../../core/auth/authorization.service';
 export class Header {
   private readonly auth = inject(AuthService);
   readonly authorization = inject(AuthorizationService);
-  readonly navLinks = computed(() => HEADER_LINKS.filter((link) => this.authorization.allows(link.path)));
+  readonly navLinks = computed(() =>
+    HEADER_LINKS.filter((link) => this.authorization.allows(link.path)),
+  );
   readonly isLoggedIn = computed(() => this.authorization.state().authenticated);
   readonly userName = computed(() => this.authorization.state().name);
 

@@ -1,6 +1,7 @@
 package com.mancave.barberhub.billing.presentationlayer.settings;
 
 import com.mancave.barberhub.billing.utils.validation.ValidPhoneNumber;
+import com.mancave.barberhub.billing.utils.validation.ValidationPatterns;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -23,7 +24,7 @@ public record ShopBillingSettingsRequestDTO(
         String businessName,
 
         @NotBlank(message = "{validation.billing.required}")
-        @Email(message = "{validation.billing.email.invalid}")
+        @Email(regexp = ValidationPatterns.EMAIL, message = "{validation.billing.email.invalid}")
         @Size(max = 254, message = "{validation.billing.tooLong}")
         String email,
 

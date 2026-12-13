@@ -1,48 +1,39 @@
-
 <section class="employee-form">
-
   <h2>{{ 'employees.addEmployee' | translate }}</h2>
 
-  <form [formGroup]="form" (ngSubmit)="submit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <p class="hint">{{ 'validation.requiredLegend' | translate }}</p>
 
     <div class="form-grid">
+      <app-form-input
+        formControlName="firstName"
+        label="employees.firstName"
+        inputId="firstName"
+        autocomplete="off"
+      />
 
-      <div class="field">
-        <label for="firstName">{{ 'employees.firstName' | translate }} *</label>
-        <input id="firstName" formControlName="firstName" />
-      </div>
+      <app-form-input
+        formControlName="lastName"
+        label="employees.lastName"
+        inputId="lastName"
+        autocomplete="off"
+      />
 
-      <div class="field">
-        <label for="lastName">{{ 'employees.lastName' | translate }} *</label>
-        <input id="lastName" formControlName="lastName" />
-      </div>
+      <app-form-input
+        formControlName="email"
+        label="employees.email"
+        inputId="email"
+        type="email"
+        autocomplete="off"
+      />
 
-      <div class="field">
-        <label for="email">{{ 'employees.email' | translate }} *</label>
-        <input
-          id="email"
-          type="email"
-          formControlName="email"
-        />
-
-        @if (
-          form.controls.email.touched &&
-          form.controls.email.invalid
-          ) {
-          <small class="error">
-            {{ 'employees.invalidEmail' | translate }}
-          </small>
-        }
-      </div>
-
-      <div class="field">
-        <label for="phoneNumber">{{ 'employees.phone' | translate }} *</label>
-        <input
-          id="phoneNumber"
-          type="tel"
-          formControlName="phoneNumber"
-        />
-      </div>
+      <app-form-input
+        formControlName="phoneNumber"
+        label="employees.phone"
+        inputId="phoneNumber"
+        type="tel"
+        autocomplete="off"
+      />
 
       <div class="field">
         <label for="role">{{ 'employees.role' | translate }}</label>
@@ -58,60 +49,53 @@
         </select>
       </div>
 
-      <div class="field">
-        <label for="barberPercentage">
-          {{ 'employees.barberPercentage' | translate }} *
-        </label>
+      <app-form-input
+        formControlName="barberPercentage"
+        label="employees.barberPercentage"
+        inputId="barberPercentage"
+        type="number"
+        min="0"
+        max="100"
+        step="0.01"
+        [errorMessages]="{
+          min: 'employees.invalidCommission',
+          max: 'employees.invalidCommission',
+          decimals: 'employees.invalidCommission',
+        }"
+      />
 
-        <input
-          id="barberPercentage"
-          type="number"
-          min="0"
-          max="100"
-          step="0.01"
-          formControlName="barberPercentage"
-        />
+      <app-form-input
+        [formControl]="shopShare"
+        label="employees.shopPercentage"
+        inputId="shopPercentage"
+        type="number"
+        readonly
+      />
 
-        @if (
-          form.controls.barberPercentage.touched &&
-          form.controls.barberPercentage.invalid
-          ) {
-          <small class="error">
-            {{ 'employees.invalidCommission' | translate }}
-          </small>
-        }
-      </div>
+      <app-form-input
+        formControlName="bio"
+        label="employees.bio"
+        inputId="bio"
+        class="full-width"
+        type="textarea"
+        [maxlength]="2000"
+      />
 
-      <div class="field">
-        <label for="shopPercentage">
-          {{ 'employees.shopPercentage' | translate }}
-        </label>
-
-        <input
-          id="shopPercentage"
-          type="number"
-          [value]="shopPercentage"
-          readonly
-        />
-      </div>
-
-      <div class="field full-width">
-        <label for="bio">{{ 'employees.bio' | translate }}</label>
-        <textarea id="bio" formControlName="bio"></textarea>
-      </div>
-
-      <div class="field full-width">
-        <label for="profilePhotoUrl">{{ 'employees.photo' | translate }}</label>
-        <input
-          id="profilePhotoUrl"
-          formControlName="profilePhotoUrl"
-        />
-      </div>
-
+      <app-form-input
+        formControlName="profilePhotoUrl"
+        label="employees.photo"
+        inputId="profilePhotoUrl"
+        class="full-width"
+        type="url"
+        [errorMessages]="{ pattern: 'employees.invalidPhotoUrl' }"
+      />
     </div>
 
-    <fieldset>
-      <legend>{{ 'employees.services' | translate }} *</legend>
+    <fieldset [attr.aria-describedby]="servicesError ? 'serviceIds-error' : null">
+      <legend>
+        {{ 'employees.services' | translate }}
+        <span class="required-marker" aria-hidden="true">*</span>
+      </legend>
 
       @if (catalogLoading()) {
         <p>{{ 'employees.loading' | translate }}</p>
@@ -122,11 +106,18 @@
       }
       @for (service of services(); track service.serviceId) {
         <label class="service-option">
-          <input type="checkbox"
+          <input
+            type="checkbox"
             [checked]="form.controls.serviceIds.value.includes(service.serviceId)"
-            (change)="toggleService(service.serviceId, $event)" />
+            (change)="toggleService(service.serviceId, $event)"
+          />
           {{ service.name }}
         </label>
+      }
+      @if (servicesError; as error) {
+        <p class="error" id="serviceIds-error">
+          {{ error.text || (error.key! | translate: error.params) }}
+        </p>
       }
     </fieldset>
 
@@ -141,26 +132,13 @@
     }
 
     <div class="actions">
-
-      <button
-        type="button"
-        class="cancel"
-        [disabled]="submitting()"
-        (click)="cancelled.emit()"
-      >
+      <button type="button" class="cancel" [disabled]="submitting()" (click)="cancelled.emit()">
         {{ 'employees.cancel' | translate }}
       </button>
 
-      <button
-        type="submit"
-        class="primary"
-        [disabled]="form.invalid || submitting() || needsReview()"
-      >
+      <button type="submit" class="primary" [disabled]="submitting() || needsReview()">
         {{ (submitting() ? 'employees.saving' : 'employees.save') | translate }}
       </button>
-
     </div>
-
   </form>
-
 </section>

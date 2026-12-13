@@ -14,13 +14,25 @@ import { BarberService, CATEGORY_LABELS } from '../../../core/catalog/catalog.mo
 import { CatalogService } from '../../../core/catalog/catalog.service';
 import { LocalCurrencyPipe } from '../../../shared/pipes/local-currency.pipe';
 import { ServiceFormDialog } from '../service-form-dialog/service-form-dialog';
+import { SectionHeading } from '../../../shared/components/section-heading/section-heading';
+import { Card } from '../../../shared/components/card/card';
+import { EmptyState } from '../../../shared/components/empty-state/empty-state';
+import { LoadingState } from '../../../shared/components/loading-state/loading-state';
 
 interface FormDialogState {
   service: BarberService | null;
 }
 
 @Component({
-  imports: [TranslatePipe, LocalCurrencyPipe, ServiceFormDialog],
+  imports: [
+    TranslatePipe,
+    LocalCurrencyPipe,
+    ServiceFormDialog,
+    SectionHeading,
+    Card,
+    EmptyState,
+    LoadingState,
+  ],
   selector: 'app-manage-services-page',
   styleUrls: ['../admin.css', './manage-services-page.css'],
   templateUrl: './manage-services-page.html',

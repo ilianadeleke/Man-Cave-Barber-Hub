@@ -1,6 +1,7 @@
 import { Component, EventEmitter, OnInit, Output, inject, signal } from '@angular/core';
 
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { EmployeeApiClient, CatalogServiceOption } from '../services/employee-api-client';
 import { BarberResponseDTO } from '../models/barber-response.dto';
@@ -8,9 +9,17 @@ import { EmployeeFormDTO } from '../models/employee-form.dto';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { applyApiFieldErrors, fieldError, readApiError } from '../../../core/auth/form-errors';
+import { AppValidators } from '../../../core/validation/app-validators';
+import { FormInput } from '../../../shared/components/form-input/form-input';
+import { maxDecimals } from '../../admin/settings/billing/billing-settings.models';
+
+/** Same rule as ValidationPatterns.HTTPS_URL in barbers-service. */
+const HTTPS_URL_PATTERN = /^https:\/\/[^\s<>"]+$/;
+
 @Component({
   selector: 'app-employee-form',
-  imports: [ReactiveFormsModule, TranslatePipe],
+  imports: [ReactiveFormsModule, TranslatePipe, FormInput],
   templateUrl: './employee-form.html',
   styleUrl: './employee-form.css',
 })
@@ -32,31 +41,55 @@ export class EmployeeForm implements OnInit {
 
   ngOnInit(): void {
     this.api.getServices().subscribe({
-      next: (services) => { this.services.set(services.filter(s => s.active)); this.catalogLoading.set(false); },
-      error: () => { this.catalogError.set(true); this.catalogLoading.set(false); },
+      next: (services) => {
+        this.services.set(services.filter((s) => s.active));
+        this.catalogLoading.set(false);
+      },
+      error: () => {
+        this.catalogError.set(true);
+        this.catalogLoading.set(false);
+      },
     });
   }
 
   readonly form = this.fb.nonNullable.group({
-    firstName: ['', [Validators.required, Validators.maxLength(100)]],
+    firstName: ['', [AppValidators.notBlank, Validators.maxLength(100)]],
 
-    lastName: ['', [Validators.required, Validators.maxLength(100)]],
+    lastName: ['', [AppValidators.notBlank, Validators.maxLength(100)]],
 
-    email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
+    email: ['', [AppValidators.notBlank, AppValidators.email, Validators.maxLength(254)]],
 
-    phoneNumber: ['', [Validators.required, Validators.maxLength(30)]],
+    phoneNumber: ['', [AppValidators.notBlank, AppValidators.phone]],
 
-    barberPercentage: [60, [Validators.required, Validators.min(0), Validators.max(100)]],
+    barberPercentage: this.fb.control<number | null>(60, [
+      Validators.required,
+      Validators.min(0),
+      Validators.max(100),
+      maxDecimals(2),
+    ]),
 
     bio: ['', Validators.maxLength(2000)],
 
-    profilePhotoUrl: ['', Validators.maxLength(2048)],
+    profilePhotoUrl: ['', [Validators.maxLength(2048), Validators.pattern(HTTPS_URL_PATTERN)]],
 
-    serviceIds: this.fb.nonNullable.control<string[]>([], Validators.required),
+    serviceIds: this.fb.nonNullable.control<string[]>([], AppValidators.notBlank),
   });
 
+  /** Shown read-only: always what is left after the barber's share. */
+  readonly shopShare = new FormControl<number | null>(40);
+
+  constructor() {
+    this.form.controls.barberPercentage.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((share) => this.shopShare.setValue(share === null ? null : this.shopPercentage));
+  }
+
+  get servicesError() {
+    return fieldError(this.form.controls.serviceIds);
+  }
+
   get shopPercentage(): number {
-    const barberPercentage = this.form.controls.barberPercentage.value;
+    const barberPercentage = this.form.controls.barberPercentage.value ?? 0;
 
     return Math.round((100 - barberPercentage) * 100) / 100;
   }
@@ -65,7 +98,9 @@ export class EmployeeForm implements OnInit {
     const checkbox = event.target as HTMLInputElement;
 
     const selected = this.form.controls.serviceIds.value;
-    this.form.controls.serviceIds.setValue(checkbox.checked ? [...new Set([...selected, id])] : selected.filter(x => x !== id));
+    this.form.controls.serviceIds.setValue(
+      checkbox.checked ? [...new Set([...selected, id])] : selected.filter((x) => x !== id),
+    );
 
     this.form.controls.serviceIds.markAsTouched();
   }
@@ -80,18 +115,13 @@ export class EmployeeForm implements OnInit {
 
     const values = this.form.getRawValue();
 
-    if (!values.firstName.trim() || !values.lastName.trim() || !values.phoneNumber.trim()) {
-      this.error.set('required');
-      return;
-    }
-
     const request: EmployeeFormDTO = {
       firstName: values.firstName.trim(),
       lastName: values.lastName.trim(),
       email: values.email.trim().toLowerCase(),
       phoneNumber: values.phoneNumber.trim(),
       role: 'BARBER',
-      barberPercentage: values.barberPercentage,
+      barberPercentage: values.barberPercentage!,
       shopPercentage: this.shopPercentage,
       barberStatus: 'ACTIVE',
       bio: values.bio.trim() || null,
@@ -109,6 +139,11 @@ export class EmployeeForm implements OnInit {
 
       error: (response) => {
         this.submitting.set(false);
+        const placed = applyApiFieldErrors(this.form, readApiError(response), {});
+
+        if (placed) {
+          return;
+        }
 
         if (response.status === 409) {
           this.error.set('duplicate');

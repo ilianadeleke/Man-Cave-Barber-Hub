@@ -32,7 +32,6 @@
   height: 86px;
 }
 
-.field input,
 .field select {
   width: 100%;
   height: 44px;
@@ -45,11 +44,6 @@
   background: var(--bg-surface);
 }
 
-.field input::placeholder {
-  color: #8a867f;
-}
-
-.field input:focus-visible,
 .field select:focus-visible {
   outline: 2px solid var(--brand-accent);
   outline-offset: 1px;
@@ -58,6 +52,10 @@
 
 .field [aria-invalid='true'] {
   border-color: #b3261e;
+}
+
+.required-marker {
+  color: #b3261e;
 }
 
 .field-error {

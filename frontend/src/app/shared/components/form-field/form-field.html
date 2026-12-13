@@ -1,0 +1,8 @@
+<label class="text-label label" [for]="fieldId()">{{ label() }}</label>
+<ng-content />
+@if (hint(); as text) {
+  <p class="text-small text-secondary" [id]="hintId()">{{ text }}</p>
+}
+@if (error(); as message) {
+  <p class="text-small error" [id]="errorId()">{{ message }}</p>
+}

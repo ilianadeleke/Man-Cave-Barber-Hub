@@ -5,8 +5,17 @@ import { Observable } from 'rxjs';
 import { EmployeeFormDTO } from '../models/employee-form.dto';
 import { BarberResponseDTO } from '../models/barber-response.dto';
 
-export interface CatalogServiceOption { serviceId: string; name: string; active: boolean; }
-export interface ActiveBarber { barberId: string; firstName: string; lastName: string; serviceIds: string[]; }
+export interface CatalogServiceOption {
+  serviceId: string;
+  name: string;
+  active: boolean;
+}
+export interface ActiveBarber {
+  barberId: string;
+  firstName: string;
+  lastName: string;
+  serviceIds: string[];
+}
 
 @Injectable({
   providedIn: 'root',

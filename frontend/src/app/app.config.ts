@@ -20,7 +20,7 @@ import { errorInterceptor } from './core/errors/error.interceptor';
 import { GlobalErrorHandler } from './core/errors/global-error-handler';
 import { languageInterceptor } from './core/i18n/language.interceptor';
 import { LanguageService } from './core/i18n/language.service';
-import { TranslatedTitleStrategy } from './core/i18n/translated-title.strategy'
+import { TranslatedTitleStrategy } from './core/i18n/translated-title.strategy';
 
 registerLocaleData(localeEnCa);
 registerLocaleData(localeFrCa);
@@ -30,7 +30,9 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     { provide: ErrorHandler, useClass: GlobalErrorHandler },
     provideRouter(routes),
-    provideHttpClient(withInterceptors([languageInterceptor, authHttpInterceptorFn, errorInterceptor])),
+    provideHttpClient(
+      withInterceptors([languageInterceptor, authHttpInterceptorFn, errorInterceptor]),
+    ),
     provideAuth0({
       domain: environment.auth0.domain,
       clientId: environment.auth0.clientId,
@@ -45,7 +47,11 @@ export const appConfig: ApplicationConfig = {
       },
     }),
     provideTranslateService({
-      loader: provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json', useHttpBackend: true }),
+      loader: provideTranslateHttpLoader({
+        prefix: '/i18n/',
+        suffix: '.json',
+        useHttpBackend: true,
+      }),
       fallbackLang: 'en',
     }),
     { provide: TitleStrategy, useClass: TranslatedTitleStrategy },

@@ -11,7 +11,17 @@ describe('BookingPage', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [BookingPage],
-      providers: [provideTranslateService({ fallbackLang: 'en' }), { provide: EmployeeApiClient, useValue: { getServices: () => of([]), getBarbers: () => of([]), getActiveBarbers: () => of([]) } }],
+      providers: [
+        provideTranslateService({ fallbackLang: 'en' }),
+        {
+          provide: EmployeeApiClient,
+          useValue: {
+            getServices: () => of([]),
+            getBarbers: () => of([]),
+            getActiveBarbers: () => of([]),
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BookingPage);

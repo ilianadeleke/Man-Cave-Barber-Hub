@@ -12,8 +12,11 @@ describe('Header', () => {
   async function setup(role: UserRole | null) {
     await TestBed.configureTestingModule({
       imports: [Header],
-      providers: [provideRouter([]), provideTranslateService({ fallbackLang: 'en' }),
-        { provide: AuthService, useValue: mockAuthorizationUser(role) }],
+      providers: [
+        provideRouter([]),
+        provideTranslateService({ fallbackLang: 'en' }),
+        { provide: AuthService, useValue: mockAuthorizationUser(role) },
+      ],
     }).compileComponents();
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('en', {
@@ -24,8 +27,9 @@ describe('Header', () => {
     fixture = TestBed.createComponent(Header);
     fixture.detectChanges();
     await fixture.whenStable();
-    return Array.from(fixture.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>)
-      .map((link) => link.getAttribute('href'));
+    return Array.from(
+      fixture.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>,
+    ).map((link) => link.getAttribute('href'));
   }
 
   it('shows login and public links but no restricted links to guests', async () => {

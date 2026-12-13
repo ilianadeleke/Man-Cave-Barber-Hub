@@ -5,6 +5,7 @@
   padding: var(--space-48) 80px;
   background: var(--bg-header);
   color: var(--text-on-dark);
+  --focus-ring: var(--text-on-dark);
 }
 
 .top {
