@@ -6,6 +6,7 @@
   padding: var(--space-16) var(--space-32);
   background: var(--bg-header);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  --focus-ring: var(--text-on-dark);
 }
 
 .brand {
