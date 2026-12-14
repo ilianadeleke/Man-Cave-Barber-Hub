@@ -11,7 +11,6 @@
   padding: 0 var(--space-24);
 }
 
-/* ---------- Hero ---------- */
 .hero {
   background: var(--bg-header);
   color: var(--text-on-dark);
@@ -60,7 +59,6 @@
   height: 100%;
 }
 
-/* ---------- Tabs and search ---------- */
 .page-body {
   position: relative;
   margin-top: -36px;
@@ -216,7 +214,6 @@
   padding-left: 40px;
 }
 
-/* ---------- Results ---------- */
 .panel {
   margin-top: var(--space-32);
 }
@@ -339,7 +336,6 @@
   text-align: center;
 }
 
-/* ---------- Smaller screens ---------- */
 @media (max-width: 1024px) {
   .toolbar {
     flex-direction: column;

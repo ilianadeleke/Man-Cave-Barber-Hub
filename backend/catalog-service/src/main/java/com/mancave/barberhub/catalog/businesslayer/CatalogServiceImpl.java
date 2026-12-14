@@ -25,7 +25,6 @@ public class CatalogServiceImpl implements CatalogService {
     @Override
     @Transactional(readOnly = true)
     public List<ServiceResponseModel> getActiveServices(ServiceCategoryEnum category) {
-        // The repository sorts by name; a stable sort by category keeps that order inside each category.
         return barberServiceRepository.findAllByActiveTrueOrderByNameAsc().stream()
                 .filter(service -> category == null || service.getCategory() == category)
                 .sorted(Comparator.comparing(BarberService::getCategory))

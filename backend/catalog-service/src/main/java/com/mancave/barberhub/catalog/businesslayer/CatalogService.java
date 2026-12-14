@@ -9,10 +9,8 @@ import java.util.UUID;
 
 public interface CatalogService {
 
-    /** Active services sorted by category then name. A null category means every category. */
     List<ServiceResponseModel> getActiveServices(ServiceCategoryEnum category);
 
-    /** One active service. Throws NotFoundException when it is unknown or inactive. */
     ServiceResponseModel getActiveService(UUID serviceId);
 
     List<ServiceResponseModel> getAllServices();

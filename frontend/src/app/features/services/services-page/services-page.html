@@ -25,21 +25,17 @@
         </clipPath>
       </defs>
 
-      <!-- Warm light behind the chair and wall panels -->
       <rect x="0" y="0" width="640" height="240" fill="url(#hero-glow)" />
       <path d="M612 0v240M626 0v240" stroke="#2a2622" stroke-width="2" />
 
-      <!-- Mirror -->
       <circle cx="400" cy="20" r="128" fill="#151412" stroke="#6e5a43" stroke-width="7" />
 
-      <!-- Scissors on the wall -->
       <g fill="none" stroke="#6e5a43" stroke-width="4" stroke-linecap="round">
         <circle cx="94" cy="44" r="12" />
         <circle cx="126" cy="44" r="12" />
         <path d="M100 34 132 0M120 34 88 0" />
       </g>
 
-      <!-- Counter with bottles and a comb -->
       <g>
         <rect x="64" y="186" width="136" height="9" rx="2" fill="#2e2a26" />
         <rect x="74" y="195" width="8" height="45" fill="#24211e" />
@@ -60,7 +56,6 @@
         </g>
       </g>
 
-      <!-- Barber chair -->
       <g stroke="#6e5a43" stroke-width="3" stroke-linejoin="round">
         <rect x="372" y="10" width="56" height="34" rx="12" fill="url(#hero-chair)" />
         <rect x="395" y="44" width="10" height="14" fill="#1b1917" stroke="none" />
@@ -72,7 +67,6 @@
         <path d="M380 218h40v22h-40z" fill="#1b1917" />
       </g>
 
-      <!-- Barber pole -->
       <g clip-path="url(#hero-pole)">
         <rect x="566" y="0" width="34" height="240" fill="#d6d1c8" />
         <g>
@@ -132,12 +126,12 @@
             (keydown)="onTabKeydown($event, i)"
           >
             {{ tab.label | translate }}
-            @if (loading()) {
-              <!-- counts arrive with the services -->
-            } @else if (tab.count > 0 || tab.id === 'ALL') {
-              <span class="tab-count">{{ tab.count }}</span>
-            } @else {
-              <span class="tab-soon">{{ 'services.tabs.soon' | translate }}</span>
+            @if (!loading()) {
+              @if (tab.count > 0 || tab.id === 'ALL') {
+                <span class="tab-count">{{ tab.count }}</span>
+              } @else {
+                <span class="tab-soon">{{ 'services.tabs.soon' | translate }}</span>
+              }
             }
           </button>
         }

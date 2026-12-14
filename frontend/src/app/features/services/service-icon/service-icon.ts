@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ServiceCategory } from '../../../core/catalog/catalog.models';
 
-/** Line icon for a service category. Decorative: the card already names the service. */
 @Component({
   selector: 'app-service-icon',
   changeDetection: ChangeDetectionStrategy.OnPush,

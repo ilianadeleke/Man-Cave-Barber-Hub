@@ -6,7 +6,6 @@ import { LanguageService } from '../../core/i18n/language.service';
 export class LocalCurrencyPipe implements PipeTransform {
   private language = inject(LanguageService);
 
-  /** digitsInfo works like Angular's currency pipe, e.g. '1.0-2' to drop ".00". */
   transform(value: number | null | undefined, digitsInfo?: string): string {
     if (value === null || value === undefined) return '';
     const locale = this.language.locale();

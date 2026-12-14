@@ -38,7 +38,6 @@ interface TabView {
   count: number;
 }
 
-/** Ignores case and accents, so "coupe" finds "Coupé". */
 function normalize(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
@@ -68,7 +67,6 @@ export class ServicesPage implements OnInit {
   readonly canScrollLeft = signal(false);
   readonly canScrollRight = signal(false);
 
-  /** Visitors see Book (it leads to log in); signed-in staff cannot book, like the header's "Book now". */
   readonly canBook = computed(() => {
     const state = this.authorization.state();
     return !state.authenticated || this.authorization.allows('/book');
@@ -89,7 +87,6 @@ export class ServicesPage implements OnInit {
     return counts;
   });
 
-  /** Every category gets a tab, so an empty one can say "coming soon". */
   readonly tabs = computed<TabView[]>(() => [
     { id: 'ALL', label: 'services.tabs.all', count: this.services().length },
     ...SERVICE_CATEGORIES.map((category) => ({
@@ -128,7 +125,6 @@ export class ServicesPage implements OnInit {
   });
 
   constructor() {
-    // Show the arrows only when some tabs are hidden, and keep them right when the size changes.
     afterRenderEffect(() => {
       this.tabs();
       this.updateTabScroll();
@@ -144,7 +140,6 @@ export class ServicesPage implements OnInit {
 
   ngOnInit(): void {
     this.load();
-    // The tax note is optional: without the rates the page still says "before tax".
     this.taxRatesService.getTaxRates().subscribe({
       next: (rates) => this.taxRates.set(rates),
       error: () => this.taxRates.set(null),
@@ -156,7 +151,6 @@ export class ServicesPage implements OnInit {
     this.error.set(null);
     this.catalog.getActiveServices().subscribe({
       next: (services) => {
-        // The API already sorts by category then name.
         this.services.set(services);
         this.loading.set(false);
       },
@@ -178,13 +172,11 @@ export class ServicesPage implements OnInit {
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
   }
 
-  /** The arrow buttons move the tab row by most of its width. */
   scrollTabs(direction: -1 | 1): void {
     const list = this.tabList()?.nativeElement;
     list?.scrollBy({ left: direction * list.clientWidth * 0.7, behavior: 'smooth' });
   }
 
-  /** A mouse wheel over the tab row scrolls it sideways, until it reaches an end. */
   onTabWheel(event: WheelEvent): void {
     const list = this.tabList()?.nativeElement;
     if (!list || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
@@ -201,7 +193,6 @@ export class ServicesPage implements OnInit {
     this.canScrollRight.set(list.scrollLeft + list.clientWidth < list.scrollWidth - 1);
   }
 
-  /** Arrow keys, Home and End move between tabs (WAI-ARIA tabs pattern). */
   onTabKeydown(event: KeyboardEvent, index: number): void {
     const tabs = this.tabs();
     const next: Record<string, number> = {

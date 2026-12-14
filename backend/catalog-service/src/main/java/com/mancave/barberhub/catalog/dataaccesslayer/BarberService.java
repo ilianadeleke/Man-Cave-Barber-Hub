@@ -53,11 +53,9 @@ public class BarberService {
     @Column(name = "is_active", nullable = false)
     private boolean active;
 
-    /** Short label shown on the service card, for example "Popular". Null when there is none. */
     @Column(name = "badge", length = MAX_BADGE_LENGTH)
     private String badge;
 
-    /** True when the price is a starting price ("from $60"), set at consultation. */
     @Column(name = "price_from", nullable = false)
     private boolean priceFrom;
 
@@ -87,7 +85,6 @@ public class BarberService {
         this.active = active;
     }
 
-    /** Sets how the service is shown to customers. A blank badge removes it. */
     public void updateDisplay(String badge, boolean priceFrom) {
         String checkedBadge = null;
         if (badge != null && !badge.isBlank()) {

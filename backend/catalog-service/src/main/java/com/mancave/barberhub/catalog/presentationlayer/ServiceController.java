@@ -26,14 +26,12 @@ public class ServiceController {
 
     private final CatalogService catalogService;
 
-    /** Public: active services sorted by category then name, optionally for one category. */
     @GetMapping
     public ResponseEntity<List<ServiceResponseModel>> getActiveServices(
             @RequestParam(required = false) ServiceCategoryEnum category) {
         return ResponseEntity.ok(catalogService.getActiveServices(category));
     }
 
-    /** Public: one active service; 404 when it is unknown or inactive. */
     @GetMapping("/{serviceId}")
     public ResponseEntity<ServiceResponseModel> getActiveService(@PathVariable UUID serviceId) {
         return ResponseEntity.ok(catalogService.getActiveService(serviceId));

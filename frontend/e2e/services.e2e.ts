@@ -51,13 +51,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('customer browses, filters and searches services, then books one', async ({ page }) => {
-  // Runs first against a cold `ng serve`, which can take most of the default 30 s on Windows.
   test.slow();
 
   await page.goto('/services?testRole=CUSTOMER');
   const cards = page.locator('.service-card');
 
-  // Every active service, with its badge, price, starting price and the admin's tax rates.
   await expect(page.getByRole('heading', { name: 'Find your cut.' })).toBeVisible();
   await expect(cards).toHaveCount(4);
   await expect(cards.first()).toContainText('Popular');
@@ -65,19 +63,16 @@ test('customer browses, filters and searches services, then books one', async ({
   await expect(cards.filter({ hasText: 'Colour treatment' })).toContainText('from $60');
   await expect(page.getByText('Prices before tax (GST 5% + QST 9.975%).')).toBeVisible();
 
-  // A tab shows its category; an empty category says it is coming soon.
   await page.getByRole('tab', { name: /Haircuts/ }).click();
   await expect(cards).toHaveCount(2);
   await page.getByRole('tab', { name: /Shaves/ }).click();
   await expect(page.getByText('Shaves: coming soon')).toBeVisible();
 
-  // Search looks in names and descriptions.
   await page.getByRole('tab', { name: /All/ }).click();
   await page.getByLabel('Search a service').fill('hot towel');
   await expect(cards).toHaveCount(1);
   await expect(cards).toContainText('Beard cut');
 
-  // Book opens the booking page with the service.
   await page.getByRole('link', { name: 'Book Beard cut' }).click();
   await expect(page).toHaveURL(/\/book\?serviceId=beard$/);
 });

@@ -30,9 +30,7 @@ export interface BarberService {
   durationMinutes: number;
   price: number;
   active: boolean;
-  /** Short label on the customer card, e.g. "Popular". */
   badge?: string | null;
-  /** True when the price is a starting price ("from $60"). */
   priceFrom?: boolean;
 }
 

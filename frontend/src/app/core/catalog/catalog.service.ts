@@ -10,7 +10,6 @@ export class CatalogService {
   private http = inject(HttpClient);
   private baseUrl = `${environment.apiUrl}/services`;
 
-  /** Public: the services customers can book. */
   getActiveServices(): Observable<BarberService[]> {
     return this.http.get<BarberService[]>(this.baseUrl, { context: silentErrors() });
   }

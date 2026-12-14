@@ -26,7 +26,6 @@ function service(overrides: Partial<BarberService>): BarberService {
   };
 }
 
-// In the order the API returns them: by category, then name.
 const SERVICES: BarberService[] = [
   service({ name: 'Haircut', badge: 'Popular' }),
   service({ name: 'Senior cut', description: '65 and over', price: 25, durationMinutes: 30 }),
@@ -52,7 +51,6 @@ describe('ServicesPage', () => {
     rates$: Observable<TaxRates | null> = of({ gstRate: 5, qstRate: 9.975 }),
     role: UserRole | null = null,
   ) {
-    // jsdom has no scrolling; the page only calls these to bring a tab into view.
     Element.prototype.scrollIntoView = vi.fn();
     Element.prototype.scrollBy = vi.fn();
     catalog = { getActiveServices: vi.fn().mockReturnValue(services$) };
