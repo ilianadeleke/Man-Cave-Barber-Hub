@@ -26,18 +26,19 @@ function service(overrides: Partial<BarberService>): BarberService {
   };
 }
 
+// In the order the API returns them: by category, then name.
 const SERVICES: BarberService[] = [
-  service({ name: 'Senior cut', description: '65 and over', price: 25, durationMinutes: 30 }),
   service({ name: 'Haircut', badge: 'Popular' }),
+  service({ name: 'Senior cut', description: '65 and over', price: 25, durationMinutes: 30 }),
   service({
     name: 'Beard cut',
     category: 'BEARD',
     description: 'Trim, line-up and hot towel',
     price: 30,
   }),
-  service({ name: 'Curls', category: 'PACKAGE', description: 'Curl définition', price: 120 }),
   service({ name: 'Colour treatment', category: 'COLOUR', price: 60, priceFrom: true }),
   service({ name: 'Kids cut', category: 'KIDS', description: '12 and under', price: 22.5 }),
+  service({ name: 'Curls', category: 'PACKAGE', description: 'Curl définition', price: 120 }),
 ];
 
 describe('ServicesPage', () => {

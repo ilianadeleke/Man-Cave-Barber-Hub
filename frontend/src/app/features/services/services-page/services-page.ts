@@ -156,7 +156,8 @@ export class ServicesPage implements OnInit {
     this.error.set(null);
     this.catalog.getActiveServices().subscribe({
       next: (services) => {
-        this.services.set(this.sortForDisplay(services));
+        // The API already sorts by category then name.
+        this.services.set(services);
         this.loading.set(false);
       },
       error: (error: unknown) => {
@@ -227,13 +228,5 @@ export class ServicesPage implements OnInit {
   /** Whole dollars show as "$35"; cents stay, e.g. "$22.50". */
   priceDigits(price: number): string {
     return Number.isInteger(price) ? '1.0-0' : '1.2-2';
-  }
-
-  /** Same order as the tabs, then by name. */
-  private sortForDisplay(services: BarberService[]): BarberService[] {
-    const order = (category: ServiceCategory) => SERVICE_CATEGORIES.indexOf(category);
-    return [...services].sort(
-      (a, b) => order(a.category) - order(b.category) || a.name.localeCompare(b.name),
-    );
   }
 }
