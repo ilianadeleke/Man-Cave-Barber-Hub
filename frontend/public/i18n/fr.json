@@ -101,9 +101,14 @@
         "status": "Statut",
         "addNotice": "Le nouveau service apparaît sur la page de réservation dès qu'il est Actif.",
         "editNotice": "Les rendez-vous existants gardent leur ancien prix. Le nouveau prix s'applique seulement aux nouvelles réservations.",
-        "hint": "Tous les champs sont obligatoires. Prix > 0 $ · minutes entières > 0.",
+        "hint": "Le badge et le prix de départ sont facultatifs. Prix > 0 $ · minutes entières > 0.",
         "add": "Ajouter le service",
-        "save": "Enregistrer"
+        "save": "Enregistrer",
+        "badge": "Badge (facultatif)",
+        "badgePlaceholder": "ex. Populaire",
+        "badgeHint": "Courte étiquette sur la carte du service, 20 caractères max.",
+        "priceFrom": "Prix de départ (« à partir de »)",
+        "priceFromHint": "Affiche « à partir de 60 $ » quand le prix final est fixé en consultation."
       },
       "deactivate": {
         "title": "Supprimer « {{name}} » ?",

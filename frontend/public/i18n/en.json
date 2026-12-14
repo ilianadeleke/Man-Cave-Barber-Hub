@@ -101,9 +101,14 @@
         "status": "Status",
         "addNotice": "The new service appears on the booking page as soon as it is Active.",
         "editNotice": "Existing appointments keep their old price. The new price applies to new bookings only.",
-        "hint": "All fields required. Price > $0 · whole minutes > 0.",
+        "hint": "Badge and starting price are optional. Price > $0 · whole minutes > 0.",
         "add": "Add service",
-        "save": "Save changes"
+        "save": "Save changes",
+        "badge": "Badge (optional)",
+        "badgePlaceholder": "e.g. Popular",
+        "badgeHint": "Short label on the service card, 20 characters max.",
+        "priceFrom": "Starting price (“from”)",
+        "priceFromHint": "Shows “from $60” when the final price is set at consultation."
       },
       "deactivate": {
         "title": "Delete “{{name}}”?",
