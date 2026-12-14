@@ -28,7 +28,7 @@ class ShopHoursPersistenceTest {
     @Autowired private JdbcTemplate jdbc;
 
     @Test
-    void migrationSeedsSevenOrderedWeekdaysAndExampleClosure() {
+    void migrationSeedsSevenOrderedWeekdaysWithoutExampleClosure() {
         assertThat(hours.findAllByOrderByDayOfWeekAsc())
                 .extracting(ShopHours::getDayOfWeek)
                 .containsExactly(1, 2, 3, 4, 5, 6, 7);
@@ -40,7 +40,7 @@ class ShopHoursPersistenceTest {
         assertThat(sunday.isClosed()).isTrue();
         assertThat(sunday.getOpenTime()).isNull();
         assertThat(sunday.getCloseTime()).isNull();
-        assertThat(dates.existsById(LocalDate.of(2026, 12, 25))).isTrue();
+        assertThat(dates.findAll()).isEmpty();
     }
 
     @Test
@@ -114,8 +114,10 @@ class ShopHoursPersistenceTest {
 
     @Test
     void databaseRejectsDuplicateClosedDate() {
+        LocalDate date = LocalDate.of(2099, 12, 25);
+        jdbc.update("INSERT INTO appointments.shop_closed_dates (closed_date) VALUES (?)", date);
         assertThatThrownBy(() -> jdbc.update("""
-                INSERT INTO appointments.shop_closed_dates (closed_date) VALUES (DATE '2026-12-25')
-                """)).isInstanceOf(DataIntegrityViolationException.class);
+                INSERT INTO appointments.shop_closed_dates (closed_date) VALUES (?)
+                """, date)).isInstanceOf(DataIntegrityViolationException.class);
     }
 }

@@ -1,5 +1,6 @@
 package com.mancave.barberhub.appointments.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -17,11 +18,17 @@ public class ShopHoursSecurityConfig {
     public static final String ROLES_CLAIM = "https://mancave-barberhub/roles";
 
     @Bean
-    SecurityFilterChain shopHoursFilterChain(HttpSecurity http) throws Exception {
-        return http.securityMatcher("/api/v1/shop-hours", "/api/v1/shop-hours/**")
+    SecurityFilterChain shopHoursFilterChain(HttpSecurity http,
+                                             @Value("${app.security.enabled:true}") boolean securityEnabled) throws Exception {
+        http.securityMatcher("/api/v1/shop-hours", "/api/v1/shop-hours/**")
                 .csrf(AbstractHttpConfigurer::disable)
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+
+        if (!securityEnabled) {
+            return http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll()).build();
+        }
+
+        return http.authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/v1/shop-hours").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/v1/shop-hours").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/shop-hours/closed-dates").hasRole("ADMIN")

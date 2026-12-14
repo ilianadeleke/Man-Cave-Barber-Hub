@@ -76,6 +76,7 @@ services:
     ports: ["7004:7004"]
     environment:
       <<: *service-db
+      SECURITY_ENABLED: ${SECURITY_ENABLED:-false}
       AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI:-https://YOUR_TENANT.us.auth0.com/}
       AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-https://api.mancave-barberhub}
     depends_on: *depends-on-db
