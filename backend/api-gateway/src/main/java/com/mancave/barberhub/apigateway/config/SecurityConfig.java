@@ -52,6 +52,7 @@ public class SecurityConfig {
                 .pathMatchers(HttpMethod.GET, "/api/v1/shop-hours").permitAll()
                 .pathMatchers("/api/v1/shop-hours", "/api/v1/shop-hours/**").hasRole(ADMIN)
                 .pathMatchers("/api/v1/invoices/settings", "/api/v1/invoices/settings/**").hasRole(ADMIN)
+                .pathMatchers(HttpMethod.GET, "/api/v1/invoices/tax-rates").permitAll()
 
                 .pathMatchers(HttpMethod.POST, "/api/v1/barbers", "/api/v1/barbers/**").hasRole(ADMIN)
                 .pathMatchers(HttpMethod.GET, "/api/v1/barbers/active").hasAnyRole(CUSTOMER, "BARBER", ADMIN)
