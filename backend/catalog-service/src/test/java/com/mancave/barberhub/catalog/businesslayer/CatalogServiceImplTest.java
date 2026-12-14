@@ -126,4 +126,17 @@ class CatalogServiceImplTest {
         assertThatThrownBy(() -> catalogService.deactivateService(unknownId))
                 .isInstanceOf(NotFoundException.class);
     }
+
+    @Test
+    void addService_withDisplayOptions_savesTheBadgeAndPriceFrom() {
+        ServiceRequestModel request = new ServiceRequestModel("Colour treatment", "Price set at consultation",
+                ServiceCategoryEnum.COLOUR, 90, new BigDecimal("60.00"), true, "New", true);
+        when(barberServiceRepository.save(any(BarberService.class))).thenAnswer(call -> call.getArgument(0));
+
+        ServiceResponseModel response = catalogService.addService(request);
+
+        assertThat(response.badge()).isEqualTo("New");
+        assertThat(response.priceFrom()).isTrue();
+    }
+
 }

@@ -193,4 +193,32 @@ class ServiceControllerTest {
                 .andExpect(status().isUnprocessableEntity());
         verifyNoInteractions(catalogService);
     }
+
+    @Test
+    void getServices_includesTheBadgeAndPriceFrom() throws Exception {
+        ServiceResponseModel colourFrom = new ServiceResponseModel(UUID.randomUUID(), "Colour treatment",
+                "Price set at consultation", ServiceCategoryEnum.COLOUR, 90, new BigDecimal("60.00"), true,
+                "New", true);
+        when(catalogService.getActiveServices()).thenReturn(List.of(colourFrom, haircut));
+
+        mockMvc.perform(get("/api/v1/services"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].badge").value("New"))
+                .andExpect(jsonPath("$[0].priceFrom").value(true))
+                .andExpect(jsonPath("$[1].badge").isEmpty())
+                .andExpect(jsonPath("$[1].priceFrom").value(false));
+    }
+
+    @Test
+    void addService_withATooLongBadge_returns422WithTheBadgeField() throws Exception {
+        String body = """
+                {"name":"Haircut","description":"Clipper","category":"HAIRCUT",
+                 "durationMinutes":45,"price":35.00,"active":true,"badge":"%s","priceFrom":false}
+                """.formatted("x".repeat(21));
+
+        mockMvc.perform(post("/api/v1/services").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.fieldErrors.badge").value("Badge must be at most 20 characters."));
+        verifyNoInteractions(catalogService);
+    }
 }

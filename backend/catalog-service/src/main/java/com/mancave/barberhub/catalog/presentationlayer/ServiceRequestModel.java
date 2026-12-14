@@ -31,5 +31,21 @@ public record ServiceRequestModel(
         BigDecimal price,
 
         @NotNull(message = "{validation.active.required}")
-        Boolean active) {
+        Boolean active,
+
+        @Size(max = 20, message = "{validation.badge.size}")
+        String badge,
+
+        Boolean priceFrom) {
+
+    /** Request without display options: no badge and a fixed price. */
+    public ServiceRequestModel(String name, String description, ServiceCategoryEnum category,
+                               Integer durationMinutes, BigDecimal price, Boolean active) {
+        this(name, description, category, durationMinutes, price, active, null, null);
+    }
+
+    /** Missing priceFrom means a fixed price. */
+    public boolean isPriceFrom() {
+        return Boolean.TRUE.equals(priceFrom);
+    }
 }

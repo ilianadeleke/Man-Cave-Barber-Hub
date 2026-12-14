@@ -39,13 +39,15 @@ public class CatalogServiceImpl implements CatalogService {
     @Override
     @Transactional
     public ServiceResponseModel addService(ServiceRequestModel request) {
-        BarberService service = barberServiceRepository.save(BarberService.create(
+        BarberService created = BarberService.create(
                 request.name(),
                 request.description(),
                 request.category(),
                 request.durationMinutes(),
                 request.price(),
-                request.active()));
+                request.active());
+        created.updateDisplay(request.badge(), request.isPriceFrom());
+        BarberService service = barberServiceRepository.save(created);
 
         log.info("Added service {}", service.getServiceId());
         return ServiceResponseModel.from(service);
@@ -62,6 +64,7 @@ public class CatalogServiceImpl implements CatalogService {
                 request.durationMinutes(),
                 request.price(),
                 request.active());
+        service.updateDisplay(request.badge(), request.isPriceFrom());
 
         BarberService saved = barberServiceRepository.save(service);
         log.info("Updated service {}", serviceId);
