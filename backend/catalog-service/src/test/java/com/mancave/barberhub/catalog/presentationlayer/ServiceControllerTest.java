@@ -47,7 +47,7 @@ class ServiceControllerTest {
 
     @Test
     void getServices_returnsTheActiveServices() throws Exception {
-        when(catalogService.getActiveServices()).thenReturn(List.of(haircut));
+        when(catalogService.getActiveServices(null)).thenReturn(List.of(haircut));
 
         mockMvc.perform(get("/api/v1/services"))
                 .andExpect(status().isOk())
@@ -199,7 +199,7 @@ class ServiceControllerTest {
         ServiceResponseModel colourFrom = new ServiceResponseModel(UUID.randomUUID(), "Colour treatment",
                 "Price set at consultation", ServiceCategoryEnum.COLOUR, 90, new BigDecimal("60.00"), true,
                 "New", true);
-        when(catalogService.getActiveServices()).thenReturn(List.of(colourFrom, haircut));
+        when(catalogService.getActiveServices(null)).thenReturn(List.of(colourFrom, haircut));
 
         mockMvc.perform(get("/api/v1/services"))
                 .andExpect(status().isOk())
@@ -220,5 +220,27 @@ class ServiceControllerTest {
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.fieldErrors.badge").value("Badge must be at most 20 characters."));
         verifyNoInteractions(catalogService);
+    }
+
+    @Test
+    void getServices_withACategory_passesItOn() throws Exception {
+        when(catalogService.getActiveServices(ServiceCategoryEnum.HAIRCUT)).thenReturn(List.of(haircut));
+
+        mockMvc.perform(get("/api/v1/services").param("category", "HAIRCUT"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Haircut"));
+    }
+
+    @Test
+    void getService_returnsTheServiceOr404() throws Exception {
+        UUID unknown = UUID.randomUUID();
+        when(catalogService.getActiveService(haircut.serviceId())).thenReturn(haircut);
+        when(catalogService.getActiveService(unknown)).thenThrow(new NotFoundException("error.service.notFound"));
+
+        mockMvc.perform(get("/api/v1/services/" + haircut.serviceId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Haircut"));
+        mockMvc.perform(get("/api/v1/services/" + unknown))
+                .andExpect(status().isNotFound());
     }
 }

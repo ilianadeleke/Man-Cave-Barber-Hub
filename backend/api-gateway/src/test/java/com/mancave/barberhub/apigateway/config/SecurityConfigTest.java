@@ -167,6 +167,13 @@ class SecurityConfigTest {
     }
 
     @Test
+    void getOneService_withoutToken_isAllowed() {
+        webTestClient.get().uri("/api/v1/services/" + UUID.randomUUID())
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
+    @Test
     void listAllServices_withoutToken_isUnauthorized() {
         webTestClient.get().uri("/api/v1/services/all")
                 .exchange()

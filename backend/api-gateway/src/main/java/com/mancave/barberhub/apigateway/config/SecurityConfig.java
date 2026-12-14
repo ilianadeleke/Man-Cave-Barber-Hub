@@ -65,7 +65,8 @@ public class SecurityConfig {
 
                 .pathMatchers(HttpMethod.POST, "/api/v1/appointments/holds", "/api/v1/appointments")
                     .access(customerWithVerifiedEmail())
-                    .pathMatchers(HttpMethod.GET, "/api/v1/services").permitAll()
+                    .pathMatchers(HttpMethod.GET, "/api/v1/services/all").hasRole(ADMIN)
+                    .pathMatchers(HttpMethod.GET, "/api/v1/services", "/api/v1/services/*").permitAll()
                     .pathMatchers("/api/v1/services", "/api/v1/services/**").hasRole(ADMIN)
 
                 .anyExchange().authenticated())

@@ -46,7 +46,7 @@ class CatalogServiceImplTest {
     void getActiveServices_returnsOnlyTheActiveServices() {
         when(barberServiceRepository.findAllByActiveTrueOrderByNameAsc()).thenReturn(List.of(haircut(true)));
 
-        List<ServiceResponseModel> services = catalogService.getActiveServices();
+        List<ServiceResponseModel> services = catalogService.getActiveServices(null);
 
         assertThat(services).extracting(ServiceResponseModel::name).containsExactly("Haircut");
         verify(barberServiceRepository, never()).findAllByOrderByNameAsc();
@@ -139,4 +139,27 @@ class CatalogServiceImplTest {
         assertThat(response.priceFrom()).isTrue();
     }
 
+    @Test
+    void getActiveServices_sortsByCategoryThenNameAndFiltersByCategory() {
+        BarberService beard = BarberService.create("Beard cut", "Trim", ServiceCategoryEnum.BEARD, 30,
+                new BigDecimal("30.00"), true);
+        BarberService senior = BarberService.create("Senior cut", "65 and over", ServiceCategoryEnum.HAIRCUT, 30,
+                new BigDecimal("25.00"), true);
+        when(barberServiceRepository.findAllByActiveTrueOrderByNameAsc())
+                .thenReturn(List.of(beard, haircut(true), senior));
+
+        assertThat(catalogService.getActiveServices(null)).extracting(ServiceResponseModel::name)
+                .containsExactly("Haircut", "Senior cut", "Beard cut");
+        assertThat(catalogService.getActiveServices(ServiceCategoryEnum.BEARD)).extracting(ServiceResponseModel::name)
+                .containsExactly("Beard cut");
+    }
+
+    @Test
+    void getActiveService_whenTheServiceIsInactive_throwsNotFound() {
+        BarberService hidden = haircut(false);
+        when(barberServiceRepository.findById(hidden.getServiceId())).thenReturn(Optional.of(hidden));
+
+        assertThatThrownBy(() -> catalogService.getActiveService(hidden.getServiceId()))
+                .isInstanceOf(NotFoundException.class);
+    }
 }
