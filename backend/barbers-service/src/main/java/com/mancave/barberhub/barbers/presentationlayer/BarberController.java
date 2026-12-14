@@ -2,6 +2,7 @@
 package com.mancave.barberhub.barbers.presentationlayer;
 
 import com.mancave.barberhub.barbers.businesslayer.BarberService;
+import com.mancave.barberhub.barbers.businesslayer.EmployeeManagementService;
 
 import jakarta.validation.Valid;
 
@@ -13,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/barbers")
@@ -21,6 +23,7 @@ public class BarberController {
 
     private final BarberService barberService;
     private final EmployeeCreationService employeeCreationService;
+    private final EmployeeManagementService employeeManagementService;
 
     @PostMapping
     public ResponseEntity<BarberResponseDTO> addBarber(
@@ -46,5 +49,9 @@ public class BarberController {
         return ResponseEntity.ok(
                 barberService.getAllBarbers()
         );
+    }
+    @PutMapping("/{id}")
+    public BarberResponseDTO updateBarber(@PathVariable UUID id, @Valid @RequestBody EmployeeFormDTO form) {
+        return employeeManagementService.update(id, form);
     }
 }

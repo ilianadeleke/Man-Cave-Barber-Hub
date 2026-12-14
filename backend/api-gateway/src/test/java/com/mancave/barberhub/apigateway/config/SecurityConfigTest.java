@@ -19,6 +19,7 @@ import java.util.UUID;
                 "app.security.enabled=true",
                 // Nothing listens here, so forwarding fails fast instead of hanging.
                 "CUSTOMERS_SERVICE_URL=http://localhost:1",
+                "BARBERS_SERVICE_URL=http://localhost:1",
                 "APPOINTMENTS_SERVICE_URL=http://localhost:1",
                 "CATALOG_SERVICE_URL=http://localhost:1",
                 "BILLING_SERVICE_URL=http://localhost:1"
@@ -230,5 +231,16 @@ class SecurityConfigTest {
             webTestClient.mutateWith(user("ADMIN", true)).method(methods[i]).uri(paths[i])
                     .exchange().expectStatus().isEqualTo(503);
         }
+    }
+    @Test
+    void employeeUpdateRequiresAdminAndIsRouted() {
+        String path = "/api/v1/barbers/" + UUID.randomUUID();
+        webTestClient.put().uri(path).exchange().expectStatus().isUnauthorized();
+        for (String role : new String[]{"CUSTOMER", "BARBER"}) {
+            webTestClient.mutateWith(user(role, true)).put().uri(path)
+                    .exchange().expectStatus().isForbidden();
+        }
+        webTestClient.mutateWith(user("ADMIN", true)).put().uri(path)
+                .exchange().expectStatus().isEqualTo(503);
     }
 }

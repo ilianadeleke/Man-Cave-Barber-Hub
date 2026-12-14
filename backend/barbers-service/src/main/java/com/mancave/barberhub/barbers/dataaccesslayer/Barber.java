@@ -106,4 +106,16 @@ public class Barber {
     public boolean isActive() {
         return barberStatus == BarberStatusEnum.ACTIVE;
     }
+    public void updateProfile(String firstName, String lastName, BarberContactInfo contactInfo,
+                              CommissionRate commissionRate, String bio, String profilePhotoUrl,
+                              Set<UUID> serviceIds) {
+        this.firstName = firstName.trim();
+        this.lastName = lastName.trim();
+        this.contactInfo = contactInfo;
+        this.commissionRate = commissionRate;
+        this.bio = bio;
+        this.profilePhotoUrl = profilePhotoUrl;
+        this.serviceIds.clear();
+        this.serviceIds.addAll(serviceIds);
+    }
 }
