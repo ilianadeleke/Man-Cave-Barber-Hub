@@ -52,6 +52,12 @@ public class GlobalControllerExceptionHandler {
         return respond(HttpStatus.NOT_FOUND, request, "error.request.notFound", null);
     }
 
+    @ExceptionHandler(ShopHoursValidationException.class)
+    public ResponseEntity<HttpErrorInfo> handleShopHoursValidation(ShopHoursValidationException ex,
+                                                                  HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, request, ex.getMessage(), null);
+    }
+
     @ExceptionHandler(InvalidInputException.class)
     public ResponseEntity<HttpErrorInfo> handleInvalidInput(InvalidInputException ex, HttpServletRequest request) {
         return build(HttpStatus.UNPROCESSABLE_ENTITY, request, ex.getMessage(), null);

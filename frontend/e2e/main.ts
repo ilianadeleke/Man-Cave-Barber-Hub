@@ -43,6 +43,11 @@ const mockHttp: HttpInterceptorFn = (request, next) => {
   )) {
     return next(request);
   }
+  if (url.origin === location.origin && (
+    (url.pathname === '/api/v1/shop-hours' && ['GET', 'PUT'].includes(request.method)) ||
+    (url.pathname === '/api/v1/shop-hours/closed-dates' && request.method === 'POST') ||
+    (url.pathname.startsWith('/api/v1/shop-hours/closed-dates/') && request.method === 'DELETE')
+  )) return next(request);
   if (url.origin === location.origin && url.pathname.startsWith('/i18n/') && request.method === 'GET') {
     return next(request);
   }

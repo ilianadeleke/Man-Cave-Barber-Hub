@@ -116,4 +116,3 @@ Replace the example paths with your own files. `git status` lists the files you 
 - TypeScript: `// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- tests pass partial routes`
 
 The rules are in `backend/.qodana/mcbh-profile.yaml` and `frontend/eslint.config.js`.
- 

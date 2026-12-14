@@ -47,3 +47,7 @@ Thumbs.db
 /playwright-report/
 /test-results/
 /playwright/.auth/
+
+# Mutation testing generated files
+/reports/mutation/
+/.stryker-tmp/

@@ -1,0 +1,159 @@
+<p class="hint text-small">{{ 'shopHours.timezone' | translate }}</p>
+@if (error(); as key) {
+  <p id="shop-hours-error" role="alert" class="error text-small">{{ key | translate }}</p>
+}
+@if (notice(); as key) {
+  <p role="status" class="notice">{{ key | translate }}</p>
+}
+@if (!ready()) {
+  @if (busy()) {
+    <app-loading-state [label]="'shopHours.loading' | translate" [count]="3" />
+  } @else {
+    <button class="btn btn-secondary" type="button" (click)="load()">
+      {{ 'shopHours.retry' | translate }}
+    </button>
+  }
+} @else {
+  <fieldset [disabled]="busy()">
+    <legend>{{ 'shopHours.weekly' | translate }}</legend>
+    @for (day of days(); track day.dayOfWeek) {
+      <div class="day">
+        <strong>{{ 'shopHours.days.' + day.dayOfWeek | translate }}</strong>
+        <label class="closed text-small">
+          <input
+            type="checkbox"
+            [id]="'closed-' + day.dayOfWeek"
+            [checked]="day.closed"
+            #closed
+            (change)="changeDay(day.dayOfWeek, { closed: closed.checked })"
+          />
+          {{ 'shopHours.closed' | translate }}
+        </label>
+        <app-form-field
+          class="field"
+          [fieldId]="'open-' + day.dayOfWeek"
+          [label]="'shopHours.opens' | translate"
+        >
+          <input
+            class="input"
+            type="time"
+            step="1"
+            [id]="'open-' + day.dayOfWeek"
+            [disabled]="day.closed"
+            [value]="day.openTime ?? ''"
+            #open
+            (input)="changeDay(day.dayOfWeek, { openTime: open.value })"
+            [attr.aria-invalid]="invalidDay(day) ? true : null"
+            [attr.aria-describedby]="invalidDay(day) ? 'hours-error-' + day.dayOfWeek : null"
+            [attr.aria-required]="!day.closed ? true : null"
+          />
+        </app-form-field>
+        <app-form-field
+          class="field"
+          [fieldId]="'close-' + day.dayOfWeek"
+          [label]="'shopHours.closes' | translate"
+        >
+          <input
+            class="input"
+            type="time"
+            step="1"
+            [id]="'close-' + day.dayOfWeek"
+            [disabled]="day.closed"
+            [value]="day.closeTime ?? ''"
+            #close
+            (input)="changeDay(day.dayOfWeek, { closeTime: close.value })"
+            [attr.aria-invalid]="invalidDay(day) ? true : null"
+            [attr.aria-describedby]="invalidDay(day) ? 'hours-error-' + day.dayOfWeek : null"
+            [attr.aria-required]="!day.closed ? true : null"
+          />
+        </app-form-field>
+        @if (invalidDay(day)) {
+          <p class="error day-error text-small" [id]="'hours-error-' + day.dayOfWeek">
+            {{ 'shopHours.errors.times' | translate }}
+          </p>
+        }
+      </div>
+    }
+    <button
+      class="btn btn-primary weekly-save"
+      type="button"
+      (click)="save()"
+      [disabled]="invalid()"
+    >
+      {{ 'shopHours.save' | translate }}
+    </button>
+  </fieldset>
+  <fieldset [disabled]="busy()" class="holidays">
+    <legend>{{ 'shopHours.holidays' | translate }}</legend>
+    @if (!dates().length) {
+      <app-empty-state [title]="'shopHours.noDates' | translate" />
+    }
+    @for (item of dates(); track item.closedDate) {
+      <div class="holiday">
+        <span
+          >{{ item.closedDate | localDate: 'longDate' }}
+          @if (item.reason) {
+            — {{ item.reason }}
+          }
+        </span>
+        <button
+          class="btn btn-secondary"
+          type="button"
+          [attr.aria-label]="
+            ('shopHours.remove' | translate) + ' ' + (item.closedDate | localDate: 'longDate')
+          "
+          (click)="removeDate(item.closedDate)"
+        >
+          {{ 'shopHours.remove' | translate }}
+        </button>
+      </div>
+    }
+    <div class="date-form">
+      <app-form-field class="field" fieldId="holiday-date" [label]="'shopHours.date' | translate">
+        <input
+          id="holiday-date"
+          class="input"
+          type="date"
+          [min]="today"
+          [value]="date()"
+          #dateInput
+          (input)="date.set(dateInput.value)"
+          aria-required="true"
+          [attr.aria-invalid]="
+            error() === 'shopHours.errors.date' || error() === 'shopHours.errors.duplicate'
+              ? true
+              : null
+          "
+          [attr.aria-describedby]="
+            error() === 'shopHours.errors.date' || error() === 'shopHours.errors.duplicate'
+              ? 'shop-hours-error'
+              : null
+          "
+        />
+      </app-form-field>
+      <app-form-field
+        class="field"
+        fieldId="holiday-reason"
+        [label]="'shopHours.reason' | translate"
+      >
+        <input
+          id="holiday-reason"
+          class="input"
+          type="text"
+          maxlength="255"
+          [value]="reason()"
+          #reasonInput
+          (input)="reason.set(reasonInput.value)"
+          [attr.aria-invalid]="error() === 'shopHours.errors.reason' ? true : null"
+          [attr.aria-describedby]="
+            error() === 'shopHours.errors.reason' ? 'shop-hours-error' : null
+          "
+        />
+      </app-form-field>
+      <button class="btn btn-primary" type="button" (click)="addDate()" [disabled]="!date()">
+        {{ 'shopHours.add' | translate }}
+      </button>
+    </div>
+    <p class="hint text-small">{{ 'shopHours.dateHint' | translate }}</p>
+  </fieldset>
+}

@@ -80,3 +80,7 @@ summary:focus-visible {
     transition: none;
   }
 }
+
+.section + .section {
+  margin-top: var(--space-16);
+}
