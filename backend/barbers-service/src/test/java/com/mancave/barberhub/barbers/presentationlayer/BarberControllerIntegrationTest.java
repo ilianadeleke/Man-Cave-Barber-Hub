@@ -30,6 +30,9 @@ import org.springframework.transaction.annotation.Transactional;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.mock.mockito.SpyBean;
+import com.mancave.barberhub.barbers.businesslayer.UpcomingAppointmentsLookup;
+import static org.mockito.Mockito.doReturn;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.security.test.context.support.WithAnonymousUser;
@@ -46,6 +49,9 @@ class BarberControllerIntegrationTest {
 
     @MockBean
     private EmployeeDependenciesClient dependencies;
+
+    @SpyBean
+    private UpcomingAppointmentsLookup upcomingAppointments;
 
     @BeforeEach
     void mockProvisioning() {
@@ -377,6 +383,78 @@ class BarberControllerIntegrationTest {
         for (String role : new String[]{"CUSTOMER", "BARBER"}) {
             mockMvc.perform(put(path).with(user("test").roles(role)).contentType(MediaType.APPLICATION_JSON).content(body))
                     .andExpect(status().isForbidden());
+        }
+    }
+
+    @Test
+    void deactivationPreservesProfileAndRemovesOnlyThatBarberFromActiveList() throws Exception {
+        String id = createForUpdate("deactivate@example.com");
+        String other = createForUpdate("still-active@example.com");
+        String path = BASE_URL + "/" + id;
+        mockMvc.perform(get(path + "/deactivation-preview"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.upcomingAppointments").value(0));
+        mockMvc.perform(delete(path)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.barberId").value(id))
+                .andExpect(jsonPath("$.barberStatus").value("INACTIVE"))
+                .andExpect(jsonPath("$.email").value("deactivate@example.com"))
+                .andExpect(jsonPath("$.barberPercentage").value(60))
+                .andExpect(jsonPath("$.serviceIds[0]").value("37b8f97a-0000-4000-8000-000000000001"));
+        entityManager.flush();
+        entityManager.clear();
+        mockMvc.perform(get(BASE_URL))
+                .andExpect(jsonPath("$[?(@.barberId == '" + id + "')].barberStatus")
+                        .value(org.hamcrest.Matchers.hasItem("INACTIVE")));
+        mockMvc.perform(get(BASE_URL + "/active").with(user("customer").roles("CUSTOMER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.barberId == '" + id + "')]").isEmpty())
+                .andExpect(jsonPath("$[?(@.barberId == '" + other + "')]").isNotEmpty());
+        verify(dependencies, times(2)).provision(any());
+    }
+
+    @Test
+    void upcomingAppointmentsRequireExplicitConfirmation() throws Exception {
+        String id = createForUpdate("upcoming@example.com");
+        String path = BASE_URL + "/" + id;
+        doReturn(2).when(upcomingAppointments).countUpcoming(UUID.fromString(id));
+        mockMvc.perform(get(path + "/deactivation-preview"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.upcomingAppointments").value(2));
+        mockMvc.perform(delete(path)).andExpect(status().isConflict());
+        mockMvc.perform(get(BASE_URL + "/active"))
+                .andExpect(jsonPath("$[?(@.barberId == '" + id + "')]").isNotEmpty());
+        mockMvc.perform(delete(path).param("confirmUpcoming", "true"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.barberStatus").value("INACTIVE"));
+    }
+
+    @Test
+    void deactivationIsIdempotentAndEditingCannotReactivate() throws Exception {
+        String id = createForUpdate("inactive@example.com");
+        String path = BASE_URL + "/" + id;
+        mockMvc.perform(delete(path)).andExpect(status().isOk());
+        mockMvc.perform(delete(path)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.barberStatus").value("INACTIVE"));
+        mockMvc.perform(get(path + "/deactivation-preview"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.upcomingAppointments").value(0));
+        mockMvc.perform(put(path).contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson("inactive@example.com")))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void deactivationAndPreviewRejectMissingEmployee() throws Exception {
+        String path = BASE_URL + "/" + UUID.randomUUID();
+        mockMvc.perform(get(path + "/deactivation-preview")).andExpect(status().isNotFound());
+        mockMvc.perform(delete(path)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void deactivationAndPreviewRequireAdmin() throws Exception {
+        String path = BASE_URL + "/" + UUID.randomUUID();
+        mockMvc.perform(get(path + "/deactivation-preview").with(anonymous())).andExpect(status().isUnauthorized());
+        mockMvc.perform(delete(path).with(anonymous())).andExpect(status().isUnauthorized());
+        for (String role : new String[]{"CUSTOMER", "BARBER"}) {
+            mockMvc.perform(get(path + "/deactivation-preview").with(user("test").roles(role)))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(delete(path).with(user("test").roles(role))).andExpect(status().isForbidden());
         }
     }
 }

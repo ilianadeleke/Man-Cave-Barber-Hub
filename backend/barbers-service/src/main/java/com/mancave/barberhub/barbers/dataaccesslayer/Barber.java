@@ -103,6 +103,10 @@ public class Barber {
         this.barberStatus = BarberStatusEnum.ACTIVE;
     }
 
+    public void deactivate() {
+        this.barberStatus = BarberStatusEnum.INACTIVE;
+    }
+
     public boolean isActive() {
         return barberStatus == BarberStatusEnum.ACTIVE;
     }

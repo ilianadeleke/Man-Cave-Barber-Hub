@@ -54,4 +54,15 @@ public class BarberController {
     public BarberResponseDTO updateBarber(@PathVariable UUID id, @Valid @RequestBody EmployeeFormDTO form) {
         return employeeManagementService.update(id, form);
     }
+
+    @GetMapping("/{id}/deactivation-preview")
+    public DeactivationPreviewDTO previewDeactivation(@PathVariable UUID id) {
+        return employeeManagementService.previewDeactivation(id);
+    }
+
+    @DeleteMapping("/{id}")
+    public BarberResponseDTO deactivateBarber(@PathVariable UUID id,
+                                               @RequestParam(defaultValue = "false") boolean confirmUpcoming) {
+        return employeeManagementService.deactivate(id, confirmUpcoming);
+    }
 }

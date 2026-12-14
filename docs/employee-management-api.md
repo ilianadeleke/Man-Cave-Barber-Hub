@@ -11,4 +11,17 @@ The profile email is contact information; editing it does not change the linked 
 Errors: 401 without authentication, 403 without ADMIN, 404 for a missing employee,
 409 for duplicate contact email or attempted status change, 422 for invalid fields,
 503 when catalog validation is unavailable. No account provisioning occurs during editing.
-    
+
+## Deactivation
+
+Both endpoints require ADMIN at the gateway and barbers-service.
+
+- `GET /api/v1/barbers/{id}/deactivation-preview` returns `{ "upcomingAppointments": 0 }` (200).
+- `DELETE /api/v1/barbers/{id}` changes status to INACTIVE and returns the existing profile (200). Repeating it is safe.
+- If upcoming appointments exist, DELETE returns 409 unless `?confirmUpcoming=true` is supplied after the warning. The server checks again when deactivating.
+- Missing employee IDs return 404. Unauthenticated or unauthorized requests return 401 or 403.
+
+`UpcomingAppointmentsLookup` currently returns zero through `NoUpcomingAppointmentsLookup`.
+CUST-04 must replace that implementation with the real appointment lookup. Reassignment and cancellation are outside SHOP-06.
+
+No employee row, service association or Auth0 account is deleted. Inactive profiles remain in the admin list and are excluded from `/api/v1/barbers/active`. Reactivation is not supported by this ticket. Existing barbers-service JWT requirements remain in effect, including when the gateway runs without authentication. Historical appointment and earnings integration must preserve the employee identifier and commission snapshots when those features are implemented.

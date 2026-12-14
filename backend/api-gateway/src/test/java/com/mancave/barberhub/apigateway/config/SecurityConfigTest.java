@@ -243,4 +243,22 @@ class SecurityConfigTest {
         webTestClient.mutateWith(user("ADMIN", true)).put().uri(path)
                 .exchange().expectStatus().isEqualTo(503);
     }
+
+    @Test
+    void employeeDeactivationAndPreviewRequireAdminAndAreRouted() {
+        String path = "/api/v1/barbers/" + UUID.randomUUID();
+        String preview = path + "/deactivation-preview";
+        webTestClient.delete().uri(path).exchange().expectStatus().isUnauthorized();
+        webTestClient.get().uri(preview).exchange().expectStatus().isUnauthorized();
+        for (String role : new String[]{"CUSTOMER", "BARBER"}) {
+            webTestClient.mutateWith(user(role, true)).delete().uri(path)
+                    .exchange().expectStatus().isForbidden();
+            webTestClient.mutateWith(user(role, true)).get().uri(preview)
+                    .exchange().expectStatus().isForbidden();
+        }
+        webTestClient.mutateWith(user("ADMIN", true)).delete().uri(path)
+                .exchange().expectStatus().isEqualTo(503);
+        webTestClient.mutateWith(user("ADMIN", true)).get().uri(preview)
+                .exchange().expectStatus().isEqualTo(503);
+    }
 }
