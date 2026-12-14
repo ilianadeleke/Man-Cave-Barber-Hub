@@ -1,1 +1,279 @@
-<p>services-page works!</p>
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-text">
+      <p class="eyebrow">{{ 'services.page.eyebrow' | translate }}</p>
+      <h1 class="text-display hero-title">{{ 'services.page.title' | translate }}</h1>
+      <p class="hero-subtitle">{{ 'services.page.subtitle' | translate }}</p>
+    </div>
+    <svg
+      class="hero-art"
+      viewBox="0 0 640 240"
+      preserveAspectRatio="xMaxYMax meet"
+      aria-hidden="true"
+    >
+      <defs>
+        <radialGradient id="hero-glow" cx="62%" cy="45%" r="60%">
+          <stop offset="0" stop-color="#3a2f24" stop-opacity="0.9" />
+          <stop offset="1" stop-color="#111110" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="hero-chair" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2a2622" />
+          <stop offset="1" stop-color="#1b1917" />
+        </linearGradient>
+        <clipPath id="hero-pole">
+          <rect x="566" y="0" width="34" height="240" rx="3" />
+        </clipPath>
+      </defs>
+
+      <!-- Warm light behind the chair and wall panels -->
+      <rect x="0" y="0" width="640" height="240" fill="url(#hero-glow)" />
+      <path d="M612 0v240M626 0v240" stroke="#2a2622" stroke-width="2" />
+
+      <!-- Mirror -->
+      <circle cx="400" cy="20" r="128" fill="#151412" stroke="#6e5a43" stroke-width="7" />
+
+      <!-- Scissors on the wall -->
+      <g fill="none" stroke="#6e5a43" stroke-width="4" stroke-linecap="round">
+        <circle cx="94" cy="44" r="12" />
+        <circle cx="126" cy="44" r="12" />
+        <path d="M100 34 132 0M120 34 88 0" />
+      </g>
+
+      <!-- Counter with bottles and a comb -->
+      <g>
+        <rect x="64" y="186" width="136" height="9" rx="2" fill="#2e2a26" />
+        <rect x="74" y="195" width="8" height="45" fill="#24211e" />
+        <rect x="182" y="195" width="8" height="45" fill="#24211e" />
+        <rect x="80" y="132" width="24" height="54" rx="6" fill="#33302c" />
+        <rect x="86" y="120" width="12" height="14" rx="2" fill="#3b3732" />
+        <rect x="112" y="152" width="20" height="34" rx="5" fill="#4a4640" />
+        <rect x="116" y="144" width="12" height="9" rx="2" fill="#56514a" />
+        <g fill="#8a7a64">
+          <rect x="142" y="164" width="46" height="7" rx="2" />
+          <rect x="144" y="171" width="3" height="15" />
+          <rect x="150" y="171" width="3" height="15" />
+          <rect x="156" y="171" width="3" height="15" />
+          <rect x="162" y="171" width="3" height="15" />
+          <rect x="168" y="171" width="3" height="15" />
+          <rect x="174" y="171" width="3" height="15" />
+          <rect x="180" y="171" width="3" height="15" />
+        </g>
+      </g>
+
+      <!-- Barber chair -->
+      <g stroke="#6e5a43" stroke-width="3" stroke-linejoin="round">
+        <rect x="372" y="10" width="56" height="34" rx="12" fill="url(#hero-chair)" />
+        <rect x="395" y="44" width="10" height="14" fill="#1b1917" stroke="none" />
+        <path d="M344 60h112l10 128H334z" fill="url(#hero-chair)" />
+        <path d="M384 64v120M416 64v120" fill="none" stroke="#3f352b" />
+        <rect x="300" y="160" width="74" height="26" rx="13" fill="#24211e" />
+        <rect x="426" y="160" width="74" height="26" rx="13" fill="#24211e" />
+        <rect x="330" y="190" width="140" height="28" rx="4" fill="#1f1d1a" />
+        <path d="M380 218h40v22h-40z" fill="#1b1917" />
+      </g>
+
+      <!-- Barber pole -->
+      <g clip-path="url(#hero-pole)">
+        <rect x="566" y="0" width="34" height="240" fill="#d6d1c8" />
+        <g>
+          <path d="M556 30 610 -24v22L556 52z" fill="#1d1c1a" />
+          <path d="M556 60 610 6v18L556 78z" fill="#b28c5a" />
+          <path d="M556 100 610 46v22L556 122z" fill="#1d1c1a" />
+          <path d="M556 130 610 76v18L556 148z" fill="#b28c5a" />
+          <path d="M556 170 610 116v22L556 192z" fill="#1d1c1a" />
+          <path d="M556 200 610 146v18L556 218z" fill="#b28c5a" />
+          <path d="M556 240 610 186v22L556 262z" fill="#1d1c1a" />
+          <path d="M556 270 610 216v18L556 288z" fill="#b28c5a" />
+        </g>
+        <rect x="566" y="0" width="10" height="240" fill="#ffffff" opacity="0.12" />
+        <rect x="590" y="0" width="10" height="240" fill="#000000" opacity="0.25" />
+      </g>
+    </svg>
+  </div>
+</section>
+
+<div class="container page-body">
+  <div class="toolbar">
+    <div
+      class="tabs-wrap"
+      [class.fade-left]="canScrollLeft()"
+      [class.fade-right]="canScrollRight()"
+    >
+      @if (canScrollLeft()) {
+        <button
+          type="button"
+          class="tab-arrow prev"
+          tabindex="-1"
+          [attr.aria-label]="'services.tabs.previous' | translate"
+          (click)="scrollTabs(-1)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+        </button>
+      }
+      <div
+        #tabList
+        class="tabs"
+        role="tablist"
+        [attr.aria-label]="'services.tabs.label' | translate"
+        (scroll)="updateTabScroll()"
+        (wheel)="onTabWheel($event)"
+      >
+        @for (tab of tabs(); track tab.id; let i = $index) {
+          <button
+            type="button"
+            role="tab"
+            class="tab"
+            [id]="'tab-' + tab.id"
+            [class.active]="activeTab() === tab.id"
+            [attr.aria-selected]="activeTab() === tab.id"
+            aria-controls="services-panel"
+            [tabIndex]="activeTab() === tab.id ? 0 : -1"
+            (click)="selectTab(tab.id)"
+            (keydown)="onTabKeydown($event, i)"
+          >
+            {{ tab.label | translate }}
+            @if (loading()) {
+              <!-- counts arrive with the services -->
+            } @else if (tab.count > 0 || tab.id === 'ALL') {
+              <span class="tab-count">{{ tab.count }}</span>
+            } @else {
+              <span class="tab-soon">{{ 'services.tabs.soon' | translate }}</span>
+            }
+          </button>
+        }
+      </div>
+      @if (canScrollRight()) {
+        <button
+          type="button"
+          class="tab-arrow next"
+          tabindex="-1"
+          [attr.aria-label]="'services.tabs.next' | translate"
+          (click)="scrollTabs(1)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+        </button>
+      }
+    </div>
+
+    <div class="search">
+      <label for="service-search" class="visually-hidden">
+        {{ 'services.search.label' | translate }}
+      </label>
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="6" />
+        <path d="m15 15 5 5" />
+      </svg>
+      <input
+        id="service-search"
+        class="input search-input"
+        type="search"
+        autocomplete="off"
+        maxlength="80"
+        [value]="query()"
+        [placeholder]="'services.search.placeholder' | translate"
+        (input)="onSearch($event)"
+      />
+    </div>
+  </div>
+
+  <div
+    id="services-panel"
+    role="tabpanel"
+    [attr.aria-labelledby]="'tab-' + activeTab()"
+    class="panel"
+  >
+    @if (loading()) {
+      <app-loading-state [label]="'services.loading' | translate" [count]="6" />
+    } @else if (error(); as err) {
+      <app-error-banner [error]="err" (dismissed)="error.set(null)" />
+      <div class="retry">
+        <button type="button" class="btn btn-secondary" (click)="load()">
+          {{ 'services.retry' | translate }}
+        </button>
+      </div>
+    } @else if (inActiveTab().length === 0) {
+      @if (activeCategoryLabel(); as label) {
+        <app-empty-state
+          [title]="'services.comingSoon.title' | translate: { category: (label | translate) }"
+          [message]="'services.comingSoon.message' | translate"
+        />
+      } @else {
+        <app-empty-state
+          [title]="'services.empty.title' | translate"
+          [message]="'services.empty.message' | translate"
+        />
+      }
+    } @else if (visibleServices().length === 0) {
+      <app-empty-state
+        [title]="'services.noMatch.title' | translate: { query: query() }"
+        [message]="'services.noMatch.message' | translate"
+      >
+        <button type="button" class="btn btn-secondary" (click)="clearSearch()">
+          {{ 'services.search.clear' | translate }}
+        </button>
+      </app-empty-state>
+    } @else {
+      <p class="visually-hidden" aria-live="polite">
+        {{ 'services.resultCount' | translate: { count: visibleServices().length } }}
+      </p>
+      <ul class="grid">
+        @for (service of visibleServices(); track service.serviceId) {
+          <li class="service-card">
+            <div class="card-media">
+              @if (service.badge) {
+                <span class="badge">{{ service.badge }}</span>
+              }
+              <app-service-icon class="card-icon" [category]="service.category" />
+            </div>
+            <div class="card-body">
+              <div class="card-heading">
+                <h2 class="text-h3 card-title">{{ service.name }}</h2>
+                <p class="card-price">
+                  @if (service.priceFrom) {
+                    {{
+                      'services.card.priceFrom'
+                        | translate
+                          : { price: (service.price | localCurrency: priceDigits(service.price)) }
+                    }}
+                  } @else {
+                    {{ service.price | localCurrency: priceDigits(service.price) }}
+                  }
+                </p>
+              </div>
+              <p class="card-description text-secondary">{{ service.description }}</p>
+              <div class="card-footer">
+                <span class="duration">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="8" />
+                    <path d="M12 8v4l3 2" />
+                  </svg>
+                  {{ 'services.card.minutes' | translate: { count: service.durationMinutes } }}
+                </span>
+                @if (canBook()) {
+                  <a
+                    class="btn btn-primary book"
+                    routerLink="/book"
+                    [queryParams]="{ serviceId: service.serviceId }"
+                    [attr.aria-label]="
+                      'services.card.bookLabel' | translate: { name: service.name }
+                    "
+                  >
+                    {{ 'services.card.book' | translate }}
+                  </a>
+                }
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <p class="tax-note text-small text-secondary">
+    @if (taxNote(); as rates) {
+      {{ 'services.taxNote' | translate: rates }}
+    } @else {
+      {{ 'services.taxNoteNoRates' | translate }}
+    }
+  </p>
+</div>

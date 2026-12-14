@@ -405,5 +405,56 @@
       "add": "Unable to add the holiday. Please try again.",
       "remove": "Unable to remove the holiday. Please try again."
     }
+  },
+  "services": {
+    "page": {
+      "eyebrow": "Services",
+      "title": "Find your cut.",
+      "subtitle": "Browse by category, see the time and price, and book in one tap."
+    },
+    "tabs": {
+      "label": "Service categories",
+      "all": "All",
+      "soon": "Coming soon",
+      "categories": {
+        "HAIRCUT": "Haircuts",
+        "BEARD": "Beard",
+        "SHAVE": "Shaves",
+        "COLOUR": "Colour",
+        "KIDS": "Kids",
+        "PACKAGE": "Packages",
+        "OTHER": "Other"
+      },
+      "previous": "Show previous categories",
+      "next": "Show more categories"
+    },
+    "search": {
+      "label": "Search a service",
+      "placeholder": "Search a service…",
+      "clear": "Clear search"
+    },
+    "loading": "Loading services…",
+    "retry": "Try again",
+    "resultCount": "{{count}} services shown",
+    "empty": {
+      "title": "No services yet",
+      "message": "Our services will be listed here soon."
+    },
+    "comingSoon": {
+      "title": "{{category}}: coming soon",
+      "message": "This category is currently unavailable. Check back soon or browse the other categories."
+    },
+    "noMatch": {
+      "title": "No service matches “{{query}}”",
+      "message": "Try another word or clear the search."
+    },
+    "card": {
+      "priceFrom": "from {{price}}",
+      "minutes": "{{count}} min",
+      "book": "Book",
+      "bookLabel": "Book {{name}}"
+    },
+    "taxNote": "Prices before tax (GST {{gst}}% + QST {{qst}}%).",
+    "taxNoteNoRates": "Prices before tax."
   }
 }

@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { silentErrors } from '../errors/error.interceptor';
 import { environment } from '../../../environments/environment';
 import { BarberService, ServiceRequest } from './catalog.models';
 
@@ -8,6 +9,11 @@ import { BarberService, ServiceRequest } from './catalog.models';
 export class CatalogService {
   private http = inject(HttpClient);
   private baseUrl = `${environment.apiUrl}/services`;
+
+  /** Public: the services customers can book. */
+  getActiveServices(): Observable<BarberService[]> {
+    return this.http.get<BarberService[]>(this.baseUrl, { context: silentErrors() });
+  }
 
   getAllServices(): Observable<BarberService[]> {
     return this.http.get<BarberService[]>(`${this.baseUrl}/all`);
