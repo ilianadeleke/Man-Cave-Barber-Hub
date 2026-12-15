@@ -259,6 +259,14 @@ To test `<app-form-field>` or anything else with projected content, declare a sm
 
 ---
 
+## Switch
+
+An on/off toggle is a checkbox with `class="switch"` and `role="switch"`, inside its `<label>`.
+
+```html
+<label><input type="checkbox" role="switch" class="switch" [checked]="on()" /> Full day</label>
+```
+
 ## Checklist before opening a UI pull request
 
 - [ ] No hex color, `px` spacing or `font-size` in my component CSS that a token already covers

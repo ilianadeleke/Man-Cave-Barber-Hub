@@ -1,0 +1,154 @@
+<div class="backdrop">
+  <div
+    class="dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="time-off-title"
+    (keydown.escape)="cancelled.emit()"
+  >
+    <h2 id="time-off-title" class="text-h2 title">
+      {{ 'availability.timeOff.dialog.title' | translate }}
+    </h2>
+
+    <div class="row">
+      <app-form-field
+        fieldId="time-off-start"
+        [label]="'availability.timeOff.dialog.startDate' | translate"
+      >
+        <input
+          #startInput
+          id="time-off-start"
+          class="input"
+          type="date"
+          [min]="today"
+          [value]="draft().startDate"
+          (input)="change({ startDate: startInput.value })"
+          aria-required="true"
+          [attr.aria-invalid]="invalid('dates') ? true : null"
+          [attr.aria-describedby]="invalid('dates') ? 'time-off-error' : null"
+        />
+      </app-form-field>
+      <app-form-field
+        fieldId="time-off-end"
+        [label]="'availability.timeOff.dialog.endDate' | translate"
+      >
+        <input
+          #endInput
+          id="time-off-end"
+          class="input"
+          type="date"
+          [min]="draft().startDate || today"
+          [value]="draft().endDate"
+          (input)="change({ endDate: endInput.value })"
+          aria-required="true"
+          [attr.aria-invalid]="invalid('dates') ? true : null"
+          [attr.aria-describedby]="invalid('dates') ? 'time-off-error' : null"
+        />
+      </app-form-field>
+    </div>
+
+    <label class="full-day text-small">
+      <input
+        #fullDay
+        type="checkbox"
+        role="switch"
+        class="switch"
+        [checked]="draft().fullDay"
+        (change)="change({ fullDay: fullDay.checked })"
+      />
+      {{ 'availability.timeOff.dialog.fullDay' | translate }}
+    </label>
+
+    @if (!draft().fullDay) {
+      <div class="row">
+        <app-form-field
+          fieldId="time-off-from"
+          [label]="'availability.timeOff.dialog.from' | translate"
+        >
+          <select
+            #fromInput
+            id="time-off-from"
+            class="input"
+            (change)="change({ startTime: fromInput.value })"
+            aria-required="true"
+            [attr.aria-invalid]="invalid('hours') ? true : null"
+            [attr.aria-describedby]="invalid('hours') ? 'time-off-error' : null"
+          >
+            <option value="" disabled [selected]="!draft().startTime">--:--</option>
+            @for (time of timeOptions(draft().startTime); track time) {
+              <option [value]="time" [selected]="time === draft().startTime">{{ time }}</option>
+            }
+          </select>
+        </app-form-field>
+        <app-form-field
+          fieldId="time-off-to"
+          [label]="'availability.timeOff.dialog.to' | translate"
+        >
+          <select
+            #toInput
+            id="time-off-to"
+            class="input"
+            (change)="change({ endTime: toInput.value })"
+            aria-required="true"
+            [attr.aria-invalid]="invalid('hours') ? true : null"
+            [attr.aria-describedby]="invalid('hours') ? 'time-off-error' : null"
+          >
+            <option value="" disabled [selected]="!draft().endTime">--:--</option>
+            @for (time of timeOptions(draft().endTime); track time) {
+              <option [value]="time" [selected]="time === draft().endTime">{{ time }}</option>
+            }
+          </select>
+        </app-form-field>
+      </div>
+    }
+
+    <app-form-field
+      fieldId="time-off-reason"
+      [label]="'availability.timeOff.dialog.reason' | translate"
+    >
+      <input
+        #reasonInput
+        id="time-off-reason"
+        class="input"
+        type="text"
+        maxlength="255"
+        [placeholder]="'availability.timeOff.dialog.reasonPlaceholder' | translate"
+        [value]="draft().reason"
+        (input)="change({ reason: reasonInput.value })"
+      />
+    </app-form-field>
+
+    @if (warning(); as count) {
+      <p class="warning text-small" role="alert">
+        {{
+          (count === 1
+            ? 'availability.timeOff.dialog.warningOne'
+            : 'availability.timeOff.dialog.warningOther'
+          ) | translate: { count }
+        }}
+      </p>
+    }
+
+    @if (error(); as message) {
+      <p id="time-off-error" class="form-error text-small" role="alert">
+        {{ message.text ?? (message.key ?? '' | translate) }}
+      </p>
+    }
+
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" (click)="cancelled.emit()">
+        {{ 'common.cancel' | translate }}
+      </button>
+      <button type="button" class="btn btn-primary" [disabled]="submitting()" (click)="submit()">
+        {{
+          (submitting()
+            ? 'common.saving'
+            : warning() !== null
+              ? 'availability.timeOff.dialog.addAnyway'
+              : 'availability.timeOff.dialog.add'
+          ) | translate
+        }}
+      </button>
+    </div>
+  </div>
+</div>

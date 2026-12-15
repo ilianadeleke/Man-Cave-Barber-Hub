@@ -53,6 +53,12 @@ public class SecurityConfig {
                 .pathMatchers("/api/v1/shop-hours", "/api/v1/shop-hours/**").hasRole(ADMIN)
                 .pathMatchers("/api/v1/invoices/settings", "/api/v1/invoices/settings/**").hasRole(ADMIN)
 
+                .pathMatchers("/api/v1/barbers/me/availability", "/api/v1/barbers/me/availability/**",
+                        "/api/v1/barbers/me/time-off", "/api/v1/barbers/me/time-off/**").hasRole("BARBER")
+                .pathMatchers(HttpMethod.GET, "/api/v1/barbers/*/availability").hasAnyRole(CUSTOMER, "BARBER", ADMIN)
+                .pathMatchers("/api/v1/barbers/*/availability", "/api/v1/barbers/*/time-off",
+                        "/api/v1/barbers/*/time-off/*").hasRole(ADMIN)
+
                 .pathMatchers(HttpMethod.POST, "/api/v1/barbers", "/api/v1/barbers/**").hasRole(ADMIN)
                 .pathMatchers(HttpMethod.GET, "/api/v1/barbers/active").hasAnyRole(CUSTOMER, "BARBER", ADMIN)
                 .pathMatchers(HttpMethod.GET, "/api/v1/barbers", "/api/v1/barbers/**").hasRole(ADMIN)

@@ -174,3 +174,18 @@ curl -X POST http://localhost:8080/api/v1/services \
 ```
 
 The admin page is `/admin/services` in the frontend (Services and Pricing in the admin side nav). The Auth0 user needs the `ADMIN` role (User Management > Roles).
+
+### Barber availability (MCBH-26)
+
+| Endpoint | Who | What it does |
+|---|---|---|
+| `GET /api/v1/barbers/{barberId}/availability` | any logged-in role | a barber's 7 weekly days and upcoming time off |
+| `GET`, `PUT /api/v1/barbers/me/availability` | `BARBER` | read or replace the logged-in barber's week (400 if outside the shop hours) |
+| `PUT /api/v1/barbers/{barberId}/availability` | `ADMIN` | replace any barber's week |
+| `POST /api/v1/barbers/me/time-off`, `DELETE /api/v1/barbers/me/time-off/{timeOffId}` | `BARBER` | add or remove the logged-in barber's time off |
+| `POST /api/v1/barbers/{barberId}/time-off`, `DELETE /api/v1/barbers/{barberId}/time-off/{timeOffId}` | `ADMIN` | add or remove any barber's time off |
+| `POST /api/v1/barbers/me/availability/check`, `POST /api/v1/barbers/me/time-off/check` | `BARBER` | how many booked appointments a change would remove (always 0 until CUST-04) |
+
+"Me" is the barber whose email matches the token's `https://mancave-barberhub/email` claim. The shop hours come
+from appointments-service (`APPOINTMENTS_SERVICE_URL`). The booked-appointment check is `AppointmentConflictChecker`;
+replace `NoAppointmentConflictChecker` when CUST-04 lands.

@@ -21,7 +21,8 @@ import java.util.UUID;
                 "CUSTOMERS_SERVICE_URL=http://localhost:1",
                 "APPOINTMENTS_SERVICE_URL=http://localhost:1",
                 "CATALOG_SERVICE_URL=http://localhost:1",
-                "BILLING_SERVICE_URL=http://localhost:1"
+                "BILLING_SERVICE_URL=http://localhost:1",
+                "BARBERS_SERVICE_URL=http://localhost:1"
         })
 // Forwarding to a closed port is slow on Windows (~2 s per retry), so allow more than the 5 s default.
 @AutoConfigureWebTestClient(timeout = "30s")
@@ -209,6 +210,59 @@ class SecurityConfigTest {
         webTestClient.mutateWith(user("BARBER", true)).get().uri("/api/v1/barbers")
                 .exchange().expectStatus().isForbidden();
     }
+
+    @Test
+    void myAvailability_asBarber_isRouted() {
+        for (String path : new String[]{"/api/v1/barbers/me/availability", "/api/v1/barbers/me/time-off"}) {
+            webTestClient.mutateWith(user("BARBER", true)).get().uri(path)
+                    .exchange().expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+        }
+        webTestClient.mutateWith(user("BARBER", true)).post().uri("/api/v1/barbers/me/time-off")
+                .exchange().expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
+    @Test
+    void myAvailability_asCustomerOrAdmin_isForbidden() {
+        for (String role : new String[]{"CUSTOMER", "ADMIN"}) {
+            webTestClient.mutateWith(user(role, true)).put().uri("/api/v1/barbers/me/availability")
+                    .exchange().expectStatus().isForbidden();
+        }
+    }
+
+    @Test
+    void myAvailability_withoutToken_isUnauthorized() {
+        webTestClient.get().uri("/api/v1/barbers/me/availability").exchange().expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void barberAvailabilityRead_asAnyRole_isRouted() {
+        for (String role : new String[]{"CUSTOMER", "BARBER", "ADMIN"}) {
+            webTestClient.mutateWith(user(role, true)).get()
+                    .uri("/api/v1/barbers/" + UUID.randomUUID() + "/availability")
+                    .exchange().expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+        }
+    }
+
+    @Test
+    void otherBarbersAvailabilityWrites_asBarber_areForbidden() {
+        String barber = "/api/v1/barbers/" + UUID.randomUUID();
+        webTestClient.mutateWith(user("BARBER", true)).put().uri(barber + "/availability")
+                .exchange().expectStatus().isForbidden();
+        webTestClient.mutateWith(user("BARBER", true)).post().uri(barber + "/time-off")
+                .exchange().expectStatus().isForbidden();
+        webTestClient.mutateWith(user("BARBER", true)).delete().uri(barber + "/time-off/" + UUID.randomUUID())
+                .exchange().expectStatus().isForbidden();
+    }
+
+    @Test
+    void otherBarbersAvailabilityWrites_asAdmin_areRouted() {
+        String barber = "/api/v1/barbers/" + UUID.randomUUID();
+        webTestClient.mutateWith(user("ADMIN", true)).put().uri(barber + "/availability")
+                .exchange().expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+        webTestClient.mutateWith(user("ADMIN", true)).delete().uri(barber + "/time-off/" + UUID.randomUUID())
+                .exchange().expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
     @Test
     void shopHoursRead_isPublicAndRouted() {
         webTestClient.get().uri("/api/v1/shop-hours").exchange().expectStatus().isEqualTo(503);
