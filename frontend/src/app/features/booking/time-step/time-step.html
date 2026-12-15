@@ -76,27 +76,29 @@
           </div>
         }
       </fieldset>
+
+      @if (selected(); as slot) {
+        @if (response(); as details) {
+          <p class="summary" role="status">
+            {{
+              'booking.summary'
+              |   translate
+                  : {
+                      service: details.serviceName,
+                      barber: slot.barberName,
+                      date: day,
+                      time: displayDate(date(), slot.startTime) | localDate: 'shortTime',
+                      minutes: details.durationMinutes,
+                    }
+            }}
+          </p>
+        }
+      }
+      <button type="button" class="btn btn-primary" [disabled]="!selected()" (click)="continue()">
+        {{ 'booking.continue' | translate }}
+      </button>
     }
 
-    @if (selected(); as slot) {
-      @if (response(); as details) {
-        <p class="summary" role="status">
-          {{
-            'booking.summary'
-              | translate
-                : {
-                    service: details.serviceName,
-                    barber: slot.barberName,
-                    date: day,
-                    time: displayDate(date(), slot.startTime) | localDate: 'shortTime',
-                    minutes: details.durationMinutes,
-                  }
-          }}
-        </p>
-      }
-    }
-    <button type="button" class="btn btn-primary" [disabled]="!selected()" (click)="continue()">
-      {{ 'booking.continue' | translate }}
-    </button>
+    
   }
 }
