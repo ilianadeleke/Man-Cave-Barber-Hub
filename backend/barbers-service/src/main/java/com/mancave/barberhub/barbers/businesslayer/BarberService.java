@@ -2,10 +2,12 @@
 package com.mancave.barberhub.barbers.businesslayer;
 
 import com.mancave.barberhub.barbers.dataaccesslayer.Barber;
+import com.mancave.barberhub.barbers.presentationlayer.ActiveBarberDTO;
 import com.mancave.barberhub.barbers.presentationlayer.EmployeeFormDTO;
 import com.mancave.barberhub.barbers.presentationlayer.BarberResponseDTO;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface BarberService {
 
@@ -15,6 +17,5 @@ public interface BarberService {
 
     List<BarberResponseDTO> getAllBarbers();
 
-    List<com.mancave.barberhub.barbers.presentationlayer.ActiveBarberDTO> getActiveBarbers();
-
+    List<ActiveBarberDTO> getActiveBarbers(UUID serviceId);
 }

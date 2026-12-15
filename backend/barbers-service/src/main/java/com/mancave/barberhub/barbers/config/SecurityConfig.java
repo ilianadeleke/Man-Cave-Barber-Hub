@@ -57,7 +57,7 @@ public class SecurityConfig {
                         .hasRole("ADMIN")
 
                         .requestMatchers(HttpMethod.GET, "/api/v1/barbers/active")
-                        .hasAnyRole("CUSTOMER", "BARBER", "ADMIN")
+                        .permitAll()
 
                         .requestMatchers(
                                 "/api/v1/barbers/me/availability",

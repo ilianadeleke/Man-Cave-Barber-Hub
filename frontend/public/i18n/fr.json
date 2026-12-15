@@ -561,6 +561,7 @@
       }
     }
   },
+
   "services": {
     "page": {
       "eyebrow": "Services",
@@ -611,5 +612,22 @@
     },
     "taxNote": "Prix avant taxes (TPS {{gst}} % + TVQ {{qst}} %).",
     "taxNoteNoRates": "Prix avant taxes."
+  },
+  "barbers": {
+    "title": "Nos barbiers",
+    "subtitle": "Découvrez l'équipe et choisissez votre barbier.",
+    "loadError": "Impossible de charger les barbiers. Veuillez réessayer.",
+    "empty": "Aucun barbier à afficher pour le moment.",
+    "bookCta": "Prendre rendez-vous",
+    "retry": "Réessayer"
+  },
+  "booking": {
+    "chooseBarber": "Choisissez votre barbier",
+    "noPreference": "Aucune préférence",
+    "noPreferenceHint": "Premier barbier disponible",
+    "noBarberForService": "Aucun barbier n'offre ce service pour le moment.",
+    "noService": "Choisissez d'abord un service",
+    "pickService": "Voir les services",
+    "continue": "Continuer"
   }
 }
