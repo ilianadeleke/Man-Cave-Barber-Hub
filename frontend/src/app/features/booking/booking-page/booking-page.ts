@@ -37,8 +37,14 @@ export class BookingPage implements OnInit {
       return;
     }
     this.api.getActiveBarbers(this.serviceId()!).subscribe({
-      next: (barbers) => { this.barbers.set(barbers); this.loading.set(false); },
-      error: () => { this.failed.set(true); this.loading.set(false); },
+      next: (barbers) => {
+        this.barbers.set(barbers);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.failed.set(true);
+        this.loading.set(false);
+      },
     });
   }
 

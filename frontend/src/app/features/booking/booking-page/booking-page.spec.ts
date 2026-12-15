@@ -7,8 +7,12 @@ import { ActiveBarber, EmployeeApiClient } from '../../employees/services/employ
 import { BookingPage } from './booking-page';
 
 const leo: ActiveBarber = {
-  barberId: 'b-1', firstName: 'Leo', lastName: 'Tremblay',
-  bio: 'Fades and beard work', profilePhotoUrl: null, serviceIds: ['s-1'],
+  barberId: 'b-1',
+  firstName: 'Leo',
+  lastName: 'Tremblay',
+  bio: 'Fades and beard work',
+  profilePhotoUrl: null,
+  serviceIds: ['s-1'],
 };
 
 describe('BookingPage', () => {

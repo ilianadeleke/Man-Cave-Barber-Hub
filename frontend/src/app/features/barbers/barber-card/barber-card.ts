@@ -9,8 +9,10 @@ import { ActiveBarber } from '../../employees/services/employee-api-client';
 export class BarberCard {
   readonly barber = input.required<ActiveBarber>();
 
-  protected readonly fullName = computed(() => `${this.barber().firstName} ${this.barber().lastName}`);
-  protected readonly initials = computed(
-    () => `${this.barber().firstName[0] ?? ''}${this.barber().lastName[0] ?? ''}`.toUpperCase(),
+  protected readonly fullName = computed(
+    () => `${this.barber().firstName} ${this.barber().lastName}`,
+  );
+  protected readonly initials = computed(() =>
+    `${this.barber().firstName[0] ?? ''}${this.barber().lastName[0] ?? ''}`.toUpperCase(),
   );
 }

@@ -1,5 +1,8 @@
 <section class="page">
-  <app-section-heading [title]="'barbers.title' | translate" [subtitle]="'barbers.subtitle' | translate" />
+  <app-section-heading
+    [title]="'barbers.title' | translate"
+    [subtitle]="'barbers.subtitle' | translate"
+  />
 
   @if (loading()) {
     <app-loading-state [label]="'common.loading' | translate" />
@@ -10,7 +13,9 @@
   } @else {
     <ul class="grid">
       @for (barber of barbers(); track barber.barberId) {
-        <li><app-card><app-barber-card [barber]="barber" /></app-card></li>
+        <li>
+          <app-card><app-barber-card [barber]="barber" /></app-card>
+        </li>
       }
     </ul>
     <a class="btn btn-primary book" routerLink="/book">{{ 'barbers.bookCta' | translate }}</a>

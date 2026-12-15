@@ -1,5 +1,8 @@
 <section class="page">
-  <app-section-heading [title]="'titles.book' | translate" [subtitle]="'booking.chooseBarber' | translate" />
+  <app-section-heading
+    [title]="'titles.book' | translate"
+    [subtitle]="'booking.chooseBarber' | translate"
+  />
 
   @if (!serviceId()) {
     <app-empty-state [title]="'booking.noService' | translate">
@@ -14,16 +17,26 @@
       <legend class="visually-hidden">{{ 'booking.chooseBarber' | translate }}</legend>
 
       <label class="choice" [class.checked]="selected() === NO_PREFERENCE">
-        <input type="radio" name="barber" [value]="NO_PREFERENCE"
-               [checked]="selected() === NO_PREFERENCE" (change)="select(NO_PREFERENCE)" />
+        <input
+          type="radio"
+          name="barber"
+          [value]="NO_PREFERENCE"
+          [checked]="selected() === NO_PREFERENCE"
+          (change)="select(NO_PREFERENCE)"
+        />
         <span class="text-h3">{{ 'booking.noPreference' | translate }}</span>
         <span class="text-small text-secondary">{{ 'booking.noPreferenceHint' | translate }}</span>
       </label>
 
       @for (barber of barbers(); track barber.barberId) {
         <label class="choice" [class.checked]="selected() === barber.barberId">
-          <input type="radio" name="barber" [value]="barber.barberId"
-                 [checked]="selected() === barber.barberId" (change)="select(barber.barberId)" />
+          <input
+            type="radio"
+            name="barber"
+            [value]="barber.barberId"
+            [checked]="selected() === barber.barberId"
+            (change)="select(barber.barberId)"
+          />
           <app-barber-card [barber]="barber" />
         </label>
       }

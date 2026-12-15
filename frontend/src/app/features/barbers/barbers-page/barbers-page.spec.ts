@@ -15,10 +15,25 @@ describe('BarbersPage', () => {
         {
           provide: EmployeeApiClient,
           useValue: {
-            getActiveBarbers: () => of([
-              { barberId: 'b-1', firstName: 'Leo', lastName: 'Tremblay', bio: 'Fades', profilePhotoUrl: null, serviceIds: [] },
-              { barberId: 'b-2', firstName: 'Sam', lastName: 'Roy', bio: null, profilePhotoUrl: 'https://example.com/sam.jpg', serviceIds: [] },
-            ]),
+            getActiveBarbers: () =>
+              of([
+                {
+                  barberId: 'b-1',
+                  firstName: 'Leo',
+                  lastName: 'Tremblay',
+                  bio: 'Fades',
+                  profilePhotoUrl: null,
+                  serviceIds: [],
+                },
+                {
+                  barberId: 'b-2',
+                  firstName: 'Sam',
+                  lastName: 'Roy',
+                  bio: null,
+                  profilePhotoUrl: 'https://example.com/sam.jpg',
+                  serviceIds: [],
+                },
+              ]),
           },
         },
       ],
