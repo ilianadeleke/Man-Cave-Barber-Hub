@@ -32,6 +32,7 @@ Use them with `var(--name)` in any CSS file.
 | `--bg-header`          | `#111110`                             | Header and footer background                    |
 | `--bg-surface`         | `#ffffff`                             | Cards, inputs, dialogs                          |
 | `--bg-muted`           | `#e8e5de`                             | Disabled buttons and inputs, skeleton bars      |
+| `--bg-page`            | `#f6f4ef`                             | Page background behind cards (Figma `bg/page`)  |
 | `--text-primary`       | `#111110`                             | Normal text                                     |
 | `--text-secondary`     | `#57544e`                             | Subtitles, descriptions, hints, placeholders    |
 | `--text-on-dark`       | `#ffffff`                             | Text on the header, footer or a dark background |

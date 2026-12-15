@@ -154,8 +154,22 @@ class SecurityConfigTest {
     }
 
     @Test
+    void taxRates_withoutToken_isAllowed() {
+        webTestClient.get().uri("/api/v1/invoices/tax-rates")
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
+    @Test
     void listServices_withoutToken_isAllowed() {
         webTestClient.get().uri("/api/v1/services")
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
+    @Test
+    void getOneService_withoutToken_isAllowed() {
+        webTestClient.get().uri("/api/v1/services/" + UUID.randomUUID())
                 .exchange()
                 .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
     }
@@ -211,6 +225,7 @@ class SecurityConfigTest {
                 .exchange().expectStatus().isForbidden();
     }
 
+
     @Test
     void myAvailability_asBarber_isRouted() {
         for (String path : new String[]{"/api/v1/barbers/me/availability", "/api/v1/barbers/me/time-off"}) {
@@ -262,7 +277,6 @@ class SecurityConfigTest {
         webTestClient.mutateWith(user("ADMIN", true)).delete().uri(barber + "/time-off/" + UUID.randomUUID())
                 .exchange().expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
     }
-
     @Test
     void shopHoursRead_isPublicAndRouted() {
         webTestClient.get().uri("/api/v1/shop-hours").exchange().expectStatus().isEqualTo(503);

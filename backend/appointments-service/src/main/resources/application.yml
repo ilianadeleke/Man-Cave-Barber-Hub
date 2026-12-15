@@ -29,6 +29,10 @@ spring:
   messages:
     fallback-to-system-locale: false
 
+app:
+  security:
+    enabled: ${SECURITY_ENABLED:true}
+
 logging:
   level:
     com.mancave.barberhub: DEBUG

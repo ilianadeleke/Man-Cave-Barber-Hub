@@ -93,7 +93,11 @@ describe('ServiceFormDialog', () => {
 
     await submit();
 
-    expect(catalog.addService).toHaveBeenCalledWith(validForm);
+    expect(catalog.addService).toHaveBeenCalledWith({
+      ...validForm,
+      badge: null,
+      priceFrom: false,
+    });
     expect(saved).toHaveBeenCalledWith(created);
   });
 
@@ -107,6 +111,8 @@ describe('ServiceFormDialog', () => {
       price: 50,
       durationMinutes: 60,
       active: true,
+      badge: '',
+      priceFrom: false,
     });
     catalog.updateService.mockReturnValue(of({ ...haircutAndBeard, price: 55, active: false }));
 
@@ -119,7 +125,32 @@ describe('ServiceFormDialog', () => {
       price: 55,
       durationMinutes: 60,
       active: false,
+      badge: null,
+      priceFrom: false,
     });
+  });
+
+  it('sends the trimmed badge and the starting price', async () => {
+    await open(null);
+    catalog.addService.mockReturnValue(of({ ...validForm, serviceId: 's-9' }));
+
+    fixture.componentInstance.form.patchValue({ badge: '  Popular ', priceFrom: true });
+    await submit();
+
+    expect(catalog.addService).toHaveBeenCalledWith({
+      ...validForm,
+      badge: 'Popular',
+      priceFrom: true,
+    });
+  });
+
+  it('refuses a badge longer than 20 characters', async () => {
+    await open(null);
+
+    await submit({ ...validForm, badge: 'x'.repeat(21) } as Partial<typeof validForm>);
+
+    expect(catalog.addService).not.toHaveBeenCalled();
+    expect(page.querySelector('#service-badge-error')).not.toBeNull();
   });
 
   it('shows the backend message under the field it is about', async () => {
