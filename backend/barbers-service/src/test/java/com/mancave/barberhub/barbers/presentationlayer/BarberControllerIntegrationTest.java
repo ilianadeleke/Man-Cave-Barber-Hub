@@ -278,4 +278,42 @@ class BarberControllerIntegrationTest {
                         "$[?(@.email == 'booking@example.com')]"
                 ).isNotEmpty());
     }
+
+    @Test
+    @WithAnonymousUser
+    void activeList_isPublic_andFiltersByService() throws Exception {
+        mockMvc.perform(post(BASE_URL).with(user("admin").roles("ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON).content(employeeJson("filter@example.com")))
+                .andExpect(status().isCreated());
+        entityManager.flush();
+
+        mockMvc.perform(get(BASE_URL + "/active").param("serviceId", "37b8f97a-0000-4000-8000-000000000001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].email").doesNotExist())
+                .andExpect(jsonPath("$[0].phoneNumber").doesNotExist());
+
+        mockMvc.perform(get(BASE_URL + "/active").param("serviceId", "37b8f97a-0000-4000-8000-000000000099"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+
+        mockMvc.perform(get(BASE_URL + "/active").param("serviceId", "not-a-uuid"))
+                .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    void activeList_isSortedByFirstName() throws Exception {
+        for (String[] barber : new String[][] {{"Zoe", "zoe@example.com"}, {"Adam", "adam@example.com"}}) {
+            mockMvc.perform(post(BASE_URL)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(employeeJson(barber[1]).replace("\"Leo\"", "\"" + barber[0] + "\"")))
+                    .andExpect(status().isCreated());
+        }
+        entityManager.flush();
+
+        mockMvc.perform(get(BASE_URL + "/active"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].firstName").value("Adam"))
+                .andExpect(jsonPath("$[1].firstName").value("Zoe"));
+    }
 }
