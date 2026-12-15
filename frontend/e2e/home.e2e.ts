@@ -20,6 +20,25 @@ const services = [
   service({ serviceId: 'colour', name: 'Colour', category: 'COLOUR', price: 60, priceFrom: true }),
 ];
 
+const barbers = [
+  {
+    barberId: 'sofia',
+    firstName: 'Sofia',
+    lastName: 'Reyes',
+    bio: 'Scissor cuts and longer styles.',
+    profilePhotoUrl: null,
+    serviceIds: ['scissors', 'haircut'],
+  },
+  {
+    barberId: 'marcus',
+    firstName: 'Marcus',
+    lastName: 'Bell',
+    bio: null,
+    profilePhotoUrl: null,
+    serviceIds: ['beard'],
+  },
+];
+
 const day = (dayOfWeek: number, openTime: string | null, closeTime: string | null) => ({
   dayOfWeek,
   openTime,
@@ -39,6 +58,7 @@ const schedule = {
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/services', (route) => route.fulfill({ json: services }));
   await page.route('**/api/v1/shop-hours', (route) => route.fulfill({ json: schedule }));
+  await page.route('**/api/v1/barbers/active', (route) => route.fulfill({ json: barbers }));
 });
 
 test('a visitor sees the shop, its services and hours, and Book now leads to log in', async ({
@@ -65,8 +85,16 @@ test('a visitor sees the shop, its services and hours, and Book now leads to log
     'tel:+15146042040',
   );
 
-  await expect(page.locator('app-home-barbers .card')).toHaveCount(3);
-  await expect(page.locator('.soon')).toHaveCount(2);
+  const team = page.locator('app-home-barbers .card');
+  await expect(team).toHaveCount(2);
+  await expect(team.first()).toContainText('Marcus');
+  await expect(team.last()).toContainText('Scissor cuts and longer styles.');
+  await expect(team.last()).toContainText('Scissors cut');
+  await expect(page.getByRole('link', { name: 'Meet the whole team' })).toHaveAttribute(
+    'href',
+    '/barbers',
+  );
+  await expect(page.locator('.soon')).toHaveCount(1);
 
   await page.locator('app-home-hero').getByRole('link', { name: 'Book now' }).click();
   await expect(page).toHaveURL(/\/login$/);
