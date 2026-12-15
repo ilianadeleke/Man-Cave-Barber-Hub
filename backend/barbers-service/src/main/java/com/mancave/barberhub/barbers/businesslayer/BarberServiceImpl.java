@@ -89,9 +89,11 @@ public class BarberServiceImpl implements BarberService {
     @Transactional(readOnly = true)
     public List<ActiveBarberDTO> getActiveBarbers(UUID serviceId) {
         List<Barber> barbers = serviceId == null
-                ? barberRepository.findAllByBarberStatus(BarberStatusEnum.ACTIVE)
-                : barberRepository.findAllByBarberStatusAndServiceIdsContaining(BarberStatusEnum.ACTIVE, serviceId);
-        return barbers.stream().map(ActiveBarberDTO::from).toList();    }
+                ? barberRepository.findAllByBarberStatusOrderByFirstNameAscLastNameAsc(BarberStatusEnum.ACTIVE)
+                : barberRepository.findAllByBarberStatusAndServiceIdsContainingOrderByFirstNameAscLastNameAsc(
+                        BarberStatusEnum.ACTIVE, serviceId);
+        return barbers.stream().map(ActiveBarberDTO::from).toList();
+    }
 
     private void validateEmployee(EmployeeFormDTO employeeForm) {
 

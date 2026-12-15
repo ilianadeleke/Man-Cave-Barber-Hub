@@ -20,11 +20,11 @@ public interface BarberRepository
             String email
     );
 
-    List<Barber> findAllByBarberStatus(
+    List<Barber> findAllByBarberStatusOrderByFirstNameAscLastNameAsc(
             BarberStatusEnum barberStatus
     );
 
-    List<Barber> findAllByBarberStatusAndServiceIdsContaining(
+    List<Barber> findAllByBarberStatusAndServiceIdsContainingOrderByFirstNameAscLastNameAsc(
             BarberStatusEnum barberStatus,
             UUID serviceId
     );

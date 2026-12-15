@@ -287,16 +287,16 @@ class BarberServiceImplTest {
     @Test
     void activeBarbers_withService_usesTheFilteredQuery() {
         UUID haircut = UUID.randomUUID();
-        when(barberRepository.findAllByBarberStatusAndServiceIdsContaining(BarberStatusEnum.ACTIVE, haircut))
+        when(barberRepository.findAllByBarberStatusAndServiceIdsContainingOrderByFirstNameAscLastNameAsc(BarberStatusEnum.ACTIVE, haircut))
                 .thenReturn(List.of(activeBarber()));
 
         assertThat(barberService.getActiveBarbers(haircut)).hasSize(1);
-        verify(barberRepository, never()).findAllByBarberStatus(any());
+        verify(barberRepository, never()).findAllByBarberStatusOrderByFirstNameAscLastNameAsc(any());
     }
 
     @Test
     void activeBarbers_withoutService_returnsAllActive() {
-        when(barberRepository.findAllByBarberStatus(BarberStatusEnum.ACTIVE)).thenReturn(List.of(activeBarber()));
+        when(barberRepository.findAllByBarberStatusOrderByFirstNameAscLastNameAsc(BarberStatusEnum.ACTIVE)).thenReturn(List.of(activeBarber()));
         assertThat(barberService.getActiveBarbers(null)).hasSize(1);
     }
     private Barber activeBarber() {

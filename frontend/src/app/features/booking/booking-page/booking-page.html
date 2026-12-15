@@ -12,6 +12,9 @@
     <app-loading-state [label]="'common.loading' | translate" />
   } @else if (failed()) {
     <p class="form-error" role="alert">{{ 'barbers.loadError' | translate }}</p>
+    <button type="button" class="btn btn-secondary retry" (click)="retry()">
+      {{ 'barbers.retry' | translate }}
+    </button>
   } @else {
     <fieldset class="choices">
       <legend class="visually-hidden">{{ 'booking.chooseBarber' | translate }}</legend>

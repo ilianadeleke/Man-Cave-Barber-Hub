@@ -462,7 +462,8 @@
     "subtitle": "Découvrez l'équipe et choisissez votre barbier.",
     "loadError": "Impossible de charger les barbiers. Veuillez réessayer.",
     "empty": "Aucun barbier à afficher pour le moment.",
-    "bookCta": "Prendre rendez-vous"
+    "bookCta": "Prendre rendez-vous",
+    "retry": "Réessayer"
   },
   "booking": {
     "chooseBarber": "Choisissez votre barbier",

@@ -6,8 +6,8 @@
   text-align: center;
 }
 .photo {
-  width: 120px;
-  height: 120px;
+  width: var(--avatar-size-lg);
+  height: var(--avatar-size-lg);
   border-radius: 50%;
   object-fit: cover;
 }

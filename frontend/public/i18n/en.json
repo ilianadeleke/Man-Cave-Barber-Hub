@@ -462,7 +462,8 @@
     "subtitle": "Meet the team and pick the barber you want.",
     "loadError": "We couldn't load the barbers. Please try again.",
     "empty": "No barbers to show yet.",
-    "bookCta": "Book an appointment"
+    "bookCta": "Book an appointment",
+    "retry": "Try again"
   },
   "booking": {
     "chooseBarber": "Choose your barber",

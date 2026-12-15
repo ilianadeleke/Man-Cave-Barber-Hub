@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { EmployeeFormDTO } from '../models/employee-form.dto';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { BarberResponseDTO } from '../models/barber-response.dto';
+import { silentErrors } from '../../../core/errors/error.interceptor';
 
 export interface CatalogServiceOption {
   serviceId: string;
@@ -37,7 +38,11 @@ export class EmployeeApiClient {
 
   getActiveBarbers(serviceId?: string): Observable<ActiveBarber[]> {
     const params = serviceId ? new HttpParams().set('serviceId', serviceId) : undefined;
-    return this.http.get<ActiveBarber[]>(`${this.baseUrl}/active`, { params });
+    // Silent: the pages show their own message and a Try again button, so no global toast or error page.
+    return this.http.get<ActiveBarber[]>(`${this.baseUrl}/active`, {
+      params,
+      context: silentErrors(),
+    });
   }
   addBarber(employee: EmployeeFormDTO): Observable<BarberResponseDTO> {
     return this.http.post<BarberResponseDTO>(this.baseUrl, employee);
