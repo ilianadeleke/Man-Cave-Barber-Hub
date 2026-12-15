@@ -10,7 +10,7 @@ export const roleGuard: CanActivateFn = (route, routerState) => {
   const authorization = inject(AuthorizationService);
   const errorPages = inject(ErrorPageService);
 
-  const segments = (route.pathFromRoot ?? [route])
+  const segments = route.pathFromRoot
     .map((item) => item.routeConfig?.path)
     .filter((segment): segment is string => !!segment);
 

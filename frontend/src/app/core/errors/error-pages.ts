@@ -13,9 +13,9 @@ export const ERROR_PAGE_PATHS: Readonly<Record<ErrorPage, string>> = Object.free
 });
 
 export interface ErrorPageContext {
-  // The page the user was on (or going to) when the error happened. 
+  // The page the user was on (or going to) when the error happened.
   returnUrl: string;
-  // Only for Access denied from the role guard: who the page is for. 
+  // Only for Access denied from the role guard: who the page is for.
   requiredRole: UserRole | null;
 }
 
@@ -24,7 +24,6 @@ const ERROR_PATHS = new Set(Object.values(ERROR_PAGE_PATHS));
 function pathOf(url: string): string {
   return url.split(/[?#]/)[0];
 }
-
 
 @Injectable({ providedIn: 'root' })
 export class ErrorPageService {
