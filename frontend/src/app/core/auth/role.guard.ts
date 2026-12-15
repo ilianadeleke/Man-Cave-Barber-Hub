@@ -10,7 +10,8 @@ export const roleGuard: CanActivateFn = (route, routerState) => {
   const authorization = inject(AuthorizationService);
   const errorPages = inject(ErrorPageService);
 
-  const segments = route.pathFromRoot
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+  const segments = (route.pathFromRoot ?? [route])
     .map((item) => item.routeConfig?.path)
     .filter((segment): segment is string => !!segment);
 
