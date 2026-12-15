@@ -27,6 +27,7 @@ public class BarberService {
     static final int MAX_DESCRIPTION_LENGTH = 255;
     static final int PRICE_INTEGER_DIGITS = 6;
     static final int PRICE_FRACTION_DIGITS = 2;
+    static final int MAX_BADGE_LENGTH = 20;
 
     @Id
     @Column(name = "service_id", nullable = false, updatable = false)
@@ -52,6 +53,12 @@ public class BarberService {
     @Column(name = "is_active", nullable = false)
     private boolean active;
 
+    @Column(name = "badge", length = MAX_BADGE_LENGTH)
+    private String badge;
+
+    @Column(name = "price_from", nullable = false)
+    private boolean priceFrom;
+
     public static BarberService create(String name, String description, ServiceCategoryEnum category,
                                        Integer durationMinutes, BigDecimal price, boolean active) {
         BarberService service = new BarberService();
@@ -76,6 +83,18 @@ public class BarberService {
         this.durationMinutes = checkedDuration;
         this.price = checkedPrice;
         this.active = active;
+    }
+
+    public void updateDisplay(String badge, boolean priceFrom) {
+        String checkedBadge = null;
+        if (badge != null && !badge.isBlank()) {
+            checkedBadge = badge.trim();
+            if (checkedBadge.length() > MAX_BADGE_LENGTH) {
+                throw new InvalidInputException("validation.badge.size");
+            }
+        }
+        this.badge = checkedBadge;
+        this.priceFrom = priceFrom;
     }
 
     public void deactivate() {

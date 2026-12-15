@@ -23,6 +23,7 @@ import {
 import {
   BarberService,
   CATEGORY_LABELS,
+  SERVICE_BADGE_MAX_LENGTH,
   SERVICE_CATEGORIES,
   SERVICE_DESCRIPTION_MAX_LENGTH,
   SERVICE_NAME_MAX_LENGTH,
@@ -62,6 +63,8 @@ export class ServiceFormDialog implements OnInit {
     price: [null as number | null, [Validators.required, AppValidators.price]],
     durationMinutes: [null as number | null, [Validators.required, positive, wholeNumber]],
     active: [true],
+    badge: ['', Validators.maxLength(SERVICE_BADGE_MAX_LENGTH)],
+    priceFrom: [false],
   });
 
   readonly submitting = signal(false);
@@ -90,6 +93,8 @@ export class ServiceFormDialog implements OnInit {
         price: service.price,
         durationMinutes: service.durationMinutes,
         active: service.active,
+        badge: service.badge ?? '',
+        priceFrom: service.priceFrom ?? false,
       });
     }
   }
@@ -128,6 +133,8 @@ export class ServiceFormDialog implements OnInit {
       price: Number(value.price),
       durationMinutes: Number(value.durationMinutes),
       active: value.active,
+      badge: value.badge.trim() || null,
+      priceFrom: value.priceFrom,
     };
   }
 }

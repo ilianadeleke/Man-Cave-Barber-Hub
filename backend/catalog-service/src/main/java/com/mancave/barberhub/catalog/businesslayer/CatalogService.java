@@ -1,5 +1,6 @@
 package com.mancave.barberhub.catalog.businesslayer;
 
+import com.mancave.barberhub.catalog.dataaccesslayer.ServiceCategoryEnum;
 import com.mancave.barberhub.catalog.presentationlayer.ServiceRequestModel;
 import com.mancave.barberhub.catalog.presentationlayer.ServiceResponseModel;
 
@@ -8,7 +9,10 @@ import java.util.UUID;
 
 public interface CatalogService {
 
-    List<ServiceResponseModel> getActiveServices();
+    List<ServiceResponseModel> getActiveServices(ServiceCategoryEnum category);
+
+    ServiceResponseModel getActiveService(UUID serviceId);
+
     List<ServiceResponseModel> getAllServices();
     ServiceResponseModel addService(ServiceRequestModel request);
     ServiceResponseModel updateService(UUID serviceId, ServiceRequestModel request);

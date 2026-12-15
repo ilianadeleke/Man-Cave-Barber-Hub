@@ -1,6 +1,7 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { silentErrors } from '../errors/error.interceptor';
 import { environment } from '../../../environments/environment';
 import { BarberService, ServiceRequest } from './catalog.models';
 

@@ -28,6 +28,8 @@ describe('CatalogService', () => {
     durationMinutes: 45,
     price: 35,
     active: true,
+    badge: null,
+    priceFrom: false,
   };
 
   beforeEach(() => {
