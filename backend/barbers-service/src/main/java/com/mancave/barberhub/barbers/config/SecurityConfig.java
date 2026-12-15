@@ -22,6 +22,9 @@ public class SecurityConfig {
     public static final String ROLES_CLAIM =
             "https://mancave-barberhub/roles";
 
+    public static final String EMAIL_CLAIM =
+            "https://mancave-barberhub/email";
+
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http
@@ -55,6 +58,26 @@ public class SecurityConfig {
 
                         .requestMatchers(HttpMethod.GET, "/api/v1/barbers/active")
                         .permitAll()
+
+                        .requestMatchers(
+                                "/api/v1/barbers/me/availability",
+                                "/api/v1/barbers/me/availability/**",
+                                "/api/v1/barbers/me/time-off",
+                                "/api/v1/barbers/me/time-off/**"
+                        )
+                        .hasRole("BARBER")
+
+                        .requestMatchers(HttpMethod.GET, "/api/v1/barbers/*/availability")
+                        .hasAnyRole("CUSTOMER", "BARBER", "ADMIN")
+
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/barbers/*/availability")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(
+                                "/api/v1/barbers/*/time-off",
+                                "/api/v1/barbers/*/time-off/*"
+                        )
+                        .hasRole("ADMIN")
 
                         .anyRequest()
                         .denyAll()

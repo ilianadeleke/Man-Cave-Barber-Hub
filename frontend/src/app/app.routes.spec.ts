@@ -48,6 +48,16 @@ describe('routes', () => {
     verifyRoutes(routes);
   });
 
+  it('lets only logged-in barbers open the My Availability page', () => {
+    const availability = route('barber').children!.find((child) => child.path === 'availability');
+
+    expect(availability?.canActivate).toEqual([authGuardFn, roleGuard]);
+    expect(canAccess('/barber/availability', 'BARBER')).toBe(true);
+    expect(canAccess('/barber/availability', 'ADMIN')).toBe(false);
+    expect(canAccess('/barber/availability', 'CUSTOMER')).toBe(false);
+    expect(canAccess('/barber/availability', null)).toBe(false);
+  });
+
   it('lets only logged-in admins open the services and pricing page', () => {
     const services = route('admin').children!.find((child) => child.path === 'services');
 

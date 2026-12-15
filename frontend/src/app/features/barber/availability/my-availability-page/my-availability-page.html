@@ -1,0 +1,292 @@
+<app-section-heading
+  [title]="'availability.title' | translate"
+  [subtitle]="'availability.subtitle' | translate"
+>
+  <button
+    actions
+    type="button"
+    class="btn btn-primary"
+    [disabled]="loading() || !!loadError() || saving() || invalid()"
+    (click)="save()"
+  >
+    {{ (saving() ? 'common.saving' : 'availability.save') | translate }}
+  </button>
+</app-section-heading>
+
+@if (loading()) {
+  <app-loading-state [label]="'availability.loading' | translate" [count]="2" />
+} @else if (loadError(); as errorKey) {
+  <div class="load-error">
+    <p class="form-error" role="alert">{{ errorKey | translate }}</p>
+    <button type="button" class="btn btn-secondary" (click)="load()">
+      {{ 'availability.retry' | translate }}
+    </button>
+  </div>
+} @else {
+  @if (saveError(); as message) {
+    <p class="form-error" role="alert">
+      {{ message.text ?? (message.key ?? '' | translate) }}
+    </p>
+  }
+
+  <div class="layout">
+    <app-card padding="none">
+      <div class="card-head">
+        <h2 class="text-h3 card-title">{{ 'availability.weekly.title' | translate }}</h2>
+        @if (shopGroups().length) {
+          <p class="text-label text-secondary shop-hours">
+            {{ 'availability.weekly.shopHours' | translate }}
+            @for (group of shopGroups(); track group.from) {
+              <span class="shop-group"
+                >{{ 'availability.daysShort.' + group.from | translate
+                }}{{
+                  group.to !== group.from
+                    ? '–' + ('availability.daysShort.' + group.to | translate)
+                    : ''
+                }}
+                {{ group.hours ?? ('availability.weekly.closed' | translate) }}</span
+              >
+            }
+          </p>
+        }
+      </div>
+
+      <ul class="days">
+        @for (day of days(); track day.dayOfWeek; let i = $index) {
+          @let problem = problems()[i];
+          @let dayName = 'availability.days.' + day.dayOfWeek | translate;
+          @let dayText = 'availability.dayInText.' + day.dayOfWeek | translate;
+          <li class="day" [class.has-error]="problem">
+            <div class="day-row">
+              <label class="day-toggle">
+                <input
+                  #works
+                  type="checkbox"
+                  role="switch"
+                  class="switch"
+                  [id]="'works-' + day.dayOfWeek"
+                  [checked]="day.working"
+                  [attr.aria-describedby]="problem ? 'day-error-' + day.dayOfWeek : null"
+                  (change)="toggleDay(day.dayOfWeek, works.checked)"
+                />
+                <span [class.off]="!day.working">{{ dayName }}</span>
+              </label>
+
+              @if (day.working) {
+                <div class="hours">
+                  <label class="visually-hidden" [for]="'start-' + day.dayOfWeek">
+                    {{ 'availability.startLabel' | translate: { day: dayText } }}
+                  </label>
+                  <select
+                    #start
+                    class="input time"
+                    [id]="'start-' + day.dayOfWeek"
+                    (change)="setTime(day.dayOfWeek, 'startTime', start.value)"
+                    [attr.aria-invalid]="invalidField(problem, 'start') ? true : null"
+                    [attr.aria-describedby]="problem ? 'day-error-' + day.dayOfWeek : null"
+                  >
+                    <option value="" disabled [selected]="!day.startTime">--:--</option>
+                    @for (time of timeOptions(day.startTime); track time) {
+                      <option [value]="time" [selected]="time === day.startTime">{{ time }}</option>
+                    }
+                  </select>
+                  <span class="text-small text-secondary">{{ 'availability.to' | translate }}</span>
+                  <label class="visually-hidden" [for]="'end-' + day.dayOfWeek">
+                    {{ 'availability.endLabel' | translate: { day: dayText } }}
+                  </label>
+                  <select
+                    #end
+                    class="input time"
+                    [id]="'end-' + day.dayOfWeek"
+                    (change)="setTime(day.dayOfWeek, 'endTime', end.value)"
+                    [attr.aria-invalid]="invalidField(problem, 'end') ? true : null"
+                    [attr.aria-describedby]="problem ? 'day-error-' + day.dayOfWeek : null"
+                  >
+                    <option value="" disabled [selected]="!day.endTime">--:--</option>
+                    @for (time of timeOptions(day.endTime); track time) {
+                      <option [value]="time" [selected]="time === day.endTime">{{ time }}</option>
+                    }
+                  </select>
+                </div>
+
+                @if (day.breakStart !== null || day.breakEnd !== null) {
+                  <div class="break-chip text-label" [class.invalid]="problem?.field === 'break'">
+                    <span>{{ 'availability.break' | translate }}</span>
+                    <select
+                      #breakStart
+                      class="chip-time"
+                      [attr.aria-label]="
+                        'availability.breakStartLabel' | translate: { day: dayText }
+                      "
+                      (change)="setTime(day.dayOfWeek, 'breakStart', breakStart.value)"
+                      [attr.aria-invalid]="problem?.field === 'break' ? true : null"
+                      [attr.aria-describedby]="problem ? 'day-error-' + day.dayOfWeek : null"
+                    >
+                      <option value="" disabled [selected]="!day.breakStart">--:--</option>
+                      @for (time of timeOptions(day.breakStart); track time) {
+                        <option [value]="time" [selected]="time === day.breakStart">
+                          {{ time }}
+                        </option>
+                      }
+                    </select>
+                    <span aria-hidden="true">–</span>
+                    <select
+                      #breakEnd
+                      class="chip-time"
+                      [attr.aria-label]="'availability.breakEndLabel' | translate: { day: dayText }"
+                      (change)="setTime(day.dayOfWeek, 'breakEnd', breakEnd.value)"
+                      [attr.aria-invalid]="problem?.field === 'break' ? true : null"
+                      [attr.aria-describedby]="problem ? 'day-error-' + day.dayOfWeek : null"
+                    >
+                      <option value="" disabled [selected]="!day.breakEnd">--:--</option>
+                      @for (time of timeOptions(day.breakEnd); track time) {
+                        <option [value]="time" [selected]="time === day.breakEnd">
+                          {{ time }}
+                        </option>
+                      }
+                    </select>
+                    <button
+                      type="button"
+                      class="chip-remove"
+                      [attr.aria-label]="'availability.removeBreak' | translate: { day: dayText }"
+                      (click)="removeBreak(day.dayOfWeek)"
+                    >
+                      <span aria-hidden="true">×</span>
+                    </button>
+                  </div>
+                } @else {
+                  <button
+                    type="button"
+                    class="link-button text-small"
+                    (click)="addBreak(day.dayOfWeek)"
+                  >
+                    + {{ 'availability.addBreak' | translate }}
+                  </button>
+                }
+              } @else {
+                <span class="text-small text-secondary day-off">{{
+                  'availability.dayOff' | translate
+                }}</span>
+              }
+            </div>
+
+            @if (problem) {
+              <p class="text-small day-error" [id]="'day-error-' + day.dayOfWeek">
+                <span aria-hidden="true">⚠</span>
+                {{ problem.key | translate: { day: dayText, time: problem.params?.['time'] } }}
+              </p>
+            }
+          </li>
+        }
+      </ul>
+    </app-card>
+
+    <app-card padding="lg">
+      <h2 class="text-h3 card-title">{{ 'availability.timeOff.title' | translate }}</h2>
+      <p class="text-small text-secondary time-off-hint">
+        {{ 'availability.timeOff.description' | translate }}
+      </p>
+
+      @if (timeOffError(); as errorKey) {
+        <p class="form-error" role="alert">{{ errorKey | translate }}</p>
+      }
+
+      @if (timeOff().length === 0) {
+        <app-empty-state [title]="'availability.timeOff.empty' | translate" />
+      } @else {
+        <ul class="time-off-list">
+          @for (item of timeOff(); track item.timeOffId) {
+            @let label =
+              item.startDate === item.endDate
+                ? (item.startDate | localDate: 'EEE, MMM d')
+                : (item.startDate | localDate: 'MMM d') +
+                  ' – ' +
+                  (item.endDate | localDate: 'MMM d');
+            <li class="time-off-item">
+              <div>
+                <p class="time-off-dates">{{ label }}</p>
+                <p class="text-label text-secondary">
+                  @if (item.fullDay) {
+                    {{
+                      (item.startDate === item.endDate
+                        ? 'availability.timeOff.fullDay'
+                        : 'availability.timeOff.fullDays'
+                      ) | translate
+                    }}
+                  } @else {
+                    {{ item.startTime?.slice(0, 5) }}–{{ item.endTime?.slice(0, 5) }}
+                  }
+                  @if (item.reason) {
+                    · {{ item.reason }}
+                  }
+                </p>
+              </div>
+              <button
+                type="button"
+                class="link-button remove text-label"
+                [disabled]="removing() === item.timeOffId"
+                [attr.aria-label]="'availability.timeOff.removeLabel' | translate: { date: label }"
+                (click)="removeTimeOff(item.timeOffId)"
+              >
+                {{ 'availability.timeOff.remove' | translate }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+
+      <button
+        #addTimeOffButton
+        type="button"
+        class="btn btn-secondary add-time-off"
+        (click)="openTimeOff()"
+      >
+        + {{ 'availability.timeOff.add' | translate }}
+      </button>
+    </app-card>
+  </div>
+}
+
+@if (dialogOpen()) {
+  <app-time-off-dialog (added)="timeOffAdded($event)" (cancelled)="closeTimeOff()" />
+}
+
+@if (confirmCount(); as count) {
+  <div class="backdrop">
+    <div
+      class="dialog"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirm-title"
+      aria-describedby="confirm-message"
+      (keydown.escape)="cancelSave()"
+    >
+      <h2 id="confirm-title" class="text-h3 card-title">
+        {{ 'availability.confirm.title' | translate }}
+      </h2>
+      <p id="confirm-message" class="text-small text-secondary">
+        {{
+          (count === 1 ? 'availability.confirm.messageOne' : 'availability.confirm.messageOther')
+            | translate: { count }
+        }}
+      </p>
+      <div class="dialog-actions">
+        <button #confirmCancel type="button" class="btn btn-secondary" (click)="cancelSave()">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button type="button" class="btn btn-primary" (click)="confirmSave()">
+          {{ 'availability.confirm.save' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<div class="toast-region" role="status">
+  @if (toast(); as key) {
+    <p class="toast text-small">
+      <span class="toast-dot" aria-hidden="true"></span>
+      {{ key | translate }}
+    </p>
+  }
+</div>

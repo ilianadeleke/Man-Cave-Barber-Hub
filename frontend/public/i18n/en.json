@@ -20,7 +20,8 @@
     "serverError": "Server error",
     "offline": "You're offline",
     "sessionExpired": "Session expired",
-    "accessDenied": "Access denied"
+    "accessDenied": "Access denied",
+    "myAvailability": "My availability"
   },
   "nav": {
     "home": "Home",
@@ -451,6 +452,112 @@
         "BARBER": "Go to my schedule",
         "CUSTOMER": "Go to my dashboard",
         "ADMIN": "Go to the admin dashboard"
+      }
+    }
+  },
+  "barber": {
+    "nav": {
+      "label": "Barber menu",
+      "section": "Barber",
+      "availability": "My Availability"
+    }
+  },
+  "availability": {
+    "title": "My Availability",
+    "subtitle": "Set the hours clients can book you.",
+    "save": "Save changes",
+    "saved": "Availability saved. Clients see your new hours now.",
+    "loading": "Loading your availability…",
+    "retry": "Try again",
+    "weekly": {
+      "title": "Weekly hours",
+      "shopHours": "Shop hours:",
+      "closed": "closed"
+    },
+    "days": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "dayInText": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "daysShort": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "to": "to",
+    "dayOff": "Day off",
+    "startLabel": "{{day}} start time",
+    "endLabel": "{{day}} end time",
+    "break": "Break",
+    "addBreak": "Add break",
+    "breakStartLabel": "{{day}} break start",
+    "breakEndLabel": "{{day}} break end",
+    "removeBreak": "Remove the {{day}} break",
+    "errors": {
+      "load": "We couldn't load your availability. Try again.",
+      "save": "We couldn't save your availability. Try again.",
+      "timeRange": "On {{day}}, the end time must be after the start time.",
+      "shopClosed": "The shop is closed on {{day}}. Turn this day off.",
+      "opensAt": "The shop opens at {{time}} on {{day}}. Change the start time to {{time}} or later.",
+      "closesAt": "The shop closes at {{time}} on {{day}}. Change the end time to {{time}} or earlier.",
+      "break": "On {{day}}, the break must end after it starts and fit inside your hours."
+    },
+    "confirm": {
+      "title": "Some bookings are affected",
+      "messageOne": "You have 1 booking in the hours you are removing. The owner will be notified to move it.",
+      "messageOther": "You have {{count}} bookings in the hours you are removing. The owner will be notified to move them.",
+      "save": "Save anyway"
+    },
+    "timeOff": {
+      "title": "Time off",
+      "description": "Clients can't book you on these days.",
+      "empty": "No time off planned.",
+      "add": "Add time off",
+      "remove": "Remove",
+      "removeLabel": "Remove time off on {{date}}",
+      "fullDay": "Full day",
+      "fullDays": "Full days",
+      "added": "Time off added. Clients can't book you on those days.",
+      "removed": "Time off removed.",
+      "errors": {
+        "remove": "We couldn't remove this time off. Try again.",
+        "save": "We couldn't add this time off. Try again.",
+        "dates": "Choose a start date and an end date.",
+        "past": "Time off can't start in the past.",
+        "order": "The end date must be on or after the start date.",
+        "singleDay": "To pick hours, use the same start and end date.",
+        "hours": "Choose a start and end time, with the end after the start."
+      },
+      "dialog": {
+        "title": "Add time off",
+        "startDate": "Start date",
+        "endDate": "End date",
+        "fullDay": "Full day (turn off to pick hours)",
+        "from": "From",
+        "to": "To",
+        "reason": "Reason (optional)",
+        "reasonPlaceholder": "e.g. Dentist",
+        "add": "Add time off",
+        "addAnyway": "Add anyway",
+        "warningOne": "You have 1 booking on these days. The owner will be notified to move it.",
+        "warningOther": "You have {{count}} bookings on these days. The owner will be notified to move them."
       }
     }
   },

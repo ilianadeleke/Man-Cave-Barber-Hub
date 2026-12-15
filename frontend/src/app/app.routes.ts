@@ -99,8 +99,23 @@ const pages: Routes = [
   {
     path: 'barber',
     loadComponent: () =>
-      import('./features/barber/barber-dashboard').then((m) => m.BarberDashboard),
-    title: 'titles.barberDashboard',
+      import('./features/barber/barber-layout/barber-layout').then((m) => m.BarberLayout),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/barber/barber-dashboard').then((m) => m.BarberDashboard),
+        title: 'titles.barberDashboard',
+      },
+      {
+        path: 'availability',
+        loadComponent: () =>
+          import('./features/barber/availability/my-availability-page/my-availability-page').then(
+            (m) => m.MyAvailabilityPage,
+          ),
+        title: 'titles.myAvailability',
+      },
+    ],
   },
 ];
 

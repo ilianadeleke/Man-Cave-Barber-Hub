@@ -56,6 +56,7 @@ services:
       AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-https://api.mancave-barberhub}
       CUSTOMERS_SERVICE_URL: http://customers-service:7001
       CATALOG_SERVICE_URL: http://catalog-service:7003
+      APPOINTMENTS_SERVICE_URL: http://appointments-service:7004
       SHOP02_INTERNAL_KEY: ${SHOP02_INTERNAL_KEY:-}
     depends_on: *depends-on-db
     healthcheck:

@@ -45,6 +45,18 @@ public class GlobalControllerExceptionHandler {
         return build(HttpStatus.SERVICE_UNAVAILABLE, request, ex.getMessage(), null);
     }
 
+    @ExceptionHandler(ShopHoursUnavailableException.class)
+    public ResponseEntity<HttpErrorInfo> handleShopHoursUnavailable(ShopHoursUnavailableException ex,
+                                                                    HttpServletRequest request) {
+        return build(HttpStatus.SERVICE_UNAVAILABLE, request, ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(AvailabilityValidationException.class)
+    public ResponseEntity<HttpErrorInfo> handleAvailabilityValidation(AvailabilityValidationException ex,
+                                                                      HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, request, ex.getMessage(), null, ex.getArguments());
+    }
+
     @ExceptionHandler(DuplicateBarberException.class)
     public ResponseEntity<HttpErrorInfo> handleDuplicateBarber(
             DuplicateBarberException ex,
@@ -134,26 +146,28 @@ public class GlobalControllerExceptionHandler {
     }
 
     private ResponseEntity<HttpErrorInfo> build(HttpStatus status, HttpServletRequest request,
-                                                String messageKey, Map<String, String> fieldErrors) {
+                                                String messageKey, Map<String, String> fieldErrors,
+                                                Object... arguments) {
         if (status.is4xxClientError()) {
             log.warn("{} on {} {}: {}", status.value(), request.getMethod(), request.getRequestURI(), messageKey);
         }
-        return respond(status, request, messageKey, fieldErrors);
+        return respond(status, request, messageKey, fieldErrors, arguments);
     }
 
     private ResponseEntity<HttpErrorInfo> respond(HttpStatus status, HttpServletRequest request,
-                                                  String messageKey, Map<String, String> fieldErrors) {
+                                                  String messageKey, Map<String, String> fieldErrors,
+                                                  Object... arguments) {
         HttpErrorInfo body = new HttpErrorInfo(ZonedDateTime.now(), status.value(), request.getRequestURI(),
-                translate(messageKey), fieldErrors == null ? Map.of() : fieldErrors,
+                translate(messageKey, arguments), fieldErrors == null ? Map.of() : fieldErrors,
                 MDC.get(RequestIdLoggingFilter.REQUEST_ID_KEY));
         return ResponseEntity.status(status).body(body);
     }
 
-    private String translate(String keyOrText) {
+    private String translate(String keyOrText, Object... arguments) {
         if (keyOrText == null) {
             return null;
         }
-        return messageSource.getMessage(keyOrText, null, keyOrText, LocaleContextHolder.getLocale());
+        return messageSource.getMessage(keyOrText, arguments, keyOrText, LocaleContextHolder.getLocale());
     }
 
     private static String clientErrorKey(HttpStatus status) {
