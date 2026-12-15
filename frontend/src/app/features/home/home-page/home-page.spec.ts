@@ -210,6 +210,14 @@ describe('HomePage', () => {
     expect(page.querySelector('.phone')?.getAttribute('href')).toBe('tel:home.visit.phoneLink');
   });
 
+  it('says when there is no service to show yet', async () => {
+    await open({ services$: of([]) });
+
+    expect(page.querySelector('app-home-services app-empty-state')?.textContent).toContain(
+      'home.services.empty',
+    );
+  });
+
   it('shows the active barbers, and the reviews as coming soon', async () => {
     await open();
 

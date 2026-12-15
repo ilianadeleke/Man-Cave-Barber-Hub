@@ -14,6 +14,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BarberService } from '../../../../core/catalog/catalog.models';
 import { CatalogService } from '../../../../core/catalog/catalog.service';
+import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
 import { LoadingState } from '../../../../shared/components/loading-state/loading-state';
 import { LocalCurrencyPipe } from '../../../../shared/pipes/local-currency.pipe';
 import { ServiceIcon } from '../../../services/service-icon/service-icon';
@@ -21,7 +22,7 @@ import { HomeMediaService } from '../../home-media.service';
 import { orderForHome } from '../../service-order';
 
 @Component({
-  imports: [RouterLink, TranslatePipe, LocalCurrencyPipe, LoadingState, ServiceIcon],
+  imports: [RouterLink, TranslatePipe, LocalCurrencyPipe, EmptyState, LoadingState, ServiceIcon],
   selector: 'app-home-services',
   styleUrls: ['../home-section.css', './home-services.css'],
   templateUrl: './home-services.html',
