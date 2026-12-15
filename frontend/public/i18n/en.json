@@ -441,7 +441,7 @@
       },
       "message": {
         "barberOnAdminPage": "You're logged in as a barber. Ask the owner if you need access to pricing or employees.",
-        "BARBER": "You're logged in as a barber. If you think this is a mistake, ask Jesus.",
+        "BARBER": "You're logged in as a barber. If you think this is a mistake, ask the owner.",
         "CUSTOMER": "You're logged in as a customer. If you think this is a mistake, contact the shop.",
         "ADMIN": "You're logged in as the admin. This page is for another type of account.",
         "noRole": "Your account doesn't have access yet. Contact the shop.",

@@ -441,7 +441,7 @@
       },
       "message": {
         "barberOnAdminPage": "Vous êtes connecté en tant que barbier. Demandez au propriétaire si vous avez besoin d'accéder aux tarifs ou aux employés.",
-        "BARBER": "Vous êtes connecté en tant que barbier. Si vous croyez qu'il s'agit d'une erreur, demandez à Jesus.",
+        "BARBER": "Vous êtes connecté en tant que barbier. Si vous croyez qu'il s'agit d'une erreur, demandez au propriétaire.",
         "CUSTOMER": "Vous êtes connecté en tant que client. Si vous croyez qu'il s'agit d'une erreur, communiquez avec le salon.",
         "ADMIN": "Vous êtes connecté en tant qu'administrateur. Cette page est destinée à un autre type de compte.",
         "noRole": "Votre compte n'a pas encore d'accès. Communiquez avec le salon.",
