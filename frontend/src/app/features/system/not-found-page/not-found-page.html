@@ -1,0 +1,32 @@
+<app-system-page
+  icon="search"
+  code="404"
+  [title]="'system.notFound.title' | translate"
+  [message]="'system.notFound.message' | translate"
+>
+  <a actions class="btn btn-primary" routerLink="/">{{ 'system.backHome' | translate }}</a>
+  @if (canBook()) {
+    <a actions class="btn btn-secondary" routerLink="/book">{{ 'header.bookNow' | translate }}</a>
+  }
+
+  @if (services().length > 0) {
+    <section class="suggestions" aria-labelledby="not-found-suggestions">
+      <h2 id="not-found-suggestions" class="text-label label">
+        {{ 'system.notFound.suggestions' | translate }}
+      </h2>
+      <ul class="services">
+        @for (service of services(); track service.serviceId) {
+          <li>
+            <app-card padding="md">
+              <h3 class="text-h3 name">{{ service.name }}</h3>
+              <p class="text-small text-secondary details">
+                {{ service.price | localCurrency }} ·
+                {{ 'system.notFound.duration' | translate: { minutes: service.durationMinutes } }}
+              </p>
+            </app-card>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</app-system-page>

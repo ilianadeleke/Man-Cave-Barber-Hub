@@ -1,0 +1,12 @@
+<app-system-page
+  icon="alert"
+  tone="error"
+  code="500"
+  [title]="'system.serverError.title' | translate"
+  [message]="'system.serverError.message' | translate"
+>
+  <button actions type="button" class="btn btn-primary" (click)="retry()">
+    {{ 'system.tryAgain' | translate }}
+  </button>
+  <a actions class="btn btn-secondary" routerLink="/">{{ 'system.backHome' | translate }}</a>
+</app-system-page>
