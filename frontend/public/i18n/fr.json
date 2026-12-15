@@ -101,9 +101,14 @@
         "status": "Statut",
         "addNotice": "Le nouveau service apparaît sur la page de réservation dès qu'il est Actif.",
         "editNotice": "Les rendez-vous existants gardent leur ancien prix. Le nouveau prix s'applique seulement aux nouvelles réservations.",
-        "hint": "Tous les champs sont obligatoires. Prix > 0 $ · minutes entières > 0.",
+        "hint": "Le badge et le prix de départ sont facultatifs. Prix > 0 $ · minutes entières > 0.",
         "add": "Ajouter le service",
-        "save": "Enregistrer"
+        "save": "Enregistrer",
+        "badge": "Badge (facultatif)",
+        "badgePlaceholder": "ex. Populaire",
+        "badgeHint": "Courte étiquette sur la carte du service, 20 caractères max.",
+        "priceFrom": "Prix de départ (« à partir de »)",
+        "priceFromHint": "Affiche « à partir de 60 $ » quand le prix final est fixé en consultation."
       },
       "deactivate": {
         "title": "Supprimer « {{name}} » ?",
@@ -400,5 +405,56 @@
       "add": "Impossible d’ajouter la fermeture. Réessayez.",
       "remove": "Impossible de supprimer la fermeture. Réessayez."
     }
+  },
+  "services": {
+    "page": {
+      "eyebrow": "Services",
+      "title": "Trouvez votre coupe.",
+      "subtitle": "Parcourez par catégorie, voyez la durée et le prix, et réservez en un clic."
+    },
+    "tabs": {
+      "label": "Catégories de services",
+      "all": "Tous",
+      "soon": "Bientôt",
+      "categories": {
+        "HAIRCUT": "Coupes",
+        "BEARD": "Barbe",
+        "SHAVE": "Rasages",
+        "COLOUR": "Coloration",
+        "KIDS": "Enfants",
+        "PACKAGE": "Forfaits",
+        "OTHER": "Autres"
+      },
+      "previous": "Voir les catégories précédentes",
+      "next": "Voir plus de catégories"
+    },
+    "search": {
+      "label": "Rechercher un service",
+      "placeholder": "Rechercher un service…",
+      "clear": "Effacer la recherche"
+    },
+    "loading": "Chargement des services…",
+    "retry": "Réessayer",
+    "resultCount": "{{count}} services affichés",
+    "empty": {
+      "title": "Aucun service pour le moment",
+      "message": "Nos services seront affichés ici bientôt."
+    },
+    "comingSoon": {
+      "title": "{{category}} : bientôt disponible",
+      "message": "Cette catégorie n’est pas disponible pour le moment. Revenez bientôt ou parcourez les autres catégories."
+    },
+    "noMatch": {
+      "title": "Aucun service ne correspond à « {{query}} »",
+      "message": "Essayez un autre mot ou effacez la recherche."
+    },
+    "card": {
+      "priceFrom": "à partir de {{price}}",
+      "minutes": "{{count}} min",
+      "book": "Réserver",
+      "bookLabel": "Réserver {{name}}"
+    },
+    "taxNote": "Prix avant taxes (TPS {{gst}} % + TVQ {{qst}} %).",
+    "taxNoteNoRates": "Prix avant taxes."
   }
 }

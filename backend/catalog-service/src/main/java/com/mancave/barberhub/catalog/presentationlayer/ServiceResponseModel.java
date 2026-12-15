@@ -13,7 +13,14 @@ public record ServiceResponseModel(
         ServiceCategoryEnum category,
         int durationMinutes,
         BigDecimal price,
-        boolean active) {
+        boolean active,
+        String badge,
+        boolean priceFrom) {
+
+    public ServiceResponseModel(UUID serviceId, String name, String description, ServiceCategoryEnum category,
+                                int durationMinutes, BigDecimal price, boolean active) {
+        this(serviceId, name, description, category, durationMinutes, price, active, null, false);
+    }
 
     public static ServiceResponseModel from(BarberService service) {
         return new ServiceResponseModel(
@@ -23,6 +30,8 @@ public record ServiceResponseModel(
                 service.getCategory(),
                 service.getDurationMinutes(),
                 service.getPrice(),
-                service.isActive());
+                service.isActive(),
+                service.getBadge(),
+                service.isPriceFrom());
     }
 }

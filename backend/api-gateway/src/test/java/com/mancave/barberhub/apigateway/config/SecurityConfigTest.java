@@ -153,8 +153,22 @@ class SecurityConfigTest {
     }
 
     @Test
+    void taxRates_withoutToken_isAllowed() {
+        webTestClient.get().uri("/api/v1/invoices/tax-rates")
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
+    @Test
     void listServices_withoutToken_isAllowed() {
         webTestClient.get().uri("/api/v1/services")
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
+    @Test
+    void getOneService_withoutToken_isAllowed() {
+        webTestClient.get().uri("/api/v1/services/" + UUID.randomUUID())
                 .exchange()
                 .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
     }

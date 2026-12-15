@@ -147,4 +147,36 @@ class BarberServiceTest {
         assertThat(service.getName()).isEqualTo("Haircut");
         assertThat(service.getPrice()).isEqualTo(new BigDecimal("35.00"));
     }
+
+    @Test
+    void updateDisplay_trimsTheBadgeAndKeepsPriceFrom() {
+        BarberService service = haircut();
+
+        service.updateDisplay("  Popular ", true);
+
+        assertThat(service.getBadge()).isEqualTo("Popular");
+        assertThat(service.isPriceFrom()).isTrue();
+    }
+
+    @Test
+    void updateDisplay_withABlankBadge_removesIt() {
+        BarberService service = haircut();
+        service.updateDisplay("Popular", false);
+
+        service.updateDisplay("   ", false);
+
+        assertThat(service.getBadge()).isNull();
+    }
+
+    @Test
+    void updateDisplay_withATooLongBadge_isRefusedAndChangesNothing() {
+        BarberService service = haircut();
+        service.updateDisplay("Popular", false);
+
+        assertThatThrownBy(() -> service.updateDisplay("x".repeat(21), true))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("validation.badge.size");
+        assertThat(service.getBadge()).isEqualTo("Popular");
+        assertThat(service.isPriceFrom()).isFalse();
+    }
 }
