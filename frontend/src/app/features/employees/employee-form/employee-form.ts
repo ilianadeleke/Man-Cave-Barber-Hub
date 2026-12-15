@@ -121,7 +121,7 @@ export class EmployeeForm implements OnInit {
       email: values.email.trim().toLowerCase(),
       phoneNumber: values.phoneNumber.trim(),
       role: 'BARBER',
-      barberPercentage: values.barberPercentage!,
+      barberPercentage: values.barberPercentage ?? 0,
       shopPercentage: this.shopPercentage,
       barberStatus: 'ACTIVE',
       bio: values.bio.trim() || null,

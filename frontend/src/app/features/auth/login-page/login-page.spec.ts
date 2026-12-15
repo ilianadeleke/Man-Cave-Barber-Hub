@@ -31,7 +31,7 @@ describe('LoginPage', () => {
   }
 
   function button(text: string): HTMLButtonElement {
-    return [...page.querySelectorAll('button')].find((b) => b.textContent?.includes(text))!;
+    return [...page.querySelectorAll('button')].find((b) => b.textContent.includes(text))!;
   }
 
   it('logs in with email and password on Auth0, in the current language', async () => {

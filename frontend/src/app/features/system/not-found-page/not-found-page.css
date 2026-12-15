@@ -1,0 +1,29 @@
+.suggestions {
+  margin-top: var(--space-48);
+  text-align: center;
+}
+
+.label {
+  margin: 0 0 var(--space-16);
+  color: var(--brand-accent);
+  text-transform: uppercase;
+}
+
+.services {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-16);
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.name,
+.details {
+  margin: 0;
+}
+.details {
+  margin-top: var(--space-4);
+}

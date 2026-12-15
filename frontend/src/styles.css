@@ -3,7 +3,7 @@
   --bg-header: #111110;
   --bg-surface: #ffffff;
   --bg-muted: #e8e5de;
-  --bg-page: #f6f4ef;
+  --bg-page: #f5f3ef; /* Figma: Background/Page, behind cards and system pages */
   --text-primary: #111110;
   --text-secondary: #57544e;
   --text-on-dark: #ffffff;
