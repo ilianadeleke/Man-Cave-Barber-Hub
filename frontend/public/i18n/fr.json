@@ -16,6 +16,11 @@
     "settings": "Paramètres",
     "adminServices": "Services et tarifs",
     "employees": "Employés",
+    "notFound": "Page introuvable",
+    "serverError": "Erreur du serveur",
+    "offline": "Vous êtes hors ligne",
+    "sessionExpired": "Session expirée",
+    "accessDenied": "Accès refusé",
     "myAvailability": "Mes disponibilités"
   },
   "nav": {
@@ -239,8 +244,7 @@
   },
   "authorization": {
     "customerDashboard": "Tableau de bord client",
-    "barberDashboard": "Tableau de bord barbier",
-    "denied": "Vous n’avez pas l’autorisation d’accéder à cette page."
+    "barberDashboard": "Tableau de bord barbier"
   },
   "settings": {
     "title": "Paramètres",
@@ -407,56 +411,49 @@
       "remove": "Impossible de supprimer la fermeture. Réessayez."
     }
   },
-  "services": {
-    "page": {
-      "eyebrow": "Services",
-      "title": "Trouvez votre coupe.",
-      "subtitle": "Parcourez par catégorie, voyez la durée et le prix, et réservez en un clic."
+  "system": {
+    "backHome": "Retour à l'accueil",
+    "tryAgain": "Réessayer",
+    "notFound": {
+      "title": "Cette page a pris congé",
+      "message": "Le lien est peut-être ancien ou mal écrit. On vous ramène vers une coupe fraîche.",
+      "suggestions": "Pendant que vous êtes ici, nos services",
+      "duration": "{{minutes}} min"
     },
-    "tabs": {
-      "label": "Catégories de services",
-      "all": "Tous",
-      "soon": "Bientôt",
-      "categories": {
-        "HAIRCUT": "Coupes",
-        "BEARD": "Barbe",
-        "SHAVE": "Rasages",
-        "COLOUR": "Coloration",
-        "KIDS": "Enfants",
-        "PACKAGE": "Forfaits",
-        "OTHER": "Autres"
+    "serverError": {
+      "title": "Un problème est survenu de notre côté",
+      "message": "Réessayez dans une minute. Si le problème persiste, appelez le salon au 514 604-2040."
+    },
+    "offline": {
+      "title": "Vous êtes hors ligne",
+      "message": "Vérifiez votre Wi-Fi ou vos données cellulaires. Nous rechargerons la page dès que vous serez de retour."
+    },
+    "sessionExpired": {
+      "title": "Vous avez été déconnecté",
+      "message": "Pour votre sécurité, nous vous déconnectons après 30 minutes d'inactivité. Reconnectez-vous pour reprendre là où vous étiez.",
+      "logIn": "Me reconnecter"
+    },
+    "accessDenied": {
+      "title": {
+        "ADMIN": "Cette page est réservée à l'administrateur",
+        "BARBER": "Cette page est réservée aux barbiers",
+        "CUSTOMER": "Cette page est réservée aux clients",
+        "generic": "Vous n'avez pas accès à cette page"
       },
-      "previous": "Voir les catégories précédentes",
-      "next": "Voir plus de catégories"
-    },
-    "search": {
-      "label": "Rechercher un service",
-      "placeholder": "Rechercher un service…",
-      "clear": "Effacer la recherche"
-    },
-    "loading": "Chargement des services…",
-    "retry": "Réessayer",
-    "resultCount": "{{count}} services affichés",
-    "empty": {
-      "title": "Aucun service pour le moment",
-      "message": "Nos services seront affichés ici bientôt."
-    },
-    "comingSoon": {
-      "title": "{{category}} : bientôt disponible",
-      "message": "Cette catégorie n’est pas disponible pour le moment. Revenez bientôt ou parcourez les autres catégories."
-    },
-    "noMatch": {
-      "title": "Aucun service ne correspond à « {{query}} »",
-      "message": "Essayez un autre mot ou effacez la recherche."
-    },
-    "card": {
-      "priceFrom": "à partir de {{price}}",
-      "minutes": "{{count}} min",
-      "book": "Réserver",
-      "bookLabel": "Réserver {{name}}"
-    },
-    "taxNote": "Prix avant taxes (TPS {{gst}} % + TVQ {{qst}} %).",
-    "taxNoteNoRates": "Prix avant taxes."
+      "message": {
+        "barberOnAdminPage": "Vous êtes connecté en tant que barbier. Demandez au propriétaire si vous avez besoin d'accéder aux tarifs ou aux employés.",
+        "BARBER": "Vous êtes connecté en tant que barbier. Si vous croyez qu'il s'agit d'une erreur, demandez au propriétaire.",
+        "CUSTOMER": "Vous êtes connecté en tant que client. Si vous croyez qu'il s'agit d'une erreur, communiquez avec le salon.",
+        "ADMIN": "Vous êtes connecté en tant qu'administrateur. Cette page est destinée à un autre type de compte.",
+        "noRole": "Votre compte n'a pas encore d'accès. Communiquez avec le salon.",
+        "guest": "Connectez-vous avec un compte qui peut ouvrir cette page."
+      },
+      "toDashboard": {
+        "BARBER": "Voir mon horaire",
+        "CUSTOMER": "Aller à mon tableau de bord",
+        "ADMIN": "Aller au tableau de bord administrateur"
+      }
+    }
   },
   "barber": {
     "nav": {
@@ -563,5 +560,56 @@
         "warningOther": "Vous avez {{count}} réservations ces jours-là. Le propriétaire sera avisé pour les déplacer."
       }
     }
+  },
+  "services": {
+    "page": {
+      "eyebrow": "Services",
+      "title": "Trouvez votre coupe.",
+      "subtitle": "Parcourez par catégorie, voyez la durée et le prix, et réservez en un clic."
+    },
+    "tabs": {
+      "label": "Catégories de services",
+      "all": "Tous",
+      "soon": "Bientôt",
+      "categories": {
+        "HAIRCUT": "Coupes",
+        "BEARD": "Barbe",
+        "SHAVE": "Rasages",
+        "COLOUR": "Coloration",
+        "KIDS": "Enfants",
+        "PACKAGE": "Forfaits",
+        "OTHER": "Autres"
+      },
+      "previous": "Voir les catégories précédentes",
+      "next": "Voir plus de catégories"
+    },
+    "search": {
+      "label": "Rechercher un service",
+      "placeholder": "Rechercher un service…",
+      "clear": "Effacer la recherche"
+    },
+    "loading": "Chargement des services…",
+    "retry": "Réessayer",
+    "resultCount": "{{count}} services affichés",
+    "empty": {
+      "title": "Aucun service pour le moment",
+      "message": "Nos services seront affichés ici bientôt."
+    },
+    "comingSoon": {
+      "title": "{{category}} : bientôt disponible",
+      "message": "Cette catégorie n’est pas disponible pour le moment. Revenez bientôt ou parcourez les autres catégories."
+    },
+    "noMatch": {
+      "title": "Aucun service ne correspond à « {{query}} »",
+      "message": "Essayez un autre mot ou effacez la recherche."
+    },
+    "card": {
+      "priceFrom": "à partir de {{price}}",
+      "minutes": "{{count}} min",
+      "book": "Réserver",
+      "bookLabel": "Réserver {{name}}"
+    },
+    "taxNote": "Prix avant taxes (TPS {{gst}} % + TVQ {{qst}} %).",
+    "taxNoteNoRates": "Prix avant taxes."
   }
 }

@@ -25,7 +25,7 @@ export function toAppError(
     typeof error.error === 'object' && error.error !== null ? error.error : {};
   const fromService = typeof body.message === 'string' && 'fieldErrors' in body;
   const requestId =
-    error.headers?.get(REQUEST_ID_HEADER) ??
+    error.headers.get(REQUEST_ID_HEADER) ??
     sentRequestId ??
     (typeof body.requestId === 'string' ? body.requestId : null);
 

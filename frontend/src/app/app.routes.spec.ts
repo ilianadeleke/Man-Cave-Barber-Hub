@@ -4,6 +4,7 @@ import { routes } from './app.routes';
 import { emailVerifiedGuard } from './core/auth/email-verified.guard';
 import { accessFor, canAccess } from './core/auth/authorization.config';
 import { roleGuard } from './core/auth/role.guard';
+import { NotFoundPage } from './features/system/not-found-page/not-found-page';
 
 describe('routes', () => {
   const route = (path: string) => routes.find((r) => r.path === path)!;
@@ -93,5 +94,21 @@ describe('routes', () => {
     const employees = route('admin').children!.find((child) => child.path === 'employees');
     expect(employees?.canActivate).toContain(authGuardFn);
     expect(employees?.canActivate).toContain(roleGuard);
+  });
+
+  it('shows the Page not found page for unknown URLs instead of redirecting home', () => {
+    const fallback = routes[routes.length - 1];
+    expect(fallback.path).toBe('**');
+    expect(fallback.component).toBe(NotFoundPage);
+    expect(fallback.redirectTo).toBeUndefined();
+  });
+
+  it('keeps the system pages public and loaded up front, so they open while offline', () => {
+    for (const path of ['server-error', 'offline', 'session-expired', 'access-denied']) {
+      expect(route(path).canActivate).toBeUndefined();
+      expect(route(path).component).toBeDefined();
+      expect(route(path).loadComponent).toBeUndefined();
+      expect(canAccess(`/${path}`, null)).toBe(true);
+    }
   });
 });

@@ -57,7 +57,7 @@ export class CompleteProfilePage implements OnInit {
           this.state.set('form');
         } else if (error instanceof HttpErrorResponse && error.status === 403) {
           // Logged in, but not as a customer (e.g. a barber): nothing to complete here.
-          this.router.navigateByUrl('/');
+          void this.router.navigateByUrl('/');
         } else {
           this.formError.set(generalErrorKey(readApiError(error)));
           this.state.set('error');

@@ -1,0 +1,11 @@
+<app-system-page
+  icon="wifi"
+  tone="warning"
+  [title]="'system.offline.title' | translate"
+  [message]="'system.offline.message' | translate"
+>
+  <button actions type="button" class="btn btn-primary" (click)="retry()">
+    {{ 'system.tryAgain' | translate }}
+  </button>
+  <a actions class="btn btn-secondary" routerLink="/">{{ 'system.backHome' | translate }}</a>
+</app-system-page>

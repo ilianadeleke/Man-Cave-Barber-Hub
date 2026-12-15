@@ -1,0 +1,21 @@
+<app-system-page
+  icon="lock"
+  tone="error"
+  code="403"
+  [title]="titleKey() | translate"
+  [message]="messageKey() | translate"
+>
+  <ng-container ngProjectAs="[actions]">
+    @if (role(); as currentRole) {
+      <a class="btn btn-primary" [routerLink]="dashboard()">
+        {{ 'system.accessDenied.toDashboard.' + currentRole | translate }}
+      </a>
+      <a class="btn btn-secondary" routerLink="/">{{ 'system.backHome' | translate }}</a>
+    } @else {
+      <a class="btn btn-primary" routerLink="/">{{ 'system.backHome' | translate }}</a>
+      @if (!loggedIn()) {
+        <a class="btn btn-secondary" routerLink="/login">{{ 'nav.login' | translate }}</a>
+      }
+    }
+  </ng-container>
+</app-system-page>
