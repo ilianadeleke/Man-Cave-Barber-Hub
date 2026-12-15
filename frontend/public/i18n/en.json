@@ -452,7 +452,8 @@
         "CUSTOMER": "Go to my dashboard",
         "ADMIN": "Go to the admin dashboard"
       }
-    },
+    }
+  },
   "services": {
     "page": {
       "eyebrow": "Services",
@@ -521,4 +522,4 @@
     "pickService": "See services",
     "continue": "Continue"
   }
-}}
+}

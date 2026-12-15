@@ -452,7 +452,8 @@
         "CUSTOMER": "Aller à mon tableau de bord",
         "ADMIN": "Aller au tableau de bord administrateur"
       }
-    },
+    }
+  },
   "services": {
     "page": {
       "eyebrow": "Services",
@@ -521,4 +522,4 @@
     "pickService": "Voir les services",
     "continue": "Continuer"
   }
-}}
+}
