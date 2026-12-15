@@ -1,13 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import {
   ActivatedRouteSnapshot,
+  RedirectCommand,
   Router,
   RouterStateSnapshot,
-  UrlTree,
   provideRouter,
 } from '@angular/router';
 import { AuthService } from '@auth0/auth0-angular';
 import { Observable, firstValueFrom } from 'rxjs';
+import { ErrorPageService } from '../errors/error-pages';
 import { UserRole, ROLES_CLAIM } from './authorization.config';
 import { mockAuthorizationUser } from './authorization-test-support';
 import { roleGuard, withPageAccess } from './role.guard';
@@ -22,7 +23,9 @@ describe('roleGuard', () => {
     const route = { routeConfig: { path } } as ActivatedRouteSnapshot;
     const state = { url: `/${path}` } as RouterStateSnapshot;
     return firstValueFrom(
-      TestBed.runInInjectionContext(() => roleGuard(route, state)) as Observable<boolean | UrlTree>,
+      TestBed.runInInjectionContext(() => roleGuard(route, state)) as Observable<
+        boolean | RedirectCommand
+      >,
     );
   }
 
@@ -34,29 +37,44 @@ describe('roleGuard', () => {
     expect(await run('CUSTOMER', 'book')).toBe(true);
   });
 
-  it('redirects a customer from admin to the customer dashboard', async () => {
-    const result = await run('CUSTOMER', 'admin');
-    expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/customer?accessDenied=1');
+  function expectAccessDenied(
+    result: boolean | RedirectCommand,
+    url: string,
+    role: UserRole | null,
+  ) {
+    expect(result).toBeInstanceOf(RedirectCommand);
+    const command = result as RedirectCommand;
+    expect(TestBed.inject(Router).serializeUrl(command.redirectTo)).toBe('/access-denied');
+    // The denied URL stays in the address bar.
+    expect(command.navigationBehaviorOptions?.skipLocationChange).toBe(true);
+    expect(TestBed.inject(ErrorPageService).context()).toEqual({
+      returnUrl: url,
+      requiredRole: role,
+    });
+  }
+
+  it('shows Access denied to a customer who opens the admin dashboard', async () => {
+    expectAccessDenied(await run('CUSTOMER', 'admin'), '/admin', 'ADMIN');
   });
 
-  it('redirects a barber from admin to the barber dashboard', async () => {
-    const result = await run('BARBER', 'admin');
-    expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/barber?accessDenied=1');
+  it('shows Access denied to a barber who opens the admin dashboard', async () => {
+    expectAccessDenied(await run('BARBER', 'admin'), '/admin', 'ADMIN');
   });
 
-  it('redirects an admin from booking to the admin dashboard', async () => {
-    const result = await run('ADMIN', 'book');
-    expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/admin?accessDenied=1');
+  it('shows Access denied to an admin who opens the booking page', async () => {
+    expectAccessDenied(await run('ADMIN', 'book'), '/book', 'CUSTOMER');
   });
 
   it('denies an authenticated user without an application role', async () => {
-    const result = await run('CUSTOMER', 'admin', true);
-    expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/?accessDenied=1');
+    expectAccessDenied(await run('CUSTOMER', 'admin', true), '/admin', 'ADMIN');
   });
 
   it('denies a guest if the role guard is invoked directly', async () => {
-    const result = await run(null, 'admin');
-    expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/?accessDenied=1');
+    expectAccessDenied(await run(null, 'admin'), '/admin', 'ADMIN');
+  });
+
+  it('does not name a role for a path without a policy', async () => {
+    expectAccessDenied(await run('CUSTOMER', 'unknown-page'), '/unknown-page', null);
   });
 
   it('rejects routes without an explicit policy', () => {

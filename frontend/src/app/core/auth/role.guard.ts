@@ -1,13 +1,14 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Route, Router } from '@angular/router';
+import { CanActivateFn, Route } from '@angular/router';
 import { authGuardFn } from '@auth0/auth0-angular';
 import { filter, map, take } from 'rxjs';
-import { accessFor, canAccess, dashboardFor } from './authorization.config';
+import { ErrorPageService } from '../errors/error-pages';
+import { accessFor, canAccess } from './authorization.config';
 import { AuthorizationService } from './authorization.service';
 
-export const roleGuard: CanActivateFn = (route) => {
+export const roleGuard: CanActivateFn = (route, routerState) => {
   const authorization = inject(AuthorizationService);
-  const router = inject(Router);
+  const errorPages = inject(ErrorPageService);
 
   const segments = (route.pathFromRoot ?? [route])
     .map((item) => item.routeConfig?.path)
@@ -21,9 +22,9 @@ export const roleGuard: CanActivateFn = (route) => {
     map((state) => {
       if (canAccess(path, state.role)) return true;
 
-      return router.createUrlTree([dashboardFor(state.role)], {
-        queryParams: { accessDenied: '1' },
-      });
+      const access = accessFor(path);
+      const requiredRole = access && access !== 'PUBLIC' ? access : null;
+      return errorPages.accessDenied(routerState.url, requiredRole);
     }),
   );
 };
