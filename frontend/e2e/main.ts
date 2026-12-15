@@ -29,6 +29,7 @@ if (role) mock.user$.next({ name: 'Alex (test)', email_verified: true, [ROLES_CL
 const mockAuth = {
   ...mock,
   loginWithRedirect: () => { location.assign('/login'); return of(undefined); },
+  error$: of(),
 };
 // No real backend or Auth0 requests from this test build. The e2e proxy is empty.
 // SHOP-02 routes below are allowed only to the local server for Playwright interception.

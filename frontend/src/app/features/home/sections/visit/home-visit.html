@@ -1,0 +1,97 @@
+<section
+  class="section dark"
+  [class.has-image]="media.media().visit"
+  [style.background-image]="media.background(media.media().visit)"
+  aria-labelledby="home-visit-title"
+>
+  <div class="container layout">
+    <div>
+      <p class="eyebrow text-label">{{ 'home.visit.eyebrow' | translate }}</p>
+      <h2 id="home-visit-title" class="text-h2 heading">{{ 'home.visit.title' | translate }}</h2>
+
+      <dl class="details">
+        <div>
+          <dt class="eyebrow text-label">{{ 'home.visit.address' | translate }}</dt>
+          <dd>
+            <address>
+              {{ 'home.visit.addressLine1' | translate }}<br />
+              {{ 'home.visit.addressLine2' | translate }}
+            </address>
+          </dd>
+        </div>
+        <div>
+          <dt class="eyebrow text-label">{{ 'home.visit.phone' | translate }}</dt>
+          <dd>
+            <a class="phone" [href]="'tel:' + ('home.visit.phoneLink' | translate)">{{
+              'home.visit.phoneDisplay' | translate
+            }}</a>
+          </dd>
+        </div>
+        <div>
+          <dt class="eyebrow text-label">{{ 'home.visit.hours' | translate }}</dt>
+          <dd class="text-small">
+            @if (loading()) {
+              {{ 'home.visit.hoursLoading' | translate }}
+            } @else if (failed() || rows().length === 0) {
+              {{ 'home.visit.hoursUnavailable' | translate }}
+            } @else {
+              <table class="hours">
+                <caption class="visually-hidden">
+                  {{
+                    'home.visit.hours' | translate
+                  }}
+                </caption>
+                <tbody>
+                  @for (row of rows(); track row.fromDay) {
+                    <tr>
+                      <th scope="row">
+                        @if (row.fromDay === row.toDay) {
+                          {{ 'home.visit.days.' + row.fromDay | translate }}
+                        } @else {
+                          {{
+                            'home.visit.dayRange'
+                              | translate
+                                : {
+                                    from: ('home.visit.daysShort.' + row.fromDay | translate),
+                                    to: ('home.visit.daysShort.' + row.toDay | translate),
+                                  }
+                          }}
+                        }
+                      </th>
+                      <td>{{ row.hours ?? ('home.visit.closed' | translate) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </dd>
+        </div>
+      </dl>
+
+      <div class="actions">
+        @if (bookLink(); as link) {
+          <a class="btn btn-primary" [routerLink]="link">{{ 'home.bookNow' | translate }}</a>
+        }
+        <p class="text-small rewards">
+          <span aria-hidden="true">★</span> {{ 'home.visit.rewards' | translate }}
+        </p>
+      </div>
+    </div>
+
+    <div class="map">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+        <circle cx="12" cy="9.5" r="2.5" />
+      </svg>
+      <p class="map-name">{{ 'footer.tagline' | translate }}</p>
+      <a
+        class="btn btn-secondary"
+        [href]="'home.visit.mapUrl' | translate"
+        target="_blank"
+        rel="noopener noreferrer"
+        >{{ 'home.visit.openMap' | translate
+        }}<span class="visually-hidden"> {{ 'home.visit.newTab' | translate }}</span></a
+      >
+    </div>
+  </div>
+</section>

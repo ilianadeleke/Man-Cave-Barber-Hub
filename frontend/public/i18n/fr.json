@@ -46,6 +46,98 @@
     "rights": "© {{year}} Man Cave Barber Studio. Tous droits réservés.",
     "address": "3678, ch. de Chambly, Longueuil · 514 604-2040"
   },
+  "home": {
+    "bookNow": "Réserver",
+    "comingSoon": "Bientôt disponible",
+    "retry": "Réessayer",
+    "hero": {
+      "titleLine1": "Des coupes nettes.",
+      "titleLine2": "De vraies conversations.",
+      "tagline": "Un salon de barbier pour vous."
+    },
+    "services": {
+      "title": "Nos services",
+      "subtitle": "Coupes classiques, entretien de la barbe et plus. Choisissez et réservez en moins d’une minute.",
+      "seeAll": "Voir les {{count}} services",
+      "seeAllNoCount": "Voir tous les services",
+      "loading": "Chargement des services…",
+      "error": "Impossible de charger les services pour le moment.",
+      "empty": "Nos services seront bientôt affichés ici.",
+      "minutes": "{{count}} min",
+      "priceFrom": "à partir de {{price}}",
+      "plusTax": "+ taxes",
+      "book": "Réserver",
+      "bookLabel": "Réserver {{name}}",
+      "carouselLabel": "Nos services",
+      "previous": "Services précédents",
+      "next": "Services suivants",
+      "slideLabel": "{{index}} sur {{count}}"
+    },
+    "barbers": {
+      "title": "Nos barbiers",
+      "subtitle": "Une même exigence à chaque fauteuil : vous repartez impeccable.",
+      "seeAll": "Voir toute l’équipe",
+      "loading": "Chargement des barbiers…",
+      "error": "Impossible de charger les barbiers pour le moment.",
+      "empty": "Nos barbiers seront bientôt affichés ici.",
+      "services": "Services"
+    },
+    "reviews": {
+      "eyebrow": "Avis",
+      "title": "Ce que disent nos clients",
+      "sampleLabel": "Exemples d’avis, bientôt disponible",
+      "rating": "Note de {{count}} sur 5"
+    },
+    "visit": {
+      "eyebrow": "Nous visiter",
+      "title": "Venez nous voir à Saint-Hubert",
+      "address": "Adresse",
+      "addressLine1": "3678, ch. de Chambly",
+      "addressLine2": "Longueuil (Québec) J4L 1N8",
+      "phone": "Téléphone",
+      "phoneDisplay": "514 604-2040",
+      "phoneLink": "+15146042040",
+      "hours": "Heures d’ouverture",
+      "hoursLoading": "Chargement des heures d’ouverture…",
+      "hoursUnavailable": "Les heures d’ouverture ne sont pas disponibles pour le moment. Appelez-nous.",
+      "closed": "Fermé",
+      "dayRange": "{{from}} au {{to}}",
+      "days": {
+        "1": "lundi",
+        "2": "mardi",
+        "3": "mercredi",
+        "4": "jeudi",
+        "5": "vendredi",
+        "6": "samedi",
+        "7": "dimanche"
+      },
+      "daysShort": {
+        "1": "lun.",
+        "2": "mar.",
+        "3": "mer.",
+        "4": "jeu.",
+        "5": "ven.",
+        "6": "sam.",
+        "7": "dim."
+      },
+      "rewards": "Points de fidélité : bientôt disponibles",
+      "openMap": "Ouvrir dans Google Maps",
+      "newTab": "(s’ouvre dans un nouvel onglet)",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=3678+Ch.+de+Chambly,+Longueuil,+QC+J4L+1N8"
+    },
+    "samples": {
+      "services": {
+        "skinFade": "Dégradé à blanc",
+        "haircutBeard": "Coupe + barbe",
+        "beardTrim": "Taille de barbe"
+      },
+      "reviews": {
+        "jordan": "Le meilleur dégradé que j’ai eu depuis des années. Mon barbier a pris son temps et l’ambiance est super.",
+        "alexis": "Réserver en ligne a pris 30 secondes. Excellent avec les boucles, je vais revenir.",
+        "samuel": "Salon propre et équipe sympathique. Mon endroit préféré sur la Rive-Sud."
+      }
+    }
+  },
   "language": {
     "switchTo": "EN",
     "switchToLabel": "Switch to English"

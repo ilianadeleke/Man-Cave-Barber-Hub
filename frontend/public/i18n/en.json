@@ -46,6 +46,98 @@
     "rights": "© {{year}} Man Cave Barber Studio. All rights reserved.",
     "address": "3678 Ch. de Chambly, Longueuil · (514) 604-2040"
   },
+  "home": {
+    "bookNow": "Book now",
+    "comingSoon": "Coming soon",
+    "retry": "Try again",
+    "hero": {
+      "titleLine1": "Sharp cuts.",
+      "titleLine2": "Real conversations.",
+      "tagline": "A barbershop for you."
+    },
+    "services": {
+      "title": "Our services",
+      "subtitle": "Classic cuts, beard work and more. Pick one and book in under a minute.",
+      "seeAll": "See all {{count}} services",
+      "seeAllNoCount": "See all services",
+      "loading": "Loading services…",
+      "error": "We couldn't load the services right now.",
+      "empty": "Our services will be listed here soon.",
+      "minutes": "{{count}} min",
+      "priceFrom": "from {{price}}",
+      "plusTax": "+ tax",
+      "book": "Book",
+      "bookLabel": "Book {{name}}",
+      "carouselLabel": "Our services",
+      "previous": "Previous services",
+      "next": "Next services",
+      "slideLabel": "{{index}} of {{count}}"
+    },
+    "barbers": {
+      "title": "Meet the barbers",
+      "subtitle": "One standard for every chair: you leave looking sharp.",
+      "seeAll": "Meet the whole team",
+      "loading": "Loading the barbers…",
+      "error": "We couldn't load the barbers right now.",
+      "empty": "Our barbers will be listed here soon.",
+      "services": "Services"
+    },
+    "reviews": {
+      "eyebrow": "Reviews",
+      "title": "What our clients say",
+      "sampleLabel": "Sample reviews, coming soon",
+      "rating": "Rated {{count}} out of 5"
+    },
+    "visit": {
+      "eyebrow": "Visit us",
+      "title": "Come see us in Saint-Hubert",
+      "address": "Address",
+      "addressLine1": "3678 Ch. de Chambly",
+      "addressLine2": "Longueuil, QC J4L 1N8",
+      "phone": "Phone",
+      "phoneDisplay": "(514) 604-2040",
+      "phoneLink": "+15146042040",
+      "hours": "Hours",
+      "hoursLoading": "Loading opening hours…",
+      "hoursUnavailable": "Opening hours are unavailable right now. Give us a call.",
+      "closed": "Closed",
+      "dayRange": "{{from}} – {{to}}",
+      "days": {
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday",
+        "7": "Sunday"
+      },
+      "daysShort": {
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat",
+        "7": "Sun"
+      },
+      "rewards": "Reward points: coming soon",
+      "openMap": "Open in Google Maps",
+      "newTab": "(opens in a new tab)",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=3678+Ch.+de+Chambly,+Longueuil,+QC+J4L+1N8"
+    },
+    "samples": {
+      "services": {
+        "skinFade": "Skin fade",
+        "haircutBeard": "Haircut + beard",
+        "beardTrim": "Beard trim"
+      },
+      "reviews": {
+        "jordan": "Best fade I have had in years. My barber took his time and the shop has a great vibe.",
+        "alexis": "Booking online took 30 seconds. Great with curls, I'll be back.",
+        "samuel": "Clean shop and a friendly team. My go-to spot on the Rive-Sud."
+      }
+    }
+  },
   "language": {
     "switchTo": "FR",
     "switchToLabel": "Passer au français"

@@ -1,0 +1,29 @@
+<section class="section" aria-labelledby="home-reviews-title">
+  <div class="container">
+    <div class="head centered">
+      <p class="eyebrow text-label">{{ 'home.reviews.eyebrow' | translate }}</p>
+      <h2 id="home-reviews-title" class="text-h1 title">
+        {{ 'home.reviews.title' | translate }}
+      </h2>
+      <span class="soon text-label">{{ 'home.comingSoon' | translate }}</span>
+    </div>
+
+    <ul class="plain-list grid" [attr.aria-label]="'home.reviews.sampleLabel' | translate">
+      @for (review of reviews; track review.id) {
+        <li class="card">
+          <p
+            class="stars"
+            [attr.aria-label]="'home.reviews.rating' | translate: { count: review.rating }"
+          >
+            @for (star of stars; track star) {
+              <span aria-hidden="true" [class.off]="star > review.rating">★</span>
+            }
+          </p>
+          <blockquote class="text-small quote">“{{ review.quoteKey | translate }}”</blockquote>
+          <p class="text-small author">{{ review.author }}</p>
+          <p class="text-label text-secondary">{{ review.serviceKey | translate }}</p>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
