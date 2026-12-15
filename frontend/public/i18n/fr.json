@@ -75,9 +75,11 @@
     "barbers": {
       "title": "Nos barbiers",
       "subtitle": "Une même exigence à chaque fauteuil : vous repartez impeccable.",
-      "sampleLabel": "Exemples de barbiers, bientôt disponible",
-      "meta": "{{specialty}} · {{years}} ans",
-      "bookWith": "Réserver avec {{name}}"
+      "seeAll": "Voir toute l’équipe",
+      "loading": "Chargement des barbiers…",
+      "error": "Impossible de charger les barbiers pour le moment.",
+      "empty": "Nos barbiers seront bientôt affichés ici.",
+      "services": "Services"
     },
     "reviews": {
       "eyebrow": "Avis",
@@ -123,26 +125,15 @@
       "mapUrl": "https://www.google.com/maps/search/?api=1&query=3678+Ch.+de+Chambly,+Longueuil,+QC+J4L+1N8"
     },
     "samples": {
-      "specialties": {
-        "fades": "Dégradés",
-        "scissors": "Ciseaux et boucles",
-        "beard": "Spécialiste de la barbe"
-      },
-      "tags": {
-        "skinFade": "Dégradé à blanc",
-        "beard": "Barbe",
-        "scissors": "Coupe aux ciseaux",
-        "curls": "Boucles",
-        "hotTowel": "Serviette chaude"
-      },
       "services": {
+        "skinFade": "Dégradé à blanc",
         "haircutBeard": "Coupe + barbe",
         "beardTrim": "Taille de barbe"
       },
       "reviews": {
-        "jordan": "Le meilleur dégradé que j’ai eu depuis des années. Marco a pris son temps et l’ambiance est super.",
-        "alexis": "Réserver en ligne a pris 30 secondes et j’ai reçu un rappel la veille. Karim est un magicien avec les boucles.",
-        "samuel": "Salon propre, équipe sympathique, et les points de fidélité sont un beau bonus. Mon endroit préféré sur la Rive-Sud."
+        "jordan": "Le meilleur dégradé que j’ai eu depuis des années. Mon barbier a pris son temps et l’ambiance est super.",
+        "alexis": "Réserver en ligne a pris 30 secondes. Excellent avec les boucles, je vais revenir.",
+        "samuel": "Salon propre et équipe sympathique. Mon endroit préféré sur la Rive-Sud."
       }
     }
   },

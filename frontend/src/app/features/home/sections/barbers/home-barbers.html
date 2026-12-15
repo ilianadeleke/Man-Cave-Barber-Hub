@@ -12,40 +12,45 @@
         </h2>
         <p class="subtitle">{{ 'home.barbers.subtitle' | translate }}</p>
       </div>
-      <span class="soon text-label">{{ 'home.comingSoon' | translate }}</span>
+      <a class="btn btn-secondary" routerLink="/barbers">{{ 'home.barbers.seeAll' | translate }}</a>
     </div>
 
-    <ul class="plain-list grid" [attr.aria-label]="'home.barbers.sampleLabel' | translate">
-      @for (barber of barbers; track barber.barberId) {
-        <li class="card">
-          <div class="avatar text-h2">
-            @if (barber.profilePhotoUrl) {
-              <img [src]="barber.profilePhotoUrl" alt="" />
-            } @else {
-              <span aria-hidden="true">{{ initials(barber.firstName, barber.lastName) }}</span>
+    @if (loading()) {
+      <p class="status" role="status">{{ 'home.barbers.loading' | translate }}</p>
+    } @else if (failed()) {
+      <div class="status" role="status">
+        <p>{{ 'home.barbers.error' | translate }}</p>
+        <button type="button" class="btn btn-secondary" (click)="load()">
+          {{ 'home.retry' | translate }}
+        </button>
+      </div>
+    } @else if (barbers().length === 0) {
+      <p class="status">{{ 'home.barbers.empty' | translate }}</p>
+    } @else {
+      <ul class="plain-list grid">
+        @for (barber of barbers(); track barber.barberId) {
+          <li class="card">
+            <div class="avatar text-h2">
+              @if (barber.profilePhotoUrl) {
+                <img [src]="barber.profilePhotoUrl" alt="" loading="lazy" />
+              } @else {
+                <span aria-hidden="true">{{ initials(barber) }}</span>
+              }
+            </div>
+            <h3 class="text-h3 name">{{ barber.firstName }}</h3>
+            @if (barber.bio) {
+              <p class="text-small bio">{{ barber.bio }}</p>
             }
-          </div>
-          <h3 class="text-h3 name">{{ barber.firstName }}</h3>
-          <p class="text-small meta">
-            {{
-              'home.barbers.meta'
-                | translate
-                  : {
-                      specialty: (barber.specialtyKey | translate),
-                      years: barber.yearsOfExperience,
-                    }
-            }}
-          </p>
-          <ul class="plain-list tags">
-            @for (tag of barber.tagKeys; track tag) {
-              <li class="tag text-label">{{ tag | translate }}</li>
+            @if (tags(barber).length > 0) {
+              <ul class="plain-list tags" [attr.aria-label]="'home.barbers.services' | translate">
+                @for (tag of tags(barber); track tag) {
+                  <li class="tag text-label">{{ tag }}</li>
+                }
+              </ul>
             }
-          </ul>
-          <span class="btn btn-primary book" aria-disabled="true">
-            {{ 'home.barbers.bookWith' | translate: { name: barber.firstName } }}
-          </span>
-        </li>
-      }
-    </ul>
+          </li>
+        }
+      </ul>
+    }
   </div>
 </section>

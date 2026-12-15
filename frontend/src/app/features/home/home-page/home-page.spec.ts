@@ -11,6 +11,7 @@ import {
   ShopHoursService,
   ShopSchedule,
 } from '../../admin/settings/business-hours/shop-hours.service';
+import { EmployeeApiClient } from '../../employees/services/employee-api-client';
 import { HomeMediaService } from '../home-media.service';
 import { HomePage } from './home-page';
 
@@ -80,6 +81,22 @@ describe('HomePage', () => {
         provideTranslateService(),
         { provide: CatalogService, useValue: catalog },
         { provide: ShopHoursService, useValue: hours },
+        {
+          provide: EmployeeApiClient,
+          useValue: {
+            getActiveBarbers: () =>
+              of([
+                {
+                  barberId: 'b1',
+                  firstName: 'Sofia',
+                  lastName: 'Reyes',
+                  bio: null,
+                  profilePhotoUrl: null,
+                  serviceIds: [],
+                },
+              ]),
+          },
+        },
         { provide: AuthService, useValue: mockAuthorizationUser(options.role ?? null) },
       ],
     }).compileComponents();
@@ -193,15 +210,13 @@ describe('HomePage', () => {
     expect(page.querySelector('.phone')?.getAttribute('href')).toBe('tel:home.visit.phoneLink');
   });
 
-  it('shows the sample barbers and reviews as coming soon', async () => {
+  it('shows the active barbers, and the reviews as coming soon', async () => {
     await open();
 
-    expect(texts('app-home-barbers .name')).toEqual(['Marco', 'Karim', 'Sam']);
+    expect(texts('app-home-barbers .name')).toEqual(['Sofia']);
+    expect(page.querySelector('app-home-barbers a[href="/barbers"]')).not.toBeNull();
     expect(texts('.author')).toHaveLength(3);
-    expect(texts('.soon')).toEqual(['home.comingSoon', 'home.comingSoon']);
-    expect(page.querySelector('app-home-barbers .book')?.getAttribute('aria-disabled')).toBe(
-      'true',
-    );
+    expect(texts('.soon')).toEqual(['home.comingSoon']);
   });
 
   it('uses solid colours until a picture is set', async () => {

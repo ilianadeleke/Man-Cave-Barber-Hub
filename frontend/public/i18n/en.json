@@ -75,9 +75,11 @@
     "barbers": {
       "title": "Meet the barbers",
       "subtitle": "One standard for every chair: you leave looking sharp.",
-      "sampleLabel": "Sample barbers, coming soon",
-      "meta": "{{specialty}} · {{years}} years",
-      "bookWith": "Book with {{name}}"
+      "seeAll": "Meet the whole team",
+      "loading": "Loading the barbers…",
+      "error": "We couldn't load the barbers right now.",
+      "empty": "Our barbers will be listed here soon.",
+      "services": "Services"
     },
     "reviews": {
       "eyebrow": "Reviews",
@@ -123,26 +125,15 @@
       "mapUrl": "https://www.google.com/maps/search/?api=1&query=3678+Ch.+de+Chambly,+Longueuil,+QC+J4L+1N8"
     },
     "samples": {
-      "specialties": {
-        "fades": "Fades and tapers",
-        "scissors": "Scissors and curls",
-        "beard": "Beard specialist"
-      },
-      "tags": {
-        "skinFade": "Skin fade",
-        "beard": "Beard",
-        "scissors": "Scissors cut",
-        "curls": "Curls",
-        "hotTowel": "Hot towel"
-      },
       "services": {
+        "skinFade": "Skin fade",
         "haircutBeard": "Haircut + beard",
         "beardTrim": "Beard trim"
       },
       "reviews": {
-        "jordan": "Best fade I have had in years. Marco took his time and the shop has a great vibe.",
-        "alexis": "Booking online took 30 seconds and I got a reminder the day before. Karim is a magician with curls.",
-        "samuel": "Clean shop, friendly team, and the reward points are a nice bonus. My go-to spot on the Rive-Sud."
+        "jordan": "Best fade I have had in years. My barber took his time and the shop has a great vibe.",
+        "alexis": "Booking online took 30 seconds. Great with curls, I'll be back.",
+        "samuel": "Clean shop and a friendly team. My go-to spot on the Rive-Sud."
       }
     }
   },
