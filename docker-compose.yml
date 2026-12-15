@@ -65,8 +65,10 @@ services:
 
   catalog-service:
     build: ./backend/catalog-service
-    ports: ["7003:7003"]
-    environment:  { <<: *service-db, SPRING_FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/seed}
+    ports: [ "7003:7003" ]
+    environment:
+      <<: *service-db
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/seed
     depends_on: *depends-on-db
     healthcheck:
       <<: *spring-healthcheck
