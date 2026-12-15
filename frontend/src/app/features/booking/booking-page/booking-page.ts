@@ -1,5 +1,5 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
@@ -17,11 +17,21 @@ import { LoadingState } from '../../../shared/components/loading-state/loading-s
 import { SectionHeading } from '../../../shared/components/section-heading/section-heading';
 import { BarberCard } from '../../barbers/barber-card/barber-card';
 import { ActiveBarber, EmployeeApiClient } from '../../employees/services/employee-api-client';
+import { NO_PREFERENCE } from '../slots/slot.models';
+import { TimeStep } from '../time-step/time-step';
 
-export const NO_PREFERENCE = 'any';
+export { NO_PREFERENCE } from '../slots/slot.models';
 
 @Component({
-  imports: [TranslatePipe, RouterLink, SectionHeading, EmptyState, LoadingState, BarberCard],
+  imports: [
+    TranslatePipe,
+    RouterLink,
+    SectionHeading,
+    EmptyState,
+    LoadingState,
+    BarberCard,
+    TimeStep,
+  ],
   selector: 'app-booking-page',
   styleUrl: './booking-page.css',
   templateUrl: './booking-page.html',
@@ -39,6 +49,23 @@ export class BookingPage implements OnInit {
   readonly selected = signal<string | null>(null);
   readonly loading = signal(true);
   readonly failed = signal(false);
+
+  private readonly urlBarberId = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get('barberId'))),
+    { initialValue: null },
+  );
+
+  // Step 3 opens once Continue has put a barber from the list (or "any") in the URL.
+  readonly confirmedBarberId = computed(() => {
+    const id = this.urlBarberId();
+    if (!id || this.loading() || this.failed() || this.barbers().length === 0) return null;
+    return id === NO_PREFERENCE || this.barbers().some((b) => b.barberId === id) ? id : null;
+  });
+  // Null for "No preference".
+  readonly confirmedBarberName = computed(() => {
+    const barber = this.barbers().find((b) => b.barberId === this.confirmedBarberId());
+    return barber ? `${barber.firstName} ${barber.lastName}` : null;
+  });
 
   ngOnInit(): void {
     // Listen to the URL instead of reading it once: going from ?serviceId=A to ?serviceId=B
@@ -105,6 +132,14 @@ export class BookingPage implements OnInit {
       queryParams: { barberId: this.selected() },
       queryParamsHandling: 'merge',
     });
-    // CUST-03 (MCBH-25) shows the time slots for this barber from here.
+  }
+
+  // Back to step 2; the barber stays selected in the list.
+  changeBarber(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { barberId: null, date: null, time: null, slotBarberId: null },
+      queryParamsHandling: 'merge',
+    });
   }
 }

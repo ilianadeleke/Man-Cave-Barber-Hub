@@ -4,6 +4,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { Observable, of, throwError } from 'rxjs';
 import { ActiveBarber, EmployeeApiClient } from '../../employees/services/employee-api-client';
+import { SlotApiService } from '../slots/slot-api.service';
 import { BookingPage } from './booking-page';
 
 const leo: ActiveBarber = {
@@ -24,17 +25,24 @@ const mia: ActiveBarber = {
 
 describe('BookingPage', () => {
   let api: { getActiveBarbers: ReturnType<typeof vi.fn> };
+  let slots: { getFreeSlots: ReturnType<typeof vi.fn> };
 
   async function open(
     url: string,
     answer: (serviceId: string) => Observable<ActiveBarber[]> = () => of([leo]),
   ) {
     api = { getActiveBarbers: vi.fn(answer) };
+    slots = {
+      getFreeSlots: vi.fn(() =>
+        of({ date: '', serviceId: 's-1', serviceName: 'Haircut', durationMinutes: 30, slots: [] }),
+      ),
+    };
     TestBed.configureTestingModule({
       providers: [
         provideTranslateService(),
         provideRouter([{ path: 'book', component: BookingPage }]),
         { provide: EmployeeApiClient, useValue: api },
+        { provide: SlotApiService, useValue: slots },
       ],
     });
     const harness = await RouterTestingHarness.create();
@@ -74,10 +82,33 @@ describe('BookingPage', () => {
     expect(api.getActiveBarbers).toHaveBeenCalledTimes(1); // adding barberId does not reload
   });
 
-  it('keeps a barberId from the URL when that barber is in the list', async () => {
-    const harness = await open('/book?serviceId=s-1&barberId=b-1');
+  it('opens step 3 for a barber from the URL, and Change barber goes back with them selected', async () => {
+    const harness = await open('/book?serviceId=s-1&barberId=b-1&date=2099-01-05');
+    expect(harness.routeNativeElement!.querySelector('app-booking-time-step')).not.toBeNull();
+    expect(slots.getFreeSlots).toHaveBeenCalledWith('s-1', 'b-1', '2099-01-05');
+    expect(radios(harness).length).toBe(0);
+
+    const change = [...harness.routeNativeElement!.querySelectorAll('button')].find((b) =>
+      b.textContent.includes('booking.changeBarber'),
+    )!;
+    change.click();
+    await harness.fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/book?serviceId=s-1');
     expect(radios(harness)[1].checked).toBe(true);
     expect(continueButton(harness).disabled).toBe(false);
+  });
+
+  it('opens step 3 for every barber with No preference', async () => {
+    const harness = await open('/book?serviceId=s-1&barberId=any');
+    expect(harness.routeNativeElement!.querySelector('app-booking-time-step')).not.toBeNull();
+    expect(slots.getFreeSlots.mock.calls[0][1]).toBeNull();
+  });
+
+  it('stays on step 2 for No preference when no barber offers the service', async () => {
+    const harness = await open('/book?serviceId=s-1&barberId=any', () => of([]));
+    expect(harness.routeNativeElement!.querySelector('app-booking-time-step')).toBeNull();
+    expect(harness.routeNativeElement!.textContent).toContain('booking.noBarberForService');
   });
 
   it('drops a stale barberId that is not in the list', async () => {
