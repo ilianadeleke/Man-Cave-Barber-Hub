@@ -49,13 +49,14 @@ Use them with `var(--name)` in any CSS file.
 
 ### Spacing, radius, shadow
 
-| Token                                                                                          | Value                              |
-| ---------------------------------------------------------------------------------------------- | ---------------------------------- |
-| `--space-4`, `--space-8`, `--space-12`, `--space-16`, `--space-24`, `--space-32`, `--space-48` | 4 to 48 px                         |
-| `--radius-sm`                                                                                  | 6 px (inputs)                      |
-| `--radius-md`                                                                                  | 10 px (buttons, service cards)     |
-| `--radius-lg`                                                                                  | 20 px (cards, empty state, badges) |
-| `--shadow-card`                                                                                | The Figma "Elevation/Card" shadow  |
+| Token                                                                                          | Value                                             |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `--space-4`, `--space-8`, `--space-12`, `--space-16`, `--space-24`, `--space-32`, `--space-48` | 4 to 48 px                                        |
+| `--radius-sm`                                                                                  | 6 px (inputs)                                     |
+| `--radius-md`                                                                                  | 10 px (buttons, service cards)                    |
+| `--radius-lg`                                                                                  | 20 px (cards, empty state, badges)                |
+| `--shadow-card`                                                                                | The Figma "Elevation/Card" shadow                 |
+| `--layout-max-width`                                                                           | 1280 px, the content width of a home page section |
 
 ### Text
 
