@@ -34,8 +34,8 @@ test('admin can add an employee using a catalog service', async ({ page }) => {
 for (const role of ['CUSTOMER', 'BARBER']) {
   test(`${role} cannot open employee management`, async ({ page }) => {
     await page.goto(`/admin/employees?testRole=${role}`);
-    await expect(page).toHaveURL(new RegExp(`/${role.toLowerCase()}\\?accessDenied=1$`));
-    await expect(page.locator('.access-denied')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'This page is for the admin', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Employee Management' })).toHaveCount(0);
   });
 }
 
