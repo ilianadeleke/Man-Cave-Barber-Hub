@@ -286,6 +286,27 @@ class AvailabilityControllerIntegrationTest {
     }
 
     @Test
+    void timeOffReason_isHiddenFromCustomersAndOtherBarbers() throws Exception {
+        addTimeOffAsMarco();
+
+        for (JwtRequestPostProcessor caller : List.of(as("CUSTOMER", "client@example.com"), barberLeo())) {
+            mockMvc.perform(get(BASE_URL + "/" + marco.getBarberId() + "/availability").with(caller))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.timeOff[0].fullDay").value(true))
+                    .andExpect(jsonPath("$.timeOff[0].reason").doesNotExist());
+        }
+    }
+
+    @Test
+    void timeOffReason_isVisibleToAdmin() throws Exception {
+        addTimeOffAsMarco();
+
+        mockMvc.perform(get(BASE_URL + "/" + marco.getBarberId() + "/availability").with(admin()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.timeOff[0].reason").value("Dentist"));
+    }
+
+    @Test
     void barber_cannotRemoveAnotherBarbersTimeOff() throws Exception {
         String timeOffId = addTimeOffAsMarco();
 

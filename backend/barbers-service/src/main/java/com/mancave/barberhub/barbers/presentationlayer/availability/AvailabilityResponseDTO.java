@@ -8,4 +8,9 @@ public record AvailabilityResponseDTO(
         List<WorkingDayDTO> weeklyHours,
         List<TimeOffResponseDTO> timeOff
 ) {
+
+    public AvailabilityResponseDTO withoutReasons() {
+        return new AvailabilityResponseDTO(barberId, weeklyHours,
+                timeOff.stream().map(TimeOffResponseDTO::withoutReason).toList());
+    }
 }

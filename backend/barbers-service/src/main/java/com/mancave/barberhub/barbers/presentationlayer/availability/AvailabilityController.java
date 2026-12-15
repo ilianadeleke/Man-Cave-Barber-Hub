@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
 
 import java.util.UUID;
 
@@ -27,8 +28,9 @@ public class AvailabilityController {
     private final AvailabilityService availabilityService;
 
     @GetMapping("/{barberId}/availability")
-    public AvailabilityResponseDTO getAvailability(@PathVariable UUID barberId) {
-        return availabilityService.getAvailability(barberId);
+    public AvailabilityResponseDTO getAvailability(@PathVariable UUID barberId, Authentication authentication) {
+        AvailabilityResponseDTO availability = availabilityService.getAvailability(barberId);
+        return isAdmin(authentication) ? availability : availability.withoutReasons();
     }
 
     @GetMapping("/me/availability")
@@ -96,6 +98,11 @@ public class AvailabilityController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeTimeOff(@PathVariable UUID barberId, @PathVariable UUID timeOffId) {
         availabilityService.removeTimeOff(barberId, timeOffId);
+    }
+
+    private static boolean isAdmin(Authentication authentication) {
+        return authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
     }
 
     private UUID me(Jwt jwt) {

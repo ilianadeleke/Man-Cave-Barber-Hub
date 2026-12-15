@@ -20,4 +20,8 @@ public record TimeOffResponseDTO(
         return new TimeOffResponseDTO(timeOff.getTimeOffId(), timeOff.getStartDate(), timeOff.getEndDate(),
                 timeOff.isFullDay(), timeOff.getStartTime(), timeOff.getEndTime(), timeOff.getReason());
     }
+
+    public TimeOffResponseDTO withoutReason() {
+        return new TimeOffResponseDTO(timeOffId, startDate, endDate, fullDay, startTime, endTime, null);
+    }
 }
