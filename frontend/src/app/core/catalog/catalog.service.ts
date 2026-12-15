@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -8,6 +8,11 @@ import { BarberService, ServiceRequest } from './catalog.models';
 export class CatalogService {
   private http = inject(HttpClient);
   private baseUrl = `${environment.apiUrl}/services`;
+
+  // Public list: only the services customers can book.
+  getActiveServices(context = new HttpContext()): Observable<BarberService[]> {
+    return this.http.get<BarberService[]>(this.baseUrl, { context });
+  }
 
   getAllServices(): Observable<BarberService[]> {
     return this.http.get<BarberService[]>(`${this.baseUrl}/all`);
