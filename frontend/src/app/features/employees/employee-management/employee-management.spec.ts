@@ -112,4 +112,98 @@ describe('EmployeeManagement', () => {
     expect(component.deactivateError()).toBe(true);
     expect(component.upcoming()).toBe(2);
   });
+
+  it('keeps existing employees after loading fails and clears the error on reload', () => {
+    component.loadEmployees();
+    expect(component.loading()).toBe(true);
+    http.expectOne(URL).flush(null, { status: 503, statusText: 'Unavailable' });
+    expect(component.loading()).toBe(false);
+    expect(component.error()).toBe(true);
+    expect(component.employees()).toEqual([employee]);
+    component.loadEmployees();
+    expect(component.error()).toBe(false);
+    http.expectOne(URL).flush([]);
+    expect(component.employees()).toEqual([]);
+    expect(component.loading()).toBe(false);
+  });
+
+  it('opens and closes the creation form and reloads after an employee is added', () => {
+    component.success.set(true);
+    component.updateNotice.set('employees.updated');
+    component.openForm();
+    expect(component.showForm()).toBe(true);
+    expect(component.success()).toBe(false);
+    expect(component.updateNotice()).toBeNull();
+    component.closeForm();
+    expect(component.showForm()).toBe(false);
+    component.onEmployeeAdded({ ...employee, invitationRequested: true });
+    expect(component.success()).toBe(true);
+    expect(component.invitationRequested()).toBe(true);
+    http.expectOne(URL).flush([employee]);
+    component.onEmployeeAdded({ ...employee, invitationRequested: false });
+    expect(component.invitationRequested()).toBe(false);
+    http.expectOne(URL).flush([employee]);
+  });
+
+  it('opens editing and replaces only the updated employee', () => {
+    const other = { ...employee, barberId: 'barber-2', firstName: 'Alex' };
+    component.employees.set([employee, other]);
+    const editDialog: HTMLDialogElement = fixture.nativeElement.querySelector('.employee-dialog');
+    editDialog.showModal = vi.fn();
+    editDialog.close = vi.fn();
+    component.success.set(true);
+    component.openEdit(employee, editDialog);
+    expect(component.editing()).toEqual(employee);
+    expect(component.success()).toBe(false);
+    fixture.detectChanges();
+    http
+      .expectOne('/api/v1/services')
+      .flush([{ serviceId: 'haircut', name: 'Haircut', active: true }]);
+    const updated = { ...employee, firstName: 'Marc' };
+    component.onEmployeeUpdated(updated, editDialog);
+    expect(component.employees()).toEqual([updated, other]);
+    expect(component.editing()).toBeNull();
+    expect(component.updateNotice()).toBe('employees.updated');
+    expect(editDialog.close).toHaveBeenCalled();
+  });
+
+  it('ignores stale preview success and failure after cancelling or opening another preview', () => {
+    component.openDeactivate(employee, dialog);
+    const stale = http.expectOne(previewUrl);
+    component.closeDeactivate(dialog);
+    stale.flush({ upcomingAppointments: 4 });
+    expect(component.upcoming()).toBeNull();
+    component.openDeactivate(employee, dialog);
+    const staleFailure = http.expectOne(previewUrl);
+    component.previewDeactivation();
+    const current = http.expectOne(previewUrl);
+    current.flush({ upcomingAppointments: 2 });
+    staleFailure.flush(null, { status: 500, statusText: 'Error' });
+    expect(component.upcoming()).toBe(2);
+    expect(component.previewLoading()).toBe(false);
+    expect(component.deactivateError()).toBe(false);
+  });
+
+  it('rejects repeated confirmation and cancellation while deactivation is pending', () => {
+    component.previewDeactivation();
+    component.confirmDeactivate(dialog);
+    http.expectNone(previewUrl);
+    http.expectNone((req) => req.method === 'DELETE');
+    preview(0);
+    component.confirmDeactivate(dialog);
+    const request = http.expectOne({
+      method: 'DELETE',
+      url: `${URL}/barber-1?confirmUpcoming=false`,
+    });
+    expect(component.deactivating()).toBe(true);
+    component.confirmDeactivate(dialog);
+    http.expectNone((req) => req.method === 'DELETE');
+    const event = new Event('cancel', { cancelable: true });
+    component.closeDeactivate(dialog, event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(component.removing()).toEqual(employee);
+    request.flush({ ...employee, barberStatus: 'INACTIVE' });
+    expect(component.deactivating()).toBe(false);
+    expect(component.removing()).toBeNull();
+  });
 });

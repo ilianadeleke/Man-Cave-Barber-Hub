@@ -147,4 +147,105 @@ describe('EmployeeForm', () => {
     req.flush({ ...employee, invitationRequested: true });
     expect(added).toHaveBeenCalledWith({ ...employee, invitationRequested: true });
   });
+
+  it('blocks submission until the catalog loads and after a catalog failure', () => {
+    fixture.componentRef.setInput('employee', employee);
+    fixture.detectChanges();
+    const request = http.expectOne('/api/v1/services');
+    expect(component.catalogLoading()).toBe(true);
+    component.submit();
+    http.expectNone(`${URL}/barber-1`);
+    request.flush(null, { status: 503, statusText: 'Unavailable' });
+    expect(component.catalogLoading()).toBe(false);
+    expect(component.catalogError()).toBe(true);
+    component.submit();
+    http.expectNone(`${URL}/barber-1`);
+  });
+
+  it('toggles services without duplicates and exposes the required field error', () => {
+    load();
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    const toggle = (id: string) => {
+      checkbox.onchange = (event) => component.toggleService(id, event);
+      checkbox.dispatchEvent(new Event('change'));
+    };
+    checkbox.checked = true;
+    toggle('beard');
+    toggle('beard');
+    expect(component.form.controls.serviceIds.value).toEqual(['haircut', 'beard']);
+    checkbox.checked = false;
+    toggle('haircut');
+    toggle('beard');
+    expect(component.form.controls.serviceIds.value).toEqual([]);
+    expect(component.form.controls.serviceIds.touched).toBe(true);
+    expect(component.servicesError).toEqual({ key: 'validation.required' });
+  });
+
+  it('places backend field errors and displays non-field validation errors', () => {
+    load();
+    component.submit();
+    http
+      .expectOne(`${URL}/barber-1`)
+      .flush(
+        { fieldErrors: { email: 'Email already used' } },
+        { status: 409, statusText: 'Conflict' },
+      );
+    expect(component.form.controls.email.errors).toEqual({ server: 'Email already used' });
+    expect(component.form.controls.email.touched).toBe(true);
+    expect(component.error()).toBe('');
+    component.form.controls.email.setValue('other@example.com');
+    component.submit();
+    http.expectOne(`${URL}/barber-1`).flush(null, { status: 409, statusText: 'Conflict' });
+    expect(component.getErrorMessage()).toBe('employees.duplicate');
+    component.submit();
+    http.expectOne(`${URL}/barber-1`).flush(null, { status: 422, statusText: 'Invalid' });
+    expect(component.getErrorMessage()).toBe('employees.required');
+  });
+
+  it('prevents duplicate account creation when a creation request fails ambiguously', () => {
+    load(null);
+    component.form.patchValue({
+      firstName: 'Marco',
+      lastName: 'Test',
+      email: employee.email,
+      phoneNumber: employee.phoneNumber,
+      serviceIds: ['haircut'],
+    });
+    component.submit();
+    const request = http.expectOne({ method: 'POST', url: URL });
+    expect(component.submitting()).toBe(true);
+    component.submit();
+    http.expectNone({ method: 'POST', url: URL });
+    request.flush(null, { status: 503, statusText: 'Unavailable' });
+    expect(component.submitting()).toBe(false);
+    expect(component.needsReview()).toBe(true);
+    expect(component.getErrorMessage()).toBe('employees.reviewRequired');
+    component.submit();
+    http.expectNone({ method: 'POST', url: URL });
+  });
+
+  it('normalizes edited values and ignores duplicate saves while pending', () => {
+    load();
+    component.form.patchValue({
+      firstName: ' Marco ',
+      lastName: ' Test ',
+      email: 'MARCO@example.com',
+      bio: '   ',
+      profilePhotoUrl: 'https://example.com/photo.jpg',
+    });
+    component.submit();
+    const request = http.expectOne({ method: 'PUT', url: `${URL}/barber-1` });
+    expect(request.request.body).toMatchObject({
+      firstName: 'Marco',
+      lastName: 'Test',
+      email: 'marco@example.com',
+      bio: null,
+      profilePhotoUrl: 'https://example.com/photo.jpg',
+    });
+    component.submit();
+    http.expectNone(`${URL}/barber-1`);
+    request.flush(employee);
+    expect(component.getErrorMessage()).toBe('');
+  });
 });
