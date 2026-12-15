@@ -1,83 +1,16 @@
 :host {
   display: block;
-  font-family: Arial, sans-serif;
-  color: #2e2923;
-  background: #f8f6f2;
-  min-height: 100vh;
+  color: var(--text-primary);
 }
 
 .management-page {
   max-width: 1200px;
   margin: auto;
-  padding: 24px;
-}
-
-.header,
-.page-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-
-.header {
-  padding: 20px 0;
-  border-bottom: 1px solid #e1dbd2;
-}
-
-.brand {
-  font-size: 18px;
-  font-weight: bold;
-  letter-spacing: 2px;
-}
-
-.page-heading {
-  margin: 30px 0;
-}
-
-h1 {
-  margin: 0;
-  font-size: 28px;
-}
-
-.page-heading p {
-  color: #746c61;
-}
-
-.language-switch {
-  display: flex;
-  gap: 5px;
-}
-
-button {
-  cursor: pointer;
-  border-radius: 7px;
-  padding: 10px 16px;
-  font: inherit;
-}
-
-.language-switch button {
-  background: white;
-  border: 1px solid #d9d3ca;
-}
-
-.language-switch button[aria-pressed='true'] {
-  background: #98713e;
-  color: white;
-}
-
-.add-button {
-  background: #98713e;
-  color: white;
-  border: none;
+  padding: var(--space-24);
 }
 
 .table-container {
   overflow-x: auto;
-  background: white;
-  border: 1px solid #e1dbd2;
-  border-radius: 10px;
 }
 
 table {
@@ -89,52 +22,86 @@ table {
 
 th,
 td {
-  padding: 17px;
-  border-bottom: 1px solid #eee9e2;
-  font-size: 14px;
+  padding: var(--space-16);
+  border-bottom: 1px solid var(--border-default);
+  font-size: var(--font-size-small);
 }
 
 th {
-  background: #f1ede6;
+  background: var(--bg-muted);
 }
 
 .status {
-  background: #f2e3e3;
-  color: #a23333;
-  border-radius: 12px;
-  padding: 5px 10px;
+  background: var(--bg-muted);
+  color: var(--text-primary);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-12);
 }
 
 .status.active {
-  background: #e6f4ea;
-  color: #246b37;
-}
-
-.empty-state {
-  padding: 45px;
-  text-align: center;
-  background: white;
-  border-radius: 10px;
+  color: var(--status-success);
 }
 
 .success {
-  background: #e6f4ea;
-  color: #246b37;
-  padding: 15px;
-  border-radius: 8px;
-  margin-bottom: 20px;
+  color: var(--status-success);
+  padding: var(--space-12);
+  margin-bottom: var(--space-16);
+}
+
+.row-actions,
+.dialog-actions {
+  display: flex;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.remove,
+.error {
+  color: var(--status-error);
+}
+
+.employee-dialog {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+  padding: 0;
+  width: min(46rem, calc(100% - var(--space-32)));
+  max-height: calc(100% - var(--space-32));
+  overflow: auto;
+}
+
+.employee-dialog::backdrop {
+  background: color-mix(in srgb, var(--bg-header) 45%, transparent);
+}
+
+.deactivate-dialog {
+  width: min(32rem, calc(100% - var(--space-32)));
+  padding: var(--space-24);
+}
+
+.deactivate-dialog h2 {
+  margin-top: 0;
+}
+
+.appointment-warning {
+  background: var(--bg-muted);
+  padding: var(--space-12);
+  border-radius: var(--radius-sm);
+}
+
+.dialog-actions {
+  margin-top: var(--space-24);
 }
 
 @media (max-width: 600px) {
   .management-page {
-    padding: 15px;
+    padding: var(--space-12);
   }
 
-  .add-button {
+  .dialog-actions button {
     width: 100%;
-  }
-
-  h1 {
-    font-size: 23px;
   }
 }

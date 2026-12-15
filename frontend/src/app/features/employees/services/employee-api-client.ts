@@ -10,6 +10,10 @@ export interface CatalogServiceOption {
   name: string;
   active: boolean;
 }
+export interface DeactivationPreview {
+  upcomingAppointments: number;
+}
+
 export interface ActiveBarber {
   barberId: string;
   firstName: string;
@@ -35,6 +39,20 @@ export class EmployeeApiClient {
 
   getActiveBarbers(): Observable<ActiveBarber[]> {
     return this.http.get<ActiveBarber[]>(`${this.baseUrl}/active`);
+  }
+
+  updateBarber(id: string, employee: EmployeeFormDTO): Observable<BarberResponseDTO> {
+    return this.http.put<BarberResponseDTO>(`${this.baseUrl}/${id}`, employee);
+  }
+
+  previewDeactivation(id: string): Observable<DeactivationPreview> {
+    return this.http.get<DeactivationPreview>(`${this.baseUrl}/${id}/deactivation-preview`);
+  }
+
+  deactivateBarber(id: string, confirmUpcoming: boolean): Observable<BarberResponseDTO> {
+    return this.http.delete<BarberResponseDTO>(`${this.baseUrl}/${id}`, {
+      params: { confirmUpcoming },
+    });
   }
 
   addBarber(employee: EmployeeFormDTO): Observable<BarberResponseDTO> {
