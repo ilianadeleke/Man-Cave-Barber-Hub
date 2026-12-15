@@ -38,7 +38,6 @@ const mockAuth = {
     location.assign('/login');
     return of(undefined);
   },
-  error$: of(),
 };
 // No real backend or Auth0 requests from this test build. The e2e proxy is empty.
 // SHOP-02 routes below are allowed only to the local server for Playwright interception.
@@ -79,9 +78,6 @@ const mockHttp: HttpInterceptorFn = (request, next) => {
       (url.pathname.startsWith('/api/v1/shop-hours/closed-dates/') && request.method === 'DELETE'))
   )
     return next(request);
-  if (url.origin === location.origin && url.pathname.startsWith('/api/v1/barbers/me/')) {
-    return next(request);
-  }
   if (
     url.origin === location.origin &&
     url.pathname.startsWith('/i18n/') &&
