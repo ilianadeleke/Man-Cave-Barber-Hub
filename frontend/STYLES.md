@@ -43,6 +43,9 @@ Use them with `var(--name)` in any CSS file.
 | `--status-error`       | `#c0392b`                             | Error messages, invalid inputs                  |
 | `--status-warning`     | `#ed8f03`                             | Warnings                                        |
 | `--focus-ring`         | `#111110`                             | Keyboard focus outline (see [Focus](#focus))    |
+| `--surface-on-dark`    | white at 6 %                          | Cards on a dark section (home page barbers)     |
+| `--border-on-dark`     | white at 12 %                         | Borders of cards on a dark section              |
+| `--overlay-image`      | `--bg-header` at 65 %                 | Darkens a background photo under white text     |
 
 ### Spacing, radius, shadow
 
