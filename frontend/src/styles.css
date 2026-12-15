@@ -15,6 +15,9 @@
   --status-warning: #ed8f03;
   --error: var(--status-error);
   --focus-ring: #111110;
+  --surface-on-dark: color-mix(in srgb, var(--text-on-dark) 6%, transparent);
+  --border-on-dark: color-mix(in srgb, var(--text-on-dark) 12%, transparent);
+  --overlay-image: color-mix(in srgb, var(--bg-header) 65%, transparent);
 
   /* ---------- Spacing ---------- */
   --space-4: 4px;
@@ -26,6 +29,7 @@
   --space-48: 48px;
 
   /* ---------- Layout ---------- */
+  --layout-max-width: 1280px;
   --content-max-width: 1120px; /* centred page column */
   --card-min-width: 240px; /* smallest card width in an auto-fill grid */
   --avatar-size-lg: 120px; /* barber photo / initials */
@@ -195,4 +199,35 @@ body {
 .input:disabled {
   background: var(--bg-muted);
   cursor: not-allowed;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 2.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-muted);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+.switch::before {
+  content: '';
+  position: absolute;
+  top: 0.125rem;
+  left: 0.125rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  transition: transform 150ms ease;
+}
+.switch:checked {
+  background: var(--brand-accent);
+}
+.switch:checked::before {
+  transform: translateX(1rem);
 }

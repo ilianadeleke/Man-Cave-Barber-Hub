@@ -21,6 +21,7 @@ export const PAGE_ACCESS: Readonly<Record<string, PageAccess>> = Object.freeze({
   '/book': 'CUSTOMER',
   '/customer': 'CUSTOMER',
   '/barber': 'BARBER',
+  '/barber/availability': 'BARBER',
   '/admin': 'ADMIN',
   '/admin/settings': 'ADMIN',
   '/admin/services': 'ADMIN',

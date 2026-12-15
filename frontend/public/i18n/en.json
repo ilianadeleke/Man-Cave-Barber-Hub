@@ -20,7 +20,8 @@
     "serverError": "Server error",
     "offline": "You're offline",
     "sessionExpired": "Session expired",
-    "accessDenied": "Access denied"
+    "accessDenied": "Access denied",
+    "myAvailability": "My availability"
   },
   "nav": {
     "home": "Home",
@@ -44,6 +45,98 @@
     "tagline": "Man Cave Barber Studio",
     "rights": "© {{year}} Man Cave Barber Studio. All rights reserved.",
     "address": "3678 Ch. de Chambly, Longueuil · (514) 604-2040"
+  },
+  "home": {
+    "bookNow": "Book now",
+    "comingSoon": "Coming soon",
+    "retry": "Try again",
+    "hero": {
+      "titleLine1": "Sharp cuts.",
+      "titleLine2": "Real conversations.",
+      "tagline": "A barbershop for you."
+    },
+    "services": {
+      "title": "Our services",
+      "subtitle": "Classic cuts, beard work and more. Pick one and book in under a minute.",
+      "seeAll": "See all {{count}} services",
+      "seeAllNoCount": "See all services",
+      "loading": "Loading services…",
+      "error": "We couldn't load the services right now.",
+      "empty": "Our services will be listed here soon.",
+      "minutes": "{{count}} min",
+      "priceFrom": "from {{price}}",
+      "plusTax": "+ tax",
+      "book": "Book",
+      "bookLabel": "Book {{name}}",
+      "carouselLabel": "Our services",
+      "previous": "Previous services",
+      "next": "Next services",
+      "slideLabel": "{{index}} of {{count}}"
+    },
+    "barbers": {
+      "title": "Meet the barbers",
+      "subtitle": "One standard for every chair: you leave looking sharp.",
+      "seeAll": "Meet the whole team",
+      "loading": "Loading the barbers…",
+      "error": "We couldn't load the barbers right now.",
+      "empty": "Our barbers will be listed here soon.",
+      "services": "Services"
+    },
+    "reviews": {
+      "eyebrow": "Reviews",
+      "title": "What our clients say",
+      "sampleLabel": "Sample reviews, coming soon",
+      "rating": "Rated {{count}} out of 5"
+    },
+    "visit": {
+      "eyebrow": "Visit us",
+      "title": "Come see us in Saint-Hubert",
+      "address": "Address",
+      "addressLine1": "3678 Ch. de Chambly",
+      "addressLine2": "Longueuil, QC J4L 1N8",
+      "phone": "Phone",
+      "phoneDisplay": "(514) 604-2040",
+      "phoneLink": "+15146042040",
+      "hours": "Hours",
+      "hoursLoading": "Loading opening hours…",
+      "hoursUnavailable": "Opening hours are unavailable right now. Give us a call.",
+      "closed": "Closed",
+      "dayRange": "{{from}} – {{to}}",
+      "days": {
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday",
+        "7": "Sunday"
+      },
+      "daysShort": {
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat",
+        "7": "Sun"
+      },
+      "rewards": "Reward points: coming soon",
+      "openMap": "Open in Google Maps",
+      "newTab": "(opens in a new tab)",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=3678+Ch.+de+Chambly,+Longueuil,+QC+J4L+1N8"
+    },
+    "samples": {
+      "services": {
+        "skinFade": "Skin fade",
+        "haircutBeard": "Haircut + beard",
+        "beardTrim": "Beard trim"
+      },
+      "reviews": {
+        "jordan": "Best fade I have had in years. My barber took his time and the shop has a great vibe.",
+        "alexis": "Booking online took 30 seconds. Great with curls, I'll be back.",
+        "samuel": "Clean shop and a friendly team. My go-to spot on the Rive-Sud."
+      }
+    }
   },
   "language": {
     "switchTo": "FR",
@@ -470,6 +563,112 @@
         "BARBER": "Go to my schedule",
         "CUSTOMER": "Go to my dashboard",
         "ADMIN": "Go to the admin dashboard"
+      }
+    }
+  },
+  "barber": {
+    "nav": {
+      "label": "Barber menu",
+      "section": "Barber",
+      "availability": "My Availability"
+    }
+  },
+  "availability": {
+    "title": "My Availability",
+    "subtitle": "Set the hours clients can book you.",
+    "save": "Save changes",
+    "saved": "Availability saved. Clients see your new hours now.",
+    "loading": "Loading your availability…",
+    "retry": "Try again",
+    "weekly": {
+      "title": "Weekly hours",
+      "shopHours": "Shop hours:",
+      "closed": "closed"
+    },
+    "days": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "dayInText": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "daysShort": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "to": "to",
+    "dayOff": "Day off",
+    "startLabel": "{{day}} start time",
+    "endLabel": "{{day}} end time",
+    "break": "Break",
+    "addBreak": "Add break",
+    "breakStartLabel": "{{day}} break start",
+    "breakEndLabel": "{{day}} break end",
+    "removeBreak": "Remove the {{day}} break",
+    "errors": {
+      "load": "We couldn't load your availability. Try again.",
+      "save": "We couldn't save your availability. Try again.",
+      "timeRange": "On {{day}}, the end time must be after the start time.",
+      "shopClosed": "The shop is closed on {{day}}. Turn this day off.",
+      "opensAt": "The shop opens at {{time}} on {{day}}. Change the start time to {{time}} or later.",
+      "closesAt": "The shop closes at {{time}} on {{day}}. Change the end time to {{time}} or earlier.",
+      "break": "On {{day}}, the break must end after it starts and fit inside your hours."
+    },
+    "confirm": {
+      "title": "Some bookings are affected",
+      "messageOne": "You have 1 booking in the hours you are removing. The owner will be notified to move it.",
+      "messageOther": "You have {{count}} bookings in the hours you are removing. The owner will be notified to move them.",
+      "save": "Save anyway"
+    },
+    "timeOff": {
+      "title": "Time off",
+      "description": "Clients can't book you on these days.",
+      "empty": "No time off planned.",
+      "add": "Add time off",
+      "remove": "Remove",
+      "removeLabel": "Remove time off on {{date}}",
+      "fullDay": "Full day",
+      "fullDays": "Full days",
+      "added": "Time off added. Clients can't book you on those days.",
+      "removed": "Time off removed.",
+      "errors": {
+        "remove": "We couldn't remove this time off. Try again.",
+        "save": "We couldn't add this time off. Try again.",
+        "dates": "Choose a start date and an end date.",
+        "past": "Time off can't start in the past.",
+        "order": "The end date must be on or after the start date.",
+        "singleDay": "To pick hours, use the same start and end date.",
+        "hours": "Choose a start and end time, with the end after the start."
+      },
+      "dialog": {
+        "title": "Add time off",
+        "startDate": "Start date",
+        "endDate": "End date",
+        "fullDay": "Full day (turn off to pick hours)",
+        "from": "From",
+        "to": "To",
+        "reason": "Reason (optional)",
+        "reasonPlaceholder": "e.g. Dentist",
+        "add": "Add time off",
+        "addAnyway": "Add anyway",
+        "warningOne": "You have 1 booking on these days. The owner will be notified to move it.",
+        "warningOther": "You have {{count}} bookings on these days. The owner will be notified to move them."
       }
     }
   },

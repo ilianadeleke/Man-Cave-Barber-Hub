@@ -43,16 +43,20 @@ Use them with `var(--name)` in any CSS file.
 | `--status-error`       | `#c0392b`                             | Error messages, invalid inputs                  |
 | `--status-warning`     | `#ed8f03`                             | Warnings                                        |
 | `--focus-ring`         | `#111110`                             | Keyboard focus outline (see [Focus](#focus))    |
+| `--surface-on-dark`    | white at 6 %                          | Cards on a dark section (home page barbers)     |
+| `--border-on-dark`     | white at 12 %                         | Borders of cards on a dark section              |
+| `--overlay-image`      | `--bg-header` at 65 %                 | Darkens a background photo under white text     |
 
 ### Spacing, radius, shadow
 
-| Token                                                                                          | Value                              |
-| ---------------------------------------------------------------------------------------------- | ---------------------------------- |
-| `--space-4`, `--space-8`, `--space-12`, `--space-16`, `--space-24`, `--space-32`, `--space-48` | 4 to 48 px                         |
-| `--radius-sm`                                                                                  | 6 px (inputs)                      |
-| `--radius-md`                                                                                  | 10 px (buttons, service cards)     |
-| `--radius-lg`                                                                                  | 20 px (cards, empty state, badges) |
-| `--shadow-card`                                                                                | The Figma "Elevation/Card" shadow  |
+| Token                                                                                          | Value                                             |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `--space-4`, `--space-8`, `--space-12`, `--space-16`, `--space-24`, `--space-32`, `--space-48` | 4 to 48 px                                        |
+| `--radius-sm`                                                                                  | 6 px (inputs)                                     |
+| `--radius-md`                                                                                  | 10 px (buttons, service cards)                    |
+| `--radius-lg`                                                                                  | 20 px (cards, empty state, badges)                |
+| `--shadow-card`                                                                                | The Figma "Elevation/Card" shadow                 |
+| `--layout-max-width`                                                                           | 1280 px, the content width of a home page section |
 
 ### Text
 
@@ -273,6 +277,14 @@ await fixture.whenStable();
 To test `<app-form-field>` or anything else with projected content, declare a small host component in the spec (see `form-field.spec.ts`).
 
 ---
+
+## Switch
+
+An on/off toggle is a checkbox with `class="switch"` and `role="switch"`, inside its `<label>`.
+
+```html
+<label><input type="checkbox" role="switch" class="switch" [checked]="on()" /> Full day</label>
+```
 
 ## Checklist before opening a UI pull request
 

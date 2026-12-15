@@ -20,7 +20,8 @@
     "serverError": "Erreur du serveur",
     "offline": "Vous êtes hors ligne",
     "sessionExpired": "Session expirée",
-    "accessDenied": "Accès refusé"
+    "accessDenied": "Accès refusé",
+    "myAvailability": "Mes disponibilités"
   },
   "nav": {
     "home": "Accueil",
@@ -44,6 +45,98 @@
     "tagline": "Man Cave Barber Studio",
     "rights": "© {{year}} Man Cave Barber Studio. Tous droits réservés.",
     "address": "3678, ch. de Chambly, Longueuil · 514 604-2040"
+  },
+  "home": {
+    "bookNow": "Réserver",
+    "comingSoon": "Bientôt disponible",
+    "retry": "Réessayer",
+    "hero": {
+      "titleLine1": "Des coupes nettes.",
+      "titleLine2": "De vraies conversations.",
+      "tagline": "Un salon de barbier pour vous."
+    },
+    "services": {
+      "title": "Nos services",
+      "subtitle": "Coupes classiques, entretien de la barbe et plus. Choisissez et réservez en moins d’une minute.",
+      "seeAll": "Voir les {{count}} services",
+      "seeAllNoCount": "Voir tous les services",
+      "loading": "Chargement des services…",
+      "error": "Impossible de charger les services pour le moment.",
+      "empty": "Nos services seront bientôt affichés ici.",
+      "minutes": "{{count}} min",
+      "priceFrom": "à partir de {{price}}",
+      "plusTax": "+ taxes",
+      "book": "Réserver",
+      "bookLabel": "Réserver {{name}}",
+      "carouselLabel": "Nos services",
+      "previous": "Services précédents",
+      "next": "Services suivants",
+      "slideLabel": "{{index}} sur {{count}}"
+    },
+    "barbers": {
+      "title": "Nos barbiers",
+      "subtitle": "Une même exigence à chaque fauteuil : vous repartez impeccable.",
+      "seeAll": "Voir toute l’équipe",
+      "loading": "Chargement des barbiers…",
+      "error": "Impossible de charger les barbiers pour le moment.",
+      "empty": "Nos barbiers seront bientôt affichés ici.",
+      "services": "Services"
+    },
+    "reviews": {
+      "eyebrow": "Avis",
+      "title": "Ce que disent nos clients",
+      "sampleLabel": "Exemples d’avis, bientôt disponible",
+      "rating": "Note de {{count}} sur 5"
+    },
+    "visit": {
+      "eyebrow": "Nous visiter",
+      "title": "Venez nous voir à Saint-Hubert",
+      "address": "Adresse",
+      "addressLine1": "3678, ch. de Chambly",
+      "addressLine2": "Longueuil (Québec) J4L 1N8",
+      "phone": "Téléphone",
+      "phoneDisplay": "514 604-2040",
+      "phoneLink": "+15146042040",
+      "hours": "Heures d’ouverture",
+      "hoursLoading": "Chargement des heures d’ouverture…",
+      "hoursUnavailable": "Les heures d’ouverture ne sont pas disponibles pour le moment. Appelez-nous.",
+      "closed": "Fermé",
+      "dayRange": "{{from}} au {{to}}",
+      "days": {
+        "1": "lundi",
+        "2": "mardi",
+        "3": "mercredi",
+        "4": "jeudi",
+        "5": "vendredi",
+        "6": "samedi",
+        "7": "dimanche"
+      },
+      "daysShort": {
+        "1": "lun.",
+        "2": "mar.",
+        "3": "mer.",
+        "4": "jeu.",
+        "5": "ven.",
+        "6": "sam.",
+        "7": "dim."
+      },
+      "rewards": "Points de fidélité : bientôt disponibles",
+      "openMap": "Ouvrir dans Google Maps",
+      "newTab": "(s’ouvre dans un nouvel onglet)",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=3678+Ch.+de+Chambly,+Longueuil,+QC+J4L+1N8"
+    },
+    "samples": {
+      "services": {
+        "skinFade": "Dégradé à blanc",
+        "haircutBeard": "Coupe + barbe",
+        "beardTrim": "Taille de barbe"
+      },
+      "reviews": {
+        "jordan": "Le meilleur dégradé que j’ai eu depuis des années. Mon barbier a pris son temps et l’ambiance est super.",
+        "alexis": "Réserver en ligne a pris 30 secondes. Excellent avec les boucles, je vais revenir.",
+        "samuel": "Salon propre et équipe sympathique. Mon endroit préféré sur la Rive-Sud."
+      }
+    }
   },
   "language": {
     "switchTo": "EN",
@@ -470,6 +563,112 @@
         "BARBER": "Voir mon horaire",
         "CUSTOMER": "Aller à mon tableau de bord",
         "ADMIN": "Aller au tableau de bord administrateur"
+      }
+    }
+  },
+  "barber": {
+    "nav": {
+      "label": "Menu du barbier",
+      "section": "Barbier",
+      "availability": "Mes disponibilités"
+    }
+  },
+  "availability": {
+    "title": "Mes disponibilités",
+    "subtitle": "Indiquez les heures où les clients peuvent réserver avec vous.",
+    "save": "Enregistrer",
+    "saved": "Disponibilités enregistrées. Les clients voient vos nouvelles heures dès maintenant.",
+    "loading": "Chargement de vos disponibilités…",
+    "retry": "Réessayer",
+    "weekly": {
+      "title": "Heures de la semaine",
+      "shopHours": "Heures du salon :",
+      "closed": "fermé"
+    },
+    "days": {
+      "1": "Lundi",
+      "2": "Mardi",
+      "3": "Mercredi",
+      "4": "Jeudi",
+      "5": "Vendredi",
+      "6": "Samedi",
+      "7": "Dimanche"
+    },
+    "dayInText": {
+      "1": "lundi",
+      "2": "mardi",
+      "3": "mercredi",
+      "4": "jeudi",
+      "5": "vendredi",
+      "6": "samedi",
+      "7": "dimanche"
+    },
+    "daysShort": {
+      "1": "lun.",
+      "2": "mar.",
+      "3": "mer.",
+      "4": "jeu.",
+      "5": "ven.",
+      "6": "sam.",
+      "7": "dim."
+    },
+    "to": "à",
+    "dayOff": "Congé",
+    "startLabel": "Heure de début du {{day}}",
+    "endLabel": "Heure de fin du {{day}}",
+    "break": "Pause",
+    "addBreak": "Ajouter une pause",
+    "breakStartLabel": "Début de la pause du {{day}}",
+    "breakEndLabel": "Fin de la pause du {{day}}",
+    "removeBreak": "Retirer la pause du {{day}}",
+    "errors": {
+      "load": "Impossible de charger vos disponibilités. Réessayez.",
+      "save": "Impossible d’enregistrer vos disponibilités. Réessayez.",
+      "timeRange": "Le {{day}}, l’heure de fin doit être après l’heure de début.",
+      "shopClosed": "Le salon est fermé le {{day}}. Mettez cette journée en congé.",
+      "opensAt": "Le salon ouvre à {{time}} le {{day}}. Choisissez une heure de début à {{time}} ou plus tard.",
+      "closesAt": "Le salon ferme à {{time}} le {{day}}. Choisissez une heure de fin à {{time}} ou plus tôt.",
+      "break": "Le {{day}}, la pause doit finir après son début et être comprise dans vos heures."
+    },
+    "confirm": {
+      "title": "Des réservations sont touchées",
+      "messageOne": "Vous avez 1 réservation dans les heures que vous retirez. Le propriétaire sera avisé pour la déplacer.",
+      "messageOther": "Vous avez {{count}} réservations dans les heures que vous retirez. Le propriétaire sera avisé pour les déplacer.",
+      "save": "Enregistrer quand même"
+    },
+    "timeOff": {
+      "title": "Congés",
+      "description": "Les clients ne peuvent pas réserver avec vous ces jours-là.",
+      "empty": "Aucun congé prévu.",
+      "add": "Ajouter un congé",
+      "remove": "Retirer",
+      "removeLabel": "Retirer le congé du {{date}}",
+      "fullDay": "Journée complète",
+      "fullDays": "Journées complètes",
+      "added": "Congé ajouté. Les clients ne peuvent pas réserver avec vous ces jours-là.",
+      "removed": "Congé retiré.",
+      "errors": {
+        "remove": "Impossible de retirer ce congé. Réessayez.",
+        "save": "Impossible d’ajouter ce congé. Réessayez.",
+        "dates": "Choisissez une date de début et une date de fin.",
+        "past": "Un congé ne peut pas commencer dans le passé.",
+        "order": "La date de fin doit être égale ou postérieure à la date de début.",
+        "singleDay": "Pour choisir des heures, utilisez la même date de début et de fin.",
+        "hours": "Choisissez une heure de début et de fin, la fin après le début."
+      },
+      "dialog": {
+        "title": "Ajouter un congé",
+        "startDate": "Date de début",
+        "endDate": "Date de fin",
+        "fullDay": "Journée complète (désactivez pour choisir des heures)",
+        "from": "De",
+        "to": "À",
+        "reason": "Raison (facultatif)",
+        "reasonPlaceholder": "ex. Dentiste",
+        "add": "Ajouter le congé",
+        "addAnyway": "Ajouter quand même",
+        "warningOne": "Vous avez 1 réservation ces jours-là. Le propriétaire sera avisé pour la déplacer.",
+        "warningOther": "Vous avez {{count}} réservations ces jours-là. Le propriétaire sera avisé pour les déplacer."
       }
     }
   },
