@@ -440,7 +440,7 @@
         "generic": "Vous n'avez pas accès à cette page"
       },
       "message": {
-        "barberOnAdminPage": "Vous êtes connecté en tant que barbier. Demandez à Jesus si vous avez besoin d'accéder aux tarifs ou aux employés.",
+        "barberOnAdminPage": "Vous êtes connecté en tant que barbier. Demandez au propriétaire si vous avez besoin d'accéder aux tarifs ou aux employés.",
         "BARBER": "Vous êtes connecté en tant que barbier. Si vous croyez qu'il s'agit d'une erreur, demandez à Jesus.",
         "CUSTOMER": "Vous êtes connecté en tant que client. Si vous croyez qu'il s'agit d'une erreur, communiquez avec le salon.",
         "ADMIN": "Vous êtes connecté en tant qu'administrateur. Cette page est destinée à un autre type de compte.",
@@ -452,7 +452,7 @@
         "CUSTOMER": "Aller à mon tableau de bord",
         "ADMIN": "Aller au tableau de bord administrateur"
       }
-    }
+    },
   "services": {
     "page": {
       "eyebrow": "Services",
@@ -504,4 +504,4 @@
     "taxNote": "Prix avant taxes (TPS {{gst}} % + TVQ {{qst}} %).",
     "taxNoteNoRates": "Prix avant taxes."
   }
-}
+}}
