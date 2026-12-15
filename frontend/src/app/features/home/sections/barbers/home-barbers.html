@@ -1,0 +1,51 @@
+<section
+  class="section dark"
+  [class.has-image]="media.media().barbers"
+  [style.background-image]="media.background(media.media().barbers)"
+  aria-labelledby="home-barbers-title"
+>
+  <div class="container">
+    <div class="head">
+      <div>
+        <h2 id="home-barbers-title" class="text-h1 title">
+          {{ 'home.barbers.title' | translate }}
+        </h2>
+        <p class="subtitle">{{ 'home.barbers.subtitle' | translate }}</p>
+      </div>
+      <span class="soon text-label">{{ 'home.comingSoon' | translate }}</span>
+    </div>
+
+    <ul class="plain-list grid" [attr.aria-label]="'home.barbers.sampleLabel' | translate">
+      @for (barber of barbers; track barber.barberId) {
+        <li class="card">
+          <div class="avatar text-h2">
+            @if (barber.profilePhotoUrl) {
+              <img [src]="barber.profilePhotoUrl" alt="" />
+            } @else {
+              <span aria-hidden="true">{{ initials(barber.firstName, barber.lastName) }}</span>
+            }
+          </div>
+          <h3 class="text-h3 name">{{ barber.firstName }}</h3>
+          <p class="text-small meta">
+            {{
+              'home.barbers.meta'
+                | translate
+                  : {
+                      specialty: (barber.specialtyKey | translate),
+                      years: barber.yearsOfExperience,
+                    }
+            }}
+          </p>
+          <ul class="plain-list tags">
+            @for (tag of barber.tagKeys; track tag) {
+              <li class="tag text-label">{{ tag | translate }}</li>
+            }
+          </ul>
+          <span class="btn btn-primary book" aria-disabled="true">
+            {{ 'home.barbers.bookWith' | translate: { name: barber.firstName } }}
+          </span>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
