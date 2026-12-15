@@ -69,7 +69,7 @@
     },
     "barbers": {
       "title": "Nos barbiers",
-      "subtitle": "Trois pros, une seule norme : vous repartez impeccable.",
+      "subtitle": "Une même exigence à chaque fauteuil : vous repartez impeccable.",
       "sampleLabel": "Exemples de barbiers, bientôt disponible",
       "meta": "{{specialty}} · {{years}} ans",
       "bookWith": "Réserver avec {{name}}"

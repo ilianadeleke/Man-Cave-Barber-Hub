@@ -69,7 +69,7 @@
     },
     "barbers": {
       "title": "Meet the barbers",
-      "subtitle": "Three pros, one standard: you leave looking sharp.",
+      "subtitle": "One standard for every chair: you leave looking sharp.",
       "sampleLabel": "Sample barbers, coming soon",
       "meta": "{{specialty}} · {{years}} years",
       "bookWith": "Book with {{name}}"
