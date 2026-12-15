@@ -2,6 +2,7 @@
 package com.mancave.barberhub.barbers.businesslayer;
 
 import com.mancave.barberhub.barbers.dataaccesslayer.*;
+import com.mancave.barberhub.barbers.presentationlayer.ActiveBarberDTO;
 import com.mancave.barberhub.barbers.presentationlayer.EmployeeFormDTO;
 import com.mancave.barberhub.barbers.utils.exceptions.DuplicateBarberException;
 import com.mancave.barberhub.barbers.utils.exceptions.InvalidInputException;
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.mancave.barberhub.barbers.presentationlayer.BarberResponseDTO;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -85,10 +87,11 @@ public class BarberServiceImpl implements BarberService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<com.mancave.barberhub.barbers.presentationlayer.ActiveBarberDTO> getActiveBarbers() {
-        return barberRepository.findAllByBarberStatus(BarberStatusEnum.ACTIVE).stream()
-                .map(com.mancave.barberhub.barbers.presentationlayer.ActiveBarberDTO::from).toList();
-    }
+    public List<ActiveBarberDTO> getActiveBarbers(UUID serviceId) {
+        List<Barber> barbers = serviceId == null
+                ? barberRepository.findAllByBarberStatus(BarberStatusEnum.ACTIVE)
+                : barberRepository.findAllByBarberStatusAndServiceIdsContaining(BarberStatusEnum.ACTIVE, serviceId);
+        return barbers.stream().map(ActiveBarberDTO::from).toList();    }
 
     private void validateEmployee(EmployeeFormDTO employeeForm) {
 

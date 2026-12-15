@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public interface BarberRepository
@@ -21,5 +22,10 @@ public interface BarberRepository
 
     List<Barber> findAllByBarberStatus(
             BarberStatusEnum barberStatus
+    );
+
+    List<Barber> findAllByBarberStatusAndServiceIdsContaining(
+            BarberStatusEnum barberStatus,
+            UUID serviceId
     );
 }

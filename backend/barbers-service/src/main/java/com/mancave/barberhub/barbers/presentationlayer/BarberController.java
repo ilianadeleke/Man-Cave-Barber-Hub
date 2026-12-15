@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/barbers")
@@ -36,8 +37,8 @@ public class BarberController {
     }
 
     @GetMapping("/active")
-    public List<ActiveBarberDTO> getActiveBarbers() {
-        return barberService.getActiveBarbers();
+    public List<ActiveBarberDTO> getActiveBarbers(@RequestParam(required = false) UUID serviceId) {
+        return barberService.getActiveBarbers(serviceId);
     }
 
     @GetMapping

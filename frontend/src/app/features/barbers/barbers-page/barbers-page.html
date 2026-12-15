@@ -1,1 +1,18 @@
-<p>barbers-page works!</p>
+<section class="page">
+  <app-section-heading [title]="'barbers.title' | translate" [subtitle]="'barbers.subtitle' | translate" />
+
+  @if (loading()) {
+    <app-loading-state [label]="'common.loading' | translate" />
+  } @else if (failed()) {
+    <p class="form-error" role="alert">{{ 'barbers.loadError' | translate }}</p>
+  } @else if (barbers().length === 0) {
+    <app-empty-state [title]="'barbers.empty' | translate" />
+  } @else {
+    <ul class="grid">
+      @for (barber of barbers(); track barber.barberId) {
+        <li><app-card><app-barber-card [barber]="barber" /></app-card></li>
+      }
+    </ul>
+    <a class="btn btn-primary book" routerLink="/book">{{ 'barbers.bookCta' | translate }}</a>
+  }
+</section>

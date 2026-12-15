@@ -1,15 +1,40 @@
-<h1>{{ 'titles.book' | translate }}</h1>
-@if (loading()) {
-  <p>{{ 'employees.loading' | translate }}</p>
-} @else if (failed()) {
-  <p role="alert">{{ 'employees.error' | translate }}</p>
-} @else if (barbers().length === 0) {
-  <p>{{ 'employees.noBarbers' | translate }}</p>
-} @else {
-  <label for="booking-barber">{{ 'employees.bookingBarber' | translate }}</label>
-  <select id="booking-barber">
-    @for (barber of barbers(); track barber.barberId) {
-      <option [value]="barber.barberId">{{ barber.firstName }} {{ barber.lastName }}</option>
+<section class="page">
+  <app-section-heading [title]="'titles.book' | translate" [subtitle]="'booking.chooseBarber' | translate" />
+
+  @if (!serviceId()) {
+    <app-empty-state [title]="'booking.noService' | translate">
+      <a class="btn btn-primary" routerLink="/services">{{ 'booking.pickService' | translate }}</a>
+    </app-empty-state>
+  } @else if (loading()) {
+    <app-loading-state [label]="'common.loading' | translate" />
+  } @else if (failed()) {
+    <p class="form-error" role="alert">{{ 'barbers.loadError' | translate }}</p>
+  } @else {
+    <fieldset class="choices">
+      <legend class="visually-hidden">{{ 'booking.chooseBarber' | translate }}</legend>
+
+      <label class="choice" [class.checked]="selected() === NO_PREFERENCE">
+        <input type="radio" name="barber" [value]="NO_PREFERENCE"
+               [checked]="selected() === NO_PREFERENCE" (change)="select(NO_PREFERENCE)" />
+        <span class="text-h3">{{ 'booking.noPreference' | translate }}</span>
+        <span class="text-small text-secondary">{{ 'booking.noPreferenceHint' | translate }}</span>
+      </label>
+
+      @for (barber of barbers(); track barber.barberId) {
+        <label class="choice" [class.checked]="selected() === barber.barberId">
+          <input type="radio" name="barber" [value]="barber.barberId"
+                 [checked]="selected() === barber.barberId" (change)="select(barber.barberId)" />
+          <app-barber-card [barber]="barber" />
+        </label>
+      }
+    </fieldset>
+
+    @if (barbers().length === 0) {
+      <p class="text-secondary">{{ 'booking.noBarberForService' | translate }}</p>
     }
-  </select>
-}
+
+    <button type="button" class="btn btn-primary" [disabled]="!selected()" (click)="continue()">
+      {{ 'booking.continue' | translate }}
+    </button>
+  }
+</section>

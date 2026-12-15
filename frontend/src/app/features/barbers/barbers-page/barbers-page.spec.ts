@@ -1,21 +1,34 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
+import { of } from 'rxjs';
+import { EmployeeApiClient } from '../../employees/services/employee-api-client';
 import { BarbersPage } from './barbers-page';
 
 describe('BarbersPage', () => {
-  let component: BarbersPage;
-  let fixture: ComponentFixture<BarbersPage>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  it('shows a card per active barber, with initials when there is no photo', async () => {
+    TestBed.configureTestingModule({
       imports: [BarbersPage],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(BarbersPage);
-    component = fixture.componentInstance;
+      providers: [
+        provideTranslateService(),
+        provideRouter([]),
+        {
+          provide: EmployeeApiClient,
+          useValue: {
+            getActiveBarbers: () => of([
+              { barberId: 'b-1', firstName: 'Leo', lastName: 'Tremblay', bio: 'Fades', profilePhotoUrl: null, serviceIds: [] },
+              { barberId: 'b-2', firstName: 'Sam', lastName: 'Roy', bio: null, profilePhotoUrl: 'https://example.com/sam.jpg', serviceIds: [] },
+            ]),
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(BarbersPage);
     await fixture.whenStable();
-  });
+    const el: HTMLElement = fixture.nativeElement;
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(el.querySelectorAll('app-barber-card').length).toBe(2);
+    expect(el.querySelector('.placeholder')!.textContent).toContain('LT');
+    expect(el.querySelector('img')!.getAttribute('alt')).toBe('Sam Roy');
   });
 });
