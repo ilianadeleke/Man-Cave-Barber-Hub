@@ -52,11 +52,12 @@ public class SecurityConfig {
                 .pathMatchers(HttpMethod.GET, "/api/v1/shop-hours").permitAll()
                 .pathMatchers("/api/v1/shop-hours", "/api/v1/shop-hours/**").hasRole(ADMIN)
                 .pathMatchers("/api/v1/invoices/settings", "/api/v1/invoices/settings/**").hasRole(ADMIN)
+                .pathMatchers(HttpMethod.GET, "/api/v1/invoices/tax-rates").permitAll()
 
                 .pathMatchers(HttpMethod.POST, "/api/v1/barbers", "/api/v1/barbers/**").hasRole(ADMIN)
                 .pathMatchers(HttpMethod.PUT, "/api/v1/barbers", "/api/v1/barbers/**").hasRole(ADMIN)
                 .pathMatchers(HttpMethod.DELETE, "/api/v1/barbers", "/api/v1/barbers/**").hasRole(ADMIN)
-                .pathMatchers(HttpMethod.GET, "/api/v1/barbers/active").hasAnyRole(CUSTOMER, "BARBER", ADMIN)
+                .pathMatchers(HttpMethod.GET, "/api/v1/barbers/active").permitAll()
                 .pathMatchers(HttpMethod.GET, "/api/v1/barbers", "/api/v1/barbers/**").hasRole(ADMIN)
                 .pathMatchers(HttpMethod.POST, "/api/v1/customers/signup").permitAll()
 
@@ -66,7 +67,8 @@ public class SecurityConfig {
 
                 .pathMatchers(HttpMethod.POST, "/api/v1/appointments/holds", "/api/v1/appointments")
                     .access(customerWithVerifiedEmail())
-                    .pathMatchers(HttpMethod.GET, "/api/v1/services").permitAll()
+                    .pathMatchers(HttpMethod.GET, "/api/v1/services/all").hasRole(ADMIN)
+                    .pathMatchers(HttpMethod.GET, "/api/v1/services", "/api/v1/services/*").permitAll()
                     .pathMatchers("/api/v1/services", "/api/v1/services/**").hasRole(ADMIN)
 
                 .anyExchange().authenticated())

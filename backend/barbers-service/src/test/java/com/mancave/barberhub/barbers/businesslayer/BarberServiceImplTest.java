@@ -24,6 +24,9 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import java.util.List;
+import static org.assertj.core.api.Assertions.assertThat;
+
 
 @ExtendWith(MockitoExtension.class)
 class BarberServiceImplTest {
@@ -280,4 +283,33 @@ class BarberServiceImplTest {
                         "leo@example.com"
                 );
     }
+
+    @Test
+    void activeBarbers_withService_usesTheFilteredQuery() {
+        UUID haircut = UUID.randomUUID();
+        when(barberRepository.findAllByBarberStatusAndServiceIdsContainingOrderByFirstNameAscLastNameAsc(BarberStatusEnum.ACTIVE, haircut))
+                .thenReturn(List.of(activeBarber()));
+
+        assertThat(barberService.getActiveBarbers(haircut)).hasSize(1);
+        verify(barberRepository, never()).findAllByBarberStatusOrderByFirstNameAscLastNameAsc(any());
+    }
+
+    @Test
+    void activeBarbers_withoutService_returnsAllActive() {
+        when(barberRepository.findAllByBarberStatusOrderByFirstNameAscLastNameAsc(BarberStatusEnum.ACTIVE)).thenReturn(List.of(activeBarber()));
+        assertThat(barberService.getActiveBarbers(null)).hasSize(1);
+    }
+    private Barber activeBarber() {
+        return new Barber(
+                "Leo",
+                "Martin",
+                new BarberContactInfo("leo@example.com", "514-555-0100"),
+                new CommissionRate(new BigDecimal("60"), new BigDecimal("40")),
+                BarberStatusEnum.ACTIVE,
+                "Fades and beard trims",
+                null,
+                Set.of(serviceId)
+        );
+    }
+
 }

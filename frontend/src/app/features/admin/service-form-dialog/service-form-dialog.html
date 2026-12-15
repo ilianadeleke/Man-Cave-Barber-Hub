@@ -93,6 +93,24 @@
         </div>
       </div>
 
+      <div class="row">
+        <app-form-input
+          formControlName="badge"
+          label="admin.services.form.badge"
+          inputId="service-badge"
+          placeholder="admin.services.form.badgePlaceholder"
+          hint="admin.services.form.badgeHint"
+        />
+
+        <div class="field checkbox-field">
+          <label for="service-price-from">
+            <input id="service-price-from" type="checkbox" formControlName="priceFrom" />
+            {{ 'admin.services.form.priceFrom' | translate }}
+          </label>
+          <p class="hint">{{ 'admin.services.form.priceFromHint' | translate }}</p>
+        </div>
+      </div>
+
       <p class="notice">
         {{
           (service() ? 'admin.services.form.editNotice' : 'admin.services.form.addNotice')

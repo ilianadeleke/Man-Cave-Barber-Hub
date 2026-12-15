@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public interface BarberRepository
@@ -21,9 +22,15 @@ public interface BarberRepository
             String email
     );
 
-    List<Barber> findAllByBarberStatus(
+    List<Barber> findAllByBarberStatusOrderByFirstNameAscLastNameAsc(
             BarberStatusEnum barberStatus
     );
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Barber> findByBarberIdentifier(BarberIdentifier identifier);
+
+    List<Barber> findAllByBarberStatusAndServiceIdsContainingOrderByFirstNameAscLastNameAsc(
+            BarberStatusEnum barberStatus,
+            UUID serviceId
+    );
 }

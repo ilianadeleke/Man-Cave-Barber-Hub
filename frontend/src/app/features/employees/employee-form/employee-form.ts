@@ -1,7 +1,13 @@
 import { Component, EventEmitter, OnInit, Output, inject, input, signal } from '@angular/core';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 
 import { EmployeeApiClient, CatalogServiceOption } from '../services/employee-api-client';
 import { BarberResponseDTO } from '../models/barber-response.dto';
@@ -76,7 +82,16 @@ export class EmployeeForm implements OnInit {
     });
   }
 
-  readonly form = this.fb.nonNullable.group({
+  readonly form: FormGroup<{
+    firstName: FormControl<string>;
+    lastName: FormControl<string>;
+    email: FormControl<string>;
+    phoneNumber: FormControl<string>;
+    barberPercentage: FormControl<number | null>;
+    bio: FormControl<string>;
+    profilePhotoUrl: FormControl<string>;
+    serviceIds: FormControl<string[]>;
+  }> = this.fb.nonNullable.group({
     firstName: ['', [AppValidators.notBlank, Validators.maxLength(100)]],
 
     lastName: ['', [AppValidators.notBlank, Validators.maxLength(100)]],

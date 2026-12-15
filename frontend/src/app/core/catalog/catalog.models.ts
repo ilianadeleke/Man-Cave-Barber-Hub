@@ -30,6 +30,8 @@ export interface BarberService {
   durationMinutes: number;
   price: number;
   active: boolean;
+  badge?: string | null;
+  priceFrom?: boolean;
 }
 
 export interface ServiceRequest {
@@ -39,9 +41,12 @@ export interface ServiceRequest {
   durationMinutes: number;
   price: number;
   active: boolean;
+  badge: string | null;
+  priceFrom: boolean;
 }
 
 export const SERVICE_NAME_MAX_LENGTH = 80;
+export const SERVICE_BADGE_MAX_LENGTH = 20;
 export const SERVICE_DESCRIPTION_MAX_LENGTH = 255;
 
 function isEmpty(value: unknown): boolean {

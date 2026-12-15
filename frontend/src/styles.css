@@ -3,6 +3,7 @@
   --bg-header: #111110;
   --bg-surface: #ffffff;
   --bg-muted: #e8e5de;
+  --bg-page: #f5f3ef; /* Figma: Background/Page, behind cards and system pages */
   --text-primary: #111110;
   --text-secondary: #57544e;
   --text-on-dark: #ffffff;
@@ -23,6 +24,11 @@
   --space-24: 24px;
   --space-32: 32px;
   --space-48: 48px;
+
+  /* ---------- Layout ---------- */
+  --content-max-width: 1120px; /* centred page column */
+  --card-min-width: 240px; /* smallest card width in an auto-fill grid */
+  --avatar-size-lg: 120px; /* barber photo / initials */
 
   /* ---------- Radius ---------- */
   --radius-sm: 6px; /* inputs */

@@ -116,7 +116,9 @@ test('upcoming appointment warning can be cancelled or confirmed in French', asy
 for (const role of ['CUSTOMER', 'BARBER']) {
   test(`${role} cannot access employee editing or deactivation`, async ({ page }) => {
     await page.goto(`/admin/employees?testRole=${role}`);
-    await expect(page).toHaveURL(new RegExp(`/${role.toLowerCase()}\\?accessDenied=1$`));
+    await expect(
+      page.getByRole('heading', { name: 'This page is for the admin', exact: true }),
+    ).toBeVisible();
     await expect(page.locator('app-employee-management')).toHaveCount(0);
   });
 }

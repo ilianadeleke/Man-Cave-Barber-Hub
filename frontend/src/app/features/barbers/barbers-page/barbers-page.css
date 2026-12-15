@@ -1,0 +1,19 @@
+.page {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-48) var(--space-32);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-min-width), 1fr));
+  gap: var(--space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.book {
+  margin-top: var(--space-32);
+}
+.retry {
+  margin-top: var(--space-16);
+}

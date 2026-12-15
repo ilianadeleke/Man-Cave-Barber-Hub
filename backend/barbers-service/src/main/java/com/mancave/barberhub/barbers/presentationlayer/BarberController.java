@@ -39,8 +39,8 @@ public class BarberController {
     }
 
     @GetMapping("/active")
-    public List<ActiveBarberDTO> getActiveBarbers() {
-        return barberService.getActiveBarbers();
+    public List<ActiveBarberDTO> getActiveBarbers(@RequestParam(required = false) UUID serviceId) {
+        return barberService.getActiveBarbers(serviceId);
     }
 
     @GetMapping

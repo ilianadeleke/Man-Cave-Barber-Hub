@@ -34,17 +34,17 @@ test('admin can add an employee using a catalog service', async ({ page }) => {
 for (const role of ['CUSTOMER', 'BARBER']) {
   test(`${role} cannot open employee management`, async ({ page }) => {
     await page.goto(`/admin/employees?testRole=${role}`);
-    await expect(page).toHaveURL(new RegExp(`/${role.toLowerCase()}\\?accessDenied=1$`));
-    await expect(page.locator('.access-denied')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'This page is for the admin', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Employee Management' })).toHaveCount(0);
   });
 }
 
 test('customer can select an active barber without private employee data', async ({ page }) => {
-  await page.route('**/api/v1/barbers/active', route => route.fulfill({ json: [
-    { barberId: 'test-barber', firstName: 'Test', lastName: 'Barber', serviceIds: [serviceId] },
-  ] }));
-  await page.goto('/book?testRole=CUSTOMER');
-  await expect(page.locator('#booking-barber')).toBeVisible();
-  await expect(page.locator('#booking-barber option')).toHaveText('Test Barber');
-  await page.locator('#booking-barber').selectOption('test-barber');
+  await page.route('**/api/v1/barbers/active*', route => route.fulfill({ json: [
+      { barberId: 'test-barber', firstName: 'Test', lastName: 'Barber', bio: null, profilePhotoUrl: null, serviceIds: [serviceId] },
+    ] }));
+  await page.goto(`/book?serviceId=${serviceId}&testRole=CUSTOMER`);
+  await page.getByRole('radio', { name: /Test Barber/ }).check();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page).toHaveURL(/barberId=test-barber/);
 });

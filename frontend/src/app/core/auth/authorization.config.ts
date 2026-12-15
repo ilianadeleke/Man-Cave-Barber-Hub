@@ -12,6 +12,10 @@ export const PAGE_ACCESS: Readonly<Record<string, PageAccess>> = Object.freeze({
   '/login': 'PUBLIC',
   '/signup': 'PUBLIC',
   '/welcome': 'PUBLIC', // MCBH-16: postLoginGuard handles the redirect itself
+  '/server-error': 'PUBLIC',
+  '/offline': 'PUBLIC',
+  '/session-expired': 'PUBLIC',
+  '/access-denied': 'PUBLIC',
   '/signup/complete': 'CUSTOMER',
   '/verify-email': 'CUSTOMER',
   '/book': 'CUSTOMER',

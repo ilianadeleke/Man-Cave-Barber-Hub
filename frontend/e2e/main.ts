@@ -53,7 +53,12 @@ const mockHttp: HttpInterceptorFn = (request, next) => {
   if (
     url.origin === location.origin &&
     ((request.method === 'GET' &&
-      ['/api/v1/services', '/api/v1/barbers', '/api/v1/barbers/active'].includes(url.pathname)) ||
+      [
+        '/api/v1/services',
+        '/api/v1/invoices/tax-rates',
+        '/api/v1/barbers',
+        '/api/v1/barbers/active',
+      ].includes(url.pathname)) ||
       (request.method === 'POST' && url.pathname === '/api/v1/barbers'))
   ) {
     return next(request);

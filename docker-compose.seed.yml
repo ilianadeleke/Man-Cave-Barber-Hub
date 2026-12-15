@@ -1,0 +1,13 @@
+# Dev-only demo data (3 active barbers, 1 inactive, 4 services).
+# OFF by default: the normal docker-compose.yml never loads db/seed, so the shared or production
+# database (DB_URL in .env) never gets fake rows.
+#
+# Use it ONLY with the local postgres container, i.e. with no DB_URL in your .env:
+#   docker compose -f docker-compose.yml -f docker-compose.seed.yml up -d --build
+services:
+  barbers-service:
+    environment:
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/seed
+  catalog-service:
+    environment:
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/seed
