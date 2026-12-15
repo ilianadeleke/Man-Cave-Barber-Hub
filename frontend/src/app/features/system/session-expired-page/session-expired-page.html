@@ -1,0 +1,10 @@
+<app-system-page
+  icon="clock"
+  [title]="'system.sessionExpired.title' | translate"
+  [message]="'system.sessionExpired.message' | translate"
+>
+  <button actions type="button" class="btn btn-primary" (click)="logIn()">
+    {{ 'system.sessionExpired.logIn' | translate }}
+  </button>
+  <a actions class="btn btn-secondary" routerLink="/">{{ 'system.backHome' | translate }}</a>
+</app-system-page>
