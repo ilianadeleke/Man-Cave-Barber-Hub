@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { RedirectCommand, Router } from '@angular/router';
 import { AuthService } from '@auth0/auth0-angular';
 import { UserRole } from '../auth/authorization.config';
+import { AppError } from './app-error';
 
 export type ErrorPage = 'serverError' | 'offline' | 'sessionExpired' | 'accessDenied';
 
@@ -17,7 +18,12 @@ export interface ErrorPageContext {
   returnUrl: string;
   // Only for Access denied from the role guard: who the page is for.
   requiredRole: UserRole | null;
+  // The failed API call, so it can be found in the logs. Null when no call opened the page.
+  status: number | null;
+  requestId: string | null;
 }
+
+type FailedRequest = Pick<AppError, 'status' | 'requestId'>;
 
 const ERROR_PATHS = new Set(Object.values(ERROR_PAGE_PATHS));
 
@@ -29,15 +35,25 @@ function pathOf(url: string): string {
 export class ErrorPageService {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
-  private readonly state = signal<ErrorPageContext>({ returnUrl: '/', requiredRole: null });
+  private readonly state = signal<ErrorPageContext>({
+    returnUrl: '/',
+    requiredRole: null,
+    status: null,
+    requestId: null,
+  });
 
   readonly context = this.state.asReadonly();
 
-  open(page: ErrorPage): void {
+  open(page: ErrorPage, failure?: FailedRequest): void {
     const path = ERROR_PAGE_PATHS[page];
     if (this.isShowing(path)) return;
 
-    this.state.set({ returnUrl: this.attemptedUrl(), requiredRole: null });
+    this.state.set({
+      returnUrl: this.attemptedUrl(),
+      requiredRole: null,
+      status: failure?.status ?? null,
+      requestId: failure?.requestId ?? null,
+    });
     if (page === 'sessionExpired') {
       // The token is no longer accepted: forget the local session so the header shows "Log in".
       this.auth.logout({ openUrl: false }).subscribe();
@@ -47,7 +63,7 @@ export class ErrorPageService {
 
   // For route guards: keeps the denied URL in the address bar and shows Access denied.
   accessDenied(deniedUrl: string, requiredRole: UserRole | null): RedirectCommand {
-    this.state.set({ returnUrl: deniedUrl, requiredRole });
+    this.state.set({ returnUrl: deniedUrl, requiredRole, status: null, requestId: null });
     return new RedirectCommand(this.router.parseUrl(ERROR_PAGE_PATHS.accessDenied), {
       skipLocationChange: true,
     });

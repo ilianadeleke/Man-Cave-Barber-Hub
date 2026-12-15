@@ -1,7 +1,7 @@
 <app-system-page
   icon="alert"
   tone="error"
-  code="500"
+  [code]="code()"
   [title]="'system.serverError.title' | translate"
   [message]="'system.serverError.message' | translate"
 >
@@ -9,4 +9,7 @@
     {{ 'system.tryAgain' | translate }}
   </button>
   <a actions class="btn btn-secondary" routerLink="/">{{ 'system.backHome' | translate }}</a>
+  @if (reference(); as ref) {
+    <p class="reference text-secondary">{{ 'errors.reference' | translate: { ref } }}</p>
+  }
 </app-system-page>

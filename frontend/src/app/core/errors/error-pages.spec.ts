@@ -41,7 +41,20 @@ describe('ErrorPageService', () => {
     await vi.waitFor(() => expect(router.url).toBe('/server-error'));
 
     expect(navigate).toHaveBeenCalledWith('/server-error', { skipLocationChange: true });
-    expect(service.context()).toEqual({ returnUrl: '/admin/services?tab=1', requiredRole: null });
+    expect(service.context()).toEqual({
+      returnUrl: '/admin/services?tab=1',
+      requiredRole: null,
+      status: null,
+      requestId: null,
+    });
+  });
+
+  it('remembers the status and request ID of the failed call', () => {
+    service.open('serverError', { status: 503, requestId: 'abc-123' });
+
+    expect(service.context()).toEqual(
+      expect.objectContaining({ status: 503, requestId: 'abc-123' }),
+    );
   });
 
   it('does not open the same page twice', async () => {
@@ -80,7 +93,12 @@ describe('ErrorPageService', () => {
     expect(command).toBeInstanceOf(RedirectCommand);
     expect(router.serializeUrl(command.redirectTo)).toBe('/access-denied');
     expect(command.navigationBehaviorOptions).toEqual({ skipLocationChange: true });
-    expect(service.context()).toEqual({ returnUrl: '/admin/employees', requiredRole: 'ADMIN' });
+    expect(service.context()).toEqual({
+      returnUrl: '/admin/employees',
+      requiredRole: 'ADMIN',
+      status: null,
+      requestId: null,
+    });
   });
 
   it('goes back to the remembered page on retry', async () => {

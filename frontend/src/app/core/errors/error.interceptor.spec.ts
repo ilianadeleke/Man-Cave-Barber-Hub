@@ -107,27 +107,41 @@ describe('errorInterceptor', () => {
     setUp('CUSTOMER');
     const received = fail(status);
 
-    expect(open).toHaveBeenCalledWith('serverError');
+    expect(open).toHaveBeenCalledWith('serverError', expect.objectContaining({ status }));
     expect(errors.notices()).toEqual([]);
     expect((received as HttpErrorResponse).status).toBe(status);
+  });
+
+  it('gives the error page the request ID that was sent', () => {
+    setUp('CUSTOMER');
+    http.get('/api/v1/services').subscribe({ error: () => undefined });
+
+    const req = backend.expectOne('/api/v1/services');
+    const sentId = req.request.headers.get('X-Request-Id');
+    req.flush(null, { status: 504, statusText: 'Gateway Timeout' });
+
+    expect(open).toHaveBeenCalledWith(
+      'serverError',
+      expect.objectContaining({ status: 504, requestId: sentId }),
+    );
   });
 
   it('opens No connection when the network fails', () => {
     setUp();
     fail(0);
-    expect(open).toHaveBeenCalledWith('offline');
+    expect(open).toHaveBeenCalledWith('offline', expect.anything());
   });
 
   it('opens Access denied on a 403', () => {
     setUp('BARBER');
     fail(403);
-    expect(open).toHaveBeenCalledWith('accessDenied');
+    expect(open).toHaveBeenCalledWith('accessDenied', expect.anything());
   });
 
   it('opens Session expired on a 401 for a logged-in user', () => {
     setUp('CUSTOMER');
     fail(401);
-    expect(open).toHaveBeenCalledWith('sessionExpired');
+    expect(open).toHaveBeenCalledWith('sessionExpired', expect.anything());
     expect(errors.notices()).toEqual([]);
   });
 
@@ -153,6 +167,6 @@ describe('errorInterceptor', () => {
   it('still opens Session expired for a silent request', () => {
     setUp('CUSTOMER');
     fail(401, { silent: true });
-    expect(open).toHaveBeenCalledWith('sessionExpired');
+    expect(open).toHaveBeenCalledWith('sessionExpired', expect.anything());
   });
 });

@@ -50,6 +50,8 @@ describe('roleGuard', () => {
     expect(TestBed.inject(ErrorPageService).context()).toEqual({
       returnUrl: url,
       requiredRole: role,
+      status: null,
+      requestId: null,
     });
   }
 

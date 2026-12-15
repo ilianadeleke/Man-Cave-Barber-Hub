@@ -35,7 +35,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         const page = errorPageFor(error.status, silent, loggedIn);
 
         if (page) {
-          injector.get(ErrorPageService).open(page);
+          injector.get(ErrorPageService).open(page, toAppError(error, requestId));
         } else if (!silent) {
           errors.show(toAppError(error, requestId));
         }
