@@ -7,7 +7,7 @@ pages **Foundations** and **Components**). They live in two places:
 | What                                                                                                   | Where                                 |
 | ------------------------------------------------------------------------------------------------------ | ------------------------------------- |
 | Design tokens (colors, spacing, radius, shadow, text sizes), text classes, buttons, inputs, focus ring | `frontend/src/styles.css`             |
-| Card, Section heading, Form field, Empty state, Loading state                                          | `frontend/src/app/shared/components/` |
+| Card, Section heading, Form field, Empty state, Loading state, System page                             | `frontend/src/app/shared/components/` |
 
 ---
 
@@ -32,7 +32,7 @@ Use them with `var(--name)` in any CSS file.
 | `--bg-header`          | `#111110`                             | Header and footer background                    |
 | `--bg-surface`         | `#ffffff`                             | Cards, inputs, dialogs                          |
 | `--bg-muted`           | `#e8e5de`                             | Disabled buttons and inputs, skeleton bars      |
-| `--bg-page`            | `#f6f4ef`                             | Page background behind cards (Figma `bg/page`)  |
+| `--bg-page`            | `#f5f3ef`                             | Page background behind cards, system pages      |
 | `--text-primary`       | `#111110`                             | Normal text                                     |
 | `--text-secondary`     | `#57544e`                             | Subtitles, descriptions, hints, placeholders    |
 | `--text-on-dark`       | `#ffffff`                             | Text on the header, footer or a dark background |
@@ -208,6 +208,20 @@ A card with an icon, a title, an optional sentence and an optional button, for a
 | `message` | string or null | `null`       |
 
 Anything between the tags (usually one primary button) is shown at the bottom.
+
+### System page: `<app-system-page>`
+
+The centered layout of the error and system pages (404, 500, offline, session expired, 403): icon, optional status code, title, message and buttons. The pages themselves are in `features/system/`; you normally don't need a new one.
+
+| Input     | Type                                                 | Default      |
+| --------- | ---------------------------------------------------- | ------------ |
+| `icon`    | `'search'`, `'alert'`, `'wifi'`, `'clock'`, `'lock'` | **required** |
+| `tone`    | `'accent'`, `'error'`, `'warning'`                   | `'accent'`   |
+| `code`    | string or null                                       | `null`       |
+| `title`   | string                                               | **required** |
+| `message` | string                                               | **required** |
+
+Buttons go in the `actions` slot. Anything else between the tags is shown under the buttons.
 
 ### Loading, error, empty, list: the usual pattern
 

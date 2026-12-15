@@ -132,10 +132,17 @@ export class BillingSettingsForm implements OnInit {
 
   private toRequest(): ShopBillingSettingsRequest {
     const v = this.form.getRawValue();
+    const gstRate = v.gstRate;
+    const qstRate = v.qstRate;
+
+    if (gstRate === null || qstRate === null) {
+      throw new Error('Billing rates are required');
+    }
+
     return {
       ...v,
-      gstRate: v.gstRate!,
-      qstRate: v.qstRate!,
+      gstRate,
+      qstRate,
       invoiceNote: v.invoiceNote.trim() || null,
     };
   }

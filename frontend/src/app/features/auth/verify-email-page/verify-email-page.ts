@@ -57,7 +57,7 @@ export class VerifyEmailPage {
       .subscribe({
         next: (user) => {
           if (user?.email_verified) {
-            this.router.navigateByUrl(this.safeReturnUrl());
+            void this.router.navigateByUrl(this.safeReturnUrl());
           } else {
             this.notice.set('stillUnverified');
           }

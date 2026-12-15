@@ -72,7 +72,7 @@ test('admin adds and removes a holiday, with bilingual controls', async ({page})
 for (const role of ['CUSTOMER', 'BARBER']) {
   test(`${role} cannot open business hours settings`, async ({page}) => {
     await page.goto(`/admin/settings?testRole=${role}`);
-    await expect(page).toHaveURL(new RegExp(`/${role.toLowerCase()}\\?accessDenied=1$`));
+    await expect(page.getByRole('heading', { name: 'This page is for the admin', exact: true })).toBeVisible();
     await expect(page.locator('#settings-business-hours')).toHaveCount(0);
   });
 }
