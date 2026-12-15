@@ -96,7 +96,7 @@
 .checkbox-field label {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-8);
   cursor: pointer;
 }
 
