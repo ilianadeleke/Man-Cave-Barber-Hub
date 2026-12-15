@@ -19,10 +19,21 @@ Angular ──X-Request-Id──▶ API gateway ──X-Request-Id + X-User-Sub�
    ```
    2026-12-08T14:02:11 WARN [requestId=3f2b8c1e-… user=auth0|abc123] … 409 on POST /api/v1/customers/signup: error.customer.emailTaken
    ```
-4. Unless the call used `silentErrors()`, the interceptor shows a toast: the service's translated `message` for a 4xx error, or our own EN/FR message for network, gateway and 5xx errors, plus "Reference: 3F2B8C1E". The original `HttpErrorResponse` is passed on to your error callback unchanged.
+4. The interceptor then shows the user what happened, with either a full error page or a toast. The original `HttpErrorResponse` is passed on to your error callback unchanged.
+
+   | The call fails with | Without `silentErrors()` | With `silentErrors()` |
+   |---|---|---|
+   | 401, user logged in | Session expired page | Session expired page |
+   | 401, not logged in | Toast | Nothing |
+   | 403 | Access denied page | Nothing |
+   | 5xx | Server error page, with the real status and "Reference: 3F2B8C1E" | Nothing |
+   | No network (status 0) | No connection page | Nothing |
+   | Any other error (404, 409, 422…) | Toast: the service's translated `message` (or our own EN/FR message) and the reference | Nothing |
+
+   An error page keeps the URL the user was on in the address bar, so a refresh or "Try again" loads that page again. No toast is shown with it.
 5. A crash in the frontend itself (a bug, not an API call) is caught by `GlobalErrorHandler`. It shows a generic message and sends the error to the gateway log (`POST /api/v1/client-errors`).
 
-To find what happened for a user: ask for the reference shown in the message, then search the logs for it (`docker compose logs | grep -i 3f2b8c1e`).
+To find what happened for a user: ask for the reference shown in the toast or on the Server error page, then search the logs for it (`docker compose logs | grep -i 3f2b8c1e`).
 
 ## The error body (every service)
 
@@ -75,7 +86,9 @@ Say what happened **and** what to do. Network, gateway and 5xx messages are alre
 ### 2. Never lose what the user typed
 
 - **Don't reset a form when a save fails.** Only reset it or navigate away in the success callback.
-- A form shows its own errors, so its calls use `silentErrors()` to skip the toast. Field errors go under each field with `applyApiFieldErrors()` (`core/auth/form-errors.ts`, SEC-01). A general error can use `<app-error-banner>`, or a message like the auth pages do.
+- A form shows its own errors, so its calls use `silentErrors()`: no toast, and no Server error, No connection or Access denied page replaces the form and loses what was typed. The one exception is a 401 for a logged-in user, which always opens Session expired, because an expired session can't be fixed on the page.
+- **Background calls that aren't the page's main data must use `silentErrors()` too** (suggestions, counts, optional panels), or one failure replaces the whole page. Handle the error where the call is made, for example by hiding that section, as the Page not found suggestions do.
+- Field errors go under each field with `applyApiFieldErrors()` (`core/auth/form-errors.ts`, SEC-01). A general error can use `<app-error-banner>`, or a message like the auth pages do.
 
 ```ts
 saveError = signal<AppError | null>(null);
@@ -140,7 +153,7 @@ These are known and accepted for now; each one has a reason or an owner.
 |---|---|
 | `POST /api/v1/client-errors` has no server-side rate limit | The browser sends at most 5 reports a minute and each field is cut to a fixed length. A per-IP limit needs Redis (Spring Cloud Gateway's limiter) or a custom counter. Follow-up ticket. |
 | The gateway logs a refused request (401/403) with its request ID, but not the user | Spring Security answers before the logging filter can see who the user is. A 401 has no user anyway. |
-| A 401 shows "Your session has expired. Please log in again." | Even for someone who never logged in. To be agreed with AUTH-03 (MCBH-46, session timeout), which will redirect to login. |
+| A 401 for someone who isn't logged in shows the toast "Your session has expired. Please log in again." | A logged-in user gets the Session expired page instead, even on a `silentErrors()` call. The wording for visitors is to be agreed with AUTH-03 (MCBH-46, session timeout). |
 | With `SECURITY_ENABLED=false`, the user in the logs is whatever `X-User-Sub` the client sent | Development only. Deployment must set `SECURITY_ENABLED=true` (see `.env.example`). The services' ports are also published on the host in `docker-compose.yml`, so the gateway can be bypassed; follow-up `conf/` ticket to bind them to `127.0.0.1`. |
 | Unexpected 500 errors are logged with the full stack trace | Exception messages from libraries could contain data. Don't put personal data in exception messages you throw (rule 4). |
 | The request ID is kept per thread (logging MDC) | Work on another thread (`@Async`, `CompletableFuture`, scheduled jobs) logs without it. Copy the MDC into the task if you add async work. |

@@ -1,0 +1,63 @@
+:host {
+  display: block;
+  min-height: 70vh;
+  background: var(--bg-page);
+}
+
+.system-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: calc(var(--space-48) * 2) var(--space-24) var(--space-48);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  text-align: center;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: calc(var(--space-48) + var(--space-24));
+  height: calc(var(--space-48) + var(--space-24));
+  border-radius: 50%;
+}
+.tone-accent {
+  background: color-mix(in srgb, var(--brand-accent) 18%, white);
+  color: color-mix(in srgb, var(--brand-accent) 70%, var(--text-primary));
+}
+.tone-error {
+  background: color-mix(in srgb, var(--status-error) 12%, white);
+  color: var(--status-error);
+}
+.tone-warning {
+  background: color-mix(in srgb, var(--status-warning) 15%, white);
+  color: var(--status-warning);
+}
+
+.code {
+  margin: 0;
+  color: var(--brand-accent);
+}
+
+/* Center the shared heading; its own layout is left-aligned. */
+.heading {
+  flex-direction: column;
+  align-items: center;
+  max-width: 640px;
+  margin-bottom: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-12);
+  margin-top: var(--space-8);
+}
+.actions:empty {
+  display: none;
+}

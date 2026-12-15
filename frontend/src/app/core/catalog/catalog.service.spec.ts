@@ -5,6 +5,7 @@ import { FormControl } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { BarberService, ServiceRequest, positive, wholeNumber } from './catalog.models';
 import { CatalogService } from './catalog.service';
+import { SILENT_ERRORS, silentErrors } from '../errors/error.interceptor';
 
 describe('CatalogService', () => {
   let service: CatalogService;
@@ -45,6 +46,16 @@ describe('CatalogService', () => {
     const result = firstValueFrom(service.getAllServices());
     const req = http.expectOne('/api/v1/services/all');
     expect(req.request.method).toBe('GET');
+    req.flush([haircut]);
+
+    expect(await result).toEqual([haircut]);
+  });
+
+  it('gets the active services from the public /api/v1/services list', async () => {
+    const result = firstValueFrom(service.getActiveServices(silentErrors()));
+    const req = http.expectOne('/api/v1/services');
+    expect(req.request.method).toBe('GET');
+    expect(req.request.context.get(SILENT_ERRORS)).toBe(true);
     req.flush([haircut]);
 
     expect(await result).toEqual([haircut]);

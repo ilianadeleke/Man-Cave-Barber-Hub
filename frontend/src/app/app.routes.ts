@@ -9,6 +9,11 @@ import { LoginPage } from './features/auth/login-page/login-page';
 import { emailVerifiedGuard } from './core/auth/email-verified.guard';
 import { withPageAccess } from './core/auth/role.guard';
 import { postLoginGuard } from './core/auth/post-login.guard';
+import { AccessDeniedPage } from './features/system/access-denied-page/access-denied-page';
+import { NotFoundPage } from './features/system/not-found-page/not-found-page';
+import { OfflinePage } from './features/system/offline-page/offline-page';
+import { ServerErrorPage } from './features/system/server-error-page/server-error-page';
+import { SessionExpiredPage } from './features/system/session-expired-page/session-expired-page';
 
 const pages: Routes = [
   { path: '', component: HomePage, title: 'titles.home' },
@@ -24,6 +29,11 @@ const pages: Routes = [
     canActivate: [emailVerifiedGuard],
   },
   { path: 'login', component: LoginPage, title: 'titles.login' },
+  // UI-02: not lazy-loaded, so they still open when the network or a server is down.
+  { path: 'server-error', component: ServerErrorPage, title: 'titles.serverError' },
+  { path: 'offline', component: OfflinePage, title: 'titles.offline' },
+  { path: 'session-expired', component: SessionExpiredPage, title: 'titles.sessionExpired' },
+  { path: 'access-denied', component: AccessDeniedPage, title: 'titles.accessDenied' },
   {
     path: 'admin',
     loadComponent: () =>
@@ -94,4 +104,7 @@ const pages: Routes = [
   },
 ];
 
-export const routes: Routes = [...pages.map(withPageAccess), { path: '**', redirectTo: '' }];
+export const routes: Routes = [
+  ...pages.map(withPageAccess),
+  { path: '**', component: NotFoundPage, title: 'titles.notFound' },
+];
