@@ -452,7 +452,8 @@
         "CUSTOMER": "Go to my dashboard",
         "ADMIN": "Go to the admin dashboard"
       }
-    },
+    }
+  },
   "services": {
     "page": {
       "eyebrow": "Services",
@@ -503,5 +504,22 @@
     },
     "taxNote": "Prices before tax (GST {{gst}}% + QST {{qst}}%).",
     "taxNoteNoRates": "Prices before tax."
+  },
+  "barbers": {
+    "title": "Our barbers",
+    "subtitle": "Meet the team and pick the barber you want.",
+    "loadError": "We couldn't load the barbers. Please try again.",
+    "empty": "No barbers to show yet.",
+    "bookCta": "Book an appointment",
+    "retry": "Try again"
+  },
+  "booking": {
+    "chooseBarber": "Choose your barber",
+    "noPreference": "No preference",
+    "noPreferenceHint": "First available barber",
+    "noBarberForService": "No barber offers this service right now.",
+    "noService": "Choose a service first",
+    "pickService": "See services",
+    "continue": "Continue"
   }
-}}
+}
