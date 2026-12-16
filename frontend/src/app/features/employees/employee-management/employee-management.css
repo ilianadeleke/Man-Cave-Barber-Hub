@@ -4,7 +4,7 @@
 }
 
 .management-page {
-  max-width: 1200px;
+  max-width: 75rem;
   margin: auto;
   padding: var(--space-24);
 }
@@ -96,7 +96,7 @@ th {
   margin-top: var(--space-24);
 }
 
-@media (max-width: 600px) {
+@media (max-width: 37.5rem) {
   .management-page {
     padding: var(--space-12);
   }

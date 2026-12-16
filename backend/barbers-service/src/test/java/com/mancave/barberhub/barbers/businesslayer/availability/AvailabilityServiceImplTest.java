@@ -1,5 +1,6 @@
 package com.mancave.barberhub.barbers.businesslayer.availability;
 
+import com.mancave.barberhub.barbers.dataaccesslayer.Barber;
 import com.mancave.barberhub.barbers.dataaccesslayer.BarberIdentifier;
 import com.mancave.barberhub.barbers.dataaccesslayer.BarberRepository;
 import com.mancave.barberhub.barbers.dataaccesslayer.availability.TimeOff;
@@ -124,7 +125,10 @@ class AvailabilityServiceImplTest {
     @Test
     void findBarberIdByAuth0UserId_returnsTheLinkedBarber() {
         when(employeeDependenciesClient.findLinkedBarberId("auth0|marco")).thenReturn(Optional.of(BARBER_ID));
-        barberExists();
+        Barber barber = mock(Barber.class);
+        when(barber.isActive()).thenReturn(true);
+        when(barber.getBarberId()).thenReturn(BARBER_ID);
+        when(barberRepository.findById(new BarberIdentifier(BARBER_ID))).thenReturn(Optional.of(barber));
         assertThat(service.findBarberIdByAuth0UserId("auth0|marco")).isEqualTo(BARBER_ID);
     }
 
@@ -140,9 +144,20 @@ class AvailabilityServiceImplTest {
     @Test
     void findBarberIdByAuth0UserId_missingLinkedBarber_isNotFound() {
         when(employeeDependenciesClient.findLinkedBarberId("auth0|marco")).thenReturn(Optional.of(BARBER_ID));
-        barberMissing();
+        when(barberRepository.findById(new BarberIdentifier(BARBER_ID))).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.findBarberIdByAuth0UserId("auth0|marco"))
                 .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void findBarberIdByAuth0UserId_inactiveLinkedBarber_isNotFound() {
+        when(employeeDependenciesClient.findLinkedBarberId("auth0|marco")).thenReturn(Optional.of(BARBER_ID));
+        Barber barber = mock(Barber.class);
+        when(barber.isActive()).thenReturn(false);
+        when(barberRepository.findById(new BarberIdentifier(BARBER_ID))).thenReturn(Optional.of(barber));
+        assertThatThrownBy(() -> service.findBarberIdByAuth0UserId("auth0|marco"))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessage("error.availability.profileNotFound");
     }
 
     @Test

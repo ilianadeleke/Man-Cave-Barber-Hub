@@ -1,5 +1,6 @@
 package com.mancave.barberhub.barbers.businesslayer.availability;
 
+import com.mancave.barberhub.barbers.dataaccesslayer.Barber;
 import com.mancave.barberhub.barbers.dataaccesslayer.BarberIdentifier;
 import com.mancave.barberhub.barbers.dataaccesslayer.BarberRepository;
 import com.mancave.barberhub.barbers.dataaccesslayer.availability.TimeOff;
@@ -56,7 +57,9 @@ public class AvailabilityServiceImpl implements AvailabilityService {
             throw new NotFoundException("error.availability.profileNotFound");
         }
         return employeeDependenciesClient.findLinkedBarberId(auth0UserId)
-                .filter(id -> barberRepository.existsById(new BarberIdentifier(id)))
+                .flatMap(id -> barberRepository.findById(new BarberIdentifier(id)))
+                .filter(Barber::isActive)
+                .map(Barber::getBarberId)
                 .orElseThrow(() -> new NotFoundException("error.availability.profileNotFound"));
     }
 

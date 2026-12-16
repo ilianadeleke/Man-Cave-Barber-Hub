@@ -7,7 +7,7 @@
   padding: var(--space-24);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
-  max-width: 800px;
+  max-width: 50rem;
   margin: var(--space-24) auto;
   color: var(--text-primary);
 }
@@ -82,7 +82,7 @@ fieldset {
   margin-top: var(--space-24);
 }
 
-@media (max-width: 600px) {
+@media (max-width: 37.5rem) {
   .form-grid {
     grid-template-columns: 1fr;
   }

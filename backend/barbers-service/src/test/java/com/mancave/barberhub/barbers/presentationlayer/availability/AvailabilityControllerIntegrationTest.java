@@ -301,6 +301,49 @@ class AvailabilityControllerIntegrationTest {
     }
 
     @Test
+    void inactiveBarberCannotReadOrModifyOwnAvailabilityEvenWithValidRole() throws Exception {
+        String timeOffId = addTimeOffAsMarco();
+        marco.deactivate();
+        barberRepository.saveAndFlush(marco);
+
+        mockMvc.perform(get(BASE_URL + "/me/availability").with(barberMarco()))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get(BASE_URL + "/" + marco.getBarberId() + "/availability").with(barberMarco()))
+                .andExpect(status().isNotFound());
+        for (String path : List.of("/me/availability", "/me/availability/check")) {
+            var request = path.endsWith("/check") ? post(BASE_URL + path) : put(BASE_URL + path);
+            mockMvc.perform(request.with(barberMarco()).contentType(MediaType.APPLICATION_JSON)
+                            .content(week("18:00")))
+                    .andExpect(status().isNotFound());
+        }
+        for (String path : List.of("/me/time-off", "/me/time-off/check")) {
+            mockMvc.perform(post(BASE_URL + path).with(barberMarco()).contentType(MediaType.APPLICATION_JSON)
+                            .content(timeOff(TODAY.plusDays(8), TODAY.plusDays(8))))
+                    .andExpect(status().isNotFound());
+        }
+        mockMvc.perform(delete(BASE_URL + "/me/time-off/" + timeOffId).with(barberMarco()))
+                .andExpect(status().isNotFound());
+        assertThat(timeOffRepository.findById(UUID.fromString(timeOffId))).isPresent();
+        mockMvc.perform(get(BASE_URL + "/" + marco.getBarberId() + "/availability").with(admin()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.timeOff[0].timeOffId").value(timeOffId));
+    }
+
+    @Test
+    void legacyBarberNeedsAnExplicitLinkEvenWhenEmailMatches() throws Exception {
+        when(employeeDependenciesClient.findLinkedBarberId("auth0|marco@example.com"))
+                .thenReturn(Optional.empty());
+        mockMvc.perform(get(BASE_URL + "/me/availability").with(barberMarco()))
+                .andExpect(status().isNotFound());
+
+        when(employeeDependenciesClient.findLinkedBarberId("auth0|marco@example.com"))
+                .thenReturn(Optional.of(marco.getBarberId()));
+        mockMvc.perform(get(BASE_URL + "/me/availability").with(barberMarco()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.barberId").value(marco.getBarberId().toString()));
+    }
+
+    @Test
     void barber_addsListsAndRemovesOwnTimeOff() throws Exception {
         String timeOffId = addTimeOffAsMarco();
 
