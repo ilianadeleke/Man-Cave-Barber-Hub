@@ -239,6 +239,29 @@ npm start                                  # http://localhost:4200, /api is prox
 
 To add a feature, a database migration or a new gateway route, see [`backend/README.md`](backend/README.md).
 
+### PR previews
+
+Every pull request gets its own running copy of the app, with demo data, at
+`https://pr-<PR number>.mcbh-previews.duckdns.org`. The link is posted as a comment on the PR a few
+minutes after each push (the first build takes longer), and the preview is deleted when the PR is closed.
+
+- It runs on the team's Oracle Cloud VM through a self-hosted GitHub runner
+  (`.github/workflows/preview.yml`, `docker-compose.preview.yml`).
+- Each preview has its own empty database plus the seed data. Nothing is shared with dev or other PRs.
+- Log in with a test account. Previews use the dev Auth0 tenant.
+- To turn previews off: **Actions > PR preview > ... > Disable workflow**.
+
+Maintenance on the VM (`ssh ubuntu@<vm-ip>`):
+
+| Task | Command |
+| --- | --- |
+| See running previews | `docker ps --filter name=pr-` |
+| Logs of one service | `docker compose -p pr-12 logs -f api-gateway` |
+| Remove a preview by hand | `docker compose -p pr-12 down -v --rmi local` and delete `/opt/previews/caddy/sites/pr-12.caddy` |
+| Disk usage / clean old layers | `docker system df`, then `docker builder prune -f` |
+| Runner status | `cd ~/actions-runner && sudo ./svc.sh status` |
+
+
 ## Roadmap
 
 | Sprint | Dates | Focus |
