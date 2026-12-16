@@ -333,4 +333,42 @@ class SecurityConfigTest {
         webTestClient.get().uri("/api/v1/barbers").exchange().expectStatus().isUnauthorized();
     }
 
+    @Test
+    void customerList_asAdmin_isRouted() {
+        for (String path : new String[]{"/api/v1/customers", "/api/v1/customers/" + UUID.randomUUID()}) {
+            webTestClient.mutateWith(user("ADMIN", true)).get().uri(path)
+                    .exchange().expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+        }
+    }
+
+    @Test
+    void customerList_asCustomerOrBarber_isForbidden() {
+        for (String role : new String[]{"CUSTOMER", "BARBER"}) {
+            for (String path : new String[]{"/api/v1/customers", "/api/v1/customers/" + UUID.randomUUID()}) {
+                webTestClient.mutateWith(user(role, true)).get().uri(path)
+                        .exchange().expectStatus().isForbidden();
+            }
+        }
+    }
+
+    @Test
+    void customerList_withoutToken_isUnauthorized() {
+        webTestClient.get().uri("/api/v1/customers/" + UUID.randomUUID()).exchange().expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void customersMe_asAdmin_isForbidden() {
+        webTestClient.mutateWith(user("ADMIN", true)).get().uri("/api/v1/customers/me")
+                .exchange().expectStatus().isForbidden();
+    }
+
+    @Test
+    void pathWithoutARoleRule_isRefusedForEveryRole() {
+        for (String role : new String[]{"CUSTOMER", "BARBER", "ADMIN"}) {
+            webTestClient.mutateWith(user(role, true)).get().uri("/api/v1/rewards")
+                    .exchange().expectStatus().isForbidden();
+        }
+        webTestClient.get().uri("/api/v1/rewards").exchange().expectStatus().isUnauthorized();
+    }
+
 }

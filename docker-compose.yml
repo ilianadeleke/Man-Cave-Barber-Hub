@@ -21,7 +21,7 @@ services:
       POSTGRES_USER: barberhub
       POSTGRES_PASSWORD: barberhub
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -32,7 +32,7 @@ services:
 
   customers-service:
     build: ./backend/customers-service
-    ports: ["7001:7001"]
+    ports: ["127.0.0.1:7001:7001"]
     environment:
       <<: *service-db
       AUTH0_DOMAIN: ${AUTH0_DOMAIN:-}
@@ -49,7 +49,7 @@ services:
 
   barbers-service:
     build: ./backend/barbers-service
-    ports: ["7002:7002"]
+    ports: ["127.0.0.1:7002:7002"]
     environment:
       <<: *service-db
       AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI:-https://YOUR_TENANT.us.auth0.com/}
@@ -65,7 +65,7 @@ services:
 
   catalog-service:
     build: ./backend/catalog-service
-    ports: ["7003:7003"]
+    ports: ["127.0.0.1:7003:7003"]
     environment: *service-db
     depends_on: *depends-on-db
     healthcheck:
@@ -74,7 +74,7 @@ services:
 
   appointments-service:
     build: ./backend/appointments-service
-    ports: ["7004:7004"]
+    ports: ["127.0.0.1:7004:7004"]
     environment:
       <<: *service-db
       SECURITY_ENABLED: ${SECURITY_ENABLED:-false}
@@ -89,7 +89,7 @@ services:
 
   billing-service:
     build: ./backend/billing-service
-    ports: ["7005:7005"]
+    ports: ["127.0.0.1:7005:7005"]
     environment: *service-db
     depends_on: *depends-on-db
     healthcheck:
@@ -98,7 +98,7 @@ services:
 
   loyalty-service:
     build: ./backend/loyalty-service
-    ports: ["7006:7006"]
+    ports: ["127.0.0.1:7006:7006"]
     environment: *service-db
     depends_on: *depends-on-db
     healthcheck:
@@ -107,7 +107,7 @@ services:
 
   analytics-service:
     build: ./backend/analytics-service
-    ports: ["7007:7007"]
+    ports: ["127.0.0.1:7007:7007"]
     environment:
       <<: *service-db
       BACKUP_DIR: /backups

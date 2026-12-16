@@ -8,6 +8,7 @@ import com.mancave.barberhub.customers.dataaccesslayer.UserAccountRepository;
 import com.mancave.barberhub.customers.dataaccesslayer.UserRoleEnum;
 import com.mancave.barberhub.customers.domainclientlayer.Auth0ManagementClient;
 import com.mancave.barberhub.customers.domainclientlayer.Auth0NewUser;
+import com.mancave.barberhub.customers.presentationlayer.CustomerAdminResponseModel;
 import com.mancave.barberhub.customers.presentationlayer.CustomerRequestModel;
 import com.mancave.barberhub.customers.presentationlayer.CustomerResponseModel;
 import com.mancave.barberhub.customers.presentationlayer.CustomerSignupRequestModel;
@@ -23,13 +24,16 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Sort;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -292,5 +296,70 @@ class CustomerServiceImplTest {
         assertThatThrownBy(() -> customerService.resendVerificationEmail(verified))
                 .isInstanceOf(ConflictException.class);
         verify(auth0ManagementClient, never()).sendVerificationEmail(anyString());
+    }
+
+
+    private final AuthenticatedUser admin =
+            new AuthenticatedUser("auth0|owner", "owner@mail.com", true, Set.of("ADMIN"));
+
+    private static Customer alex() {
+        return Customer.register("Alex", "Tremblay", "514-604-2040", LanguageEnum.FR, LocalDate.of(2026, 12, 4));
+    }
+
+    @Test
+    void getAllCustomers_asAdmin_returnsEveryCustomerSortedByName_withTheirEmail() {
+        Customer alex = alex();
+        Customer sam = Customer.register("Sam", "Roy", "514-555-0123", LanguageEnum.EN, LocalDate.of(2026, 12, 5));
+        when(userAccountRepository.findAllByRole(UserRoleEnum.CUSTOMER))
+                .thenReturn(List.of(UserAccount.createCustomerAccount(AUTH0_ID, "alex@mail.com", alex.getCustomerId())));
+        when(customerRepository.findAll(Sort.by("lastName", "firstName"))).thenReturn(List.of(sam, alex));
+
+        List<CustomerAdminResponseModel> customers = customerService.getAllCustomers(admin);
+
+        assertThat(customers).extracting(CustomerAdminResponseModel::customerId)
+                .containsExactly(sam.getCustomerId(), alex.getCustomerId());
+        assertThat(customers).extracting(CustomerAdminResponseModel::email)
+                .containsExactly(null, "alex@mail.com");
+    }
+
+    @Test
+    void getAllCustomers_asCustomer_isForbidden() {
+        assertThatThrownBy(() -> customerService.getAllCustomers(customer))
+                .isInstanceOf(ForbiddenException.class)
+                .hasMessage("error.forbidden.adminOnly");
+        verifyNoInteractions(customerRepository, userAccountRepository);
+    }
+
+    @Test
+    void getCustomer_asAdmin_returnsThatCustomer() {
+        Customer alex = alex();
+        when(customerRepository.findById(alex.getCustomerId())).thenReturn(Optional.of(alex));
+        when(userAccountRepository.findByLinkedProfileIdAndRole(alex.getCustomerId(), UserRoleEnum.CUSTOMER))
+                .thenReturn(Optional.of(UserAccount.createCustomerAccount(AUTH0_ID, "alex@mail.com", alex.getCustomerId())));
+
+        CustomerAdminResponseModel body = customerService.getCustomer(admin, alex.getCustomerId());
+
+        assertThat(body.customerId()).isEqualTo(alex.getCustomerId());
+        assertThat(body.email()).isEqualTo("alex@mail.com");
+        assertThat(body.phoneNumber()).isEqualTo("+15146042040");
+        assertThat(body.preferredLanguage()).isEqualTo(LanguageEnum.FR);
+    }
+
+    @Test
+    void getCustomer_unknownId_throwsNotFound() {
+        UUID unknown = UUID.randomUUID();
+        when(customerRepository.findById(unknown)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> customerService.getCustomer(admin, unknown))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessage("error.customer.notFound");
+    }
+
+    @Test
+    void getCustomer_asCustomer_isForbiddenWhateverTheId() {
+        assertThatThrownBy(() -> customerService.getCustomer(customer, UUID.randomUUID()))
+                .isInstanceOf(ForbiddenException.class)
+                .hasMessage("error.forbidden.adminOnly");
+        verifyNoInteractions(customerRepository, userAccountRepository);
     }
 }

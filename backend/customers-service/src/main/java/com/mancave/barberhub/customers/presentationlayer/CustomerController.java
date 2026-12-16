@@ -7,11 +7,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
 
 
 @RestController
@@ -44,5 +43,17 @@ public class CustomerController {
     public ResponseEntity<Void> resendVerificationEmail(AuthenticatedUser user) {
         customerService.resendVerificationEmail(user);
         return ResponseEntity.accepted().build();
+    }
+
+
+    @GetMapping
+    public ResponseEntity<List<CustomerAdminResponseModel>> getAllCustomers(AuthenticatedUser user) {
+        return ResponseEntity.ok(customerService.getAllCustomers(user));
+    }
+
+    @GetMapping("/{customerId}")
+    public ResponseEntity<CustomerAdminResponseModel> getCustomer(AuthenticatedUser user,
+                                                                  @PathVariable UUID customerId) {
+        return ResponseEntity.ok(customerService.getCustomer(user, customerId));
     }
 }
