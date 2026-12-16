@@ -13,7 +13,7 @@ env:
   HOST: pr-${{ github.event.pull_request.number }}.${{ vars.PREVIEW_DOMAIN }}
   COMPOSE_FILES: -f docker-compose.yml -f docker-compose.seed.yml -f docker-compose.preview.yml
   SITES_DIR: /opt/previews/caddy/sites
-  MAX_PREVIEWS: 2
+  MAX_PREVIEWS: 3
 
 jobs:
   deploy:
