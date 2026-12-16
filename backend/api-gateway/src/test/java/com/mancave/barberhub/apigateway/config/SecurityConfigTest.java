@@ -279,6 +279,28 @@ class SecurityConfigTest {
                 .exchange().expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
     }
     @Test
+    void freeSlots_withoutToken_isUnauthorized() {
+        webTestClient.get().uri("/api/v1/appointments/slots?serviceId=" + UUID.randomUUID() + "&date=2099-01-05")
+                .exchange().expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void freeSlots_asBarberOrAdmin_isForbidden() {
+        for (String role : new String[]{"BARBER", "ADMIN"}) {
+            webTestClient.mutateWith(user(role, true)).get()
+                    .uri("/api/v1/appointments/slots?serviceId=" + UUID.randomUUID() + "&date=2099-01-05")
+                    .exchange().expectStatus().isForbidden();
+        }
+    }
+
+    @Test
+    void freeSlots_asCustomer_isRoutedEvenBeforeEmailVerification() {
+        webTestClient.mutateWith(user("CUSTOMER", false)).get()
+                .uri("/api/v1/appointments/slots?serviceId=" + UUID.randomUUID() + "&date=2099-01-05")
+                .exchange().expectStatus().isEqualTo(503);
+    }
+
+    @Test
     void shopHoursRead_isPublicAndRouted() {
         webTestClient.get().uri("/api/v1/shop-hours").exchange().expectStatus().isEqualTo(503);
     }
@@ -340,6 +362,44 @@ class SecurityConfigTest {
     @Test
     void allBarbers_withoutToken_isStillRefused() {
         webTestClient.get().uri("/api/v1/barbers").exchange().expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void customerList_asAdmin_isRouted() {
+        for (String path : new String[]{"/api/v1/customers", "/api/v1/customers/" + UUID.randomUUID()}) {
+            webTestClient.mutateWith(user("ADMIN", true)).get().uri(path)
+                    .exchange().expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+        }
+    }
+
+    @Test
+    void customerList_asCustomerOrBarber_isForbidden() {
+        for (String role : new String[]{"CUSTOMER", "BARBER"}) {
+            for (String path : new String[]{"/api/v1/customers", "/api/v1/customers/" + UUID.randomUUID()}) {
+                webTestClient.mutateWith(user(role, true)).get().uri(path)
+                        .exchange().expectStatus().isForbidden();
+            }
+        }
+    }
+
+    @Test
+    void customerList_withoutToken_isUnauthorized() {
+        webTestClient.get().uri("/api/v1/customers/" + UUID.randomUUID()).exchange().expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void customersMe_asAdmin_isForbidden() {
+        webTestClient.mutateWith(user("ADMIN", true)).get().uri("/api/v1/customers/me")
+                .exchange().expectStatus().isForbidden();
+    }
+
+    @Test
+    void pathWithoutARoleRule_isRefusedForEveryRole() {
+        for (String role : new String[]{"CUSTOMER", "BARBER", "ADMIN"}) {
+            webTestClient.mutateWith(user(role, true)).get().uri("/api/v1/rewards")
+                    .exchange().expectStatus().isForbidden();
+        }
+        webTestClient.get().uri("/api/v1/rewards").exchange().expectStatus().isUnauthorized();
     }
 
 }

@@ -20,6 +20,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.mancave.barberhub.customers.presentationlayer.CustomerAdminResponseModel;
+import org.springframework.data.domain.Sort;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -119,6 +126,34 @@ public class CustomerServiceImpl implements CustomerService {
         auth0ManagementClient.sendVerificationEmail(user.auth0UserId());
     }
 
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CustomerAdminResponseModel> getAllCustomers(AuthenticatedUser user) {
+        requireAdminRole(user);
+
+        Map<UUID, UserAccount> accounts = userAccountRepository.findAllByRole(UserRoleEnum.CUSTOMER).stream()
+                .collect(Collectors.toMap(UserAccount::getLinkedProfileId, Function.identity()));
+
+        return customerRepository.findAll(Sort.by("lastName", "firstName")).stream()
+                .map(customer -> CustomerAdminResponseModel.from(customer, accounts.get(customer.getCustomerId())))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CustomerAdminResponseModel getCustomer(AuthenticatedUser user, UUID customerId) {
+        requireAdminRole(user);
+
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new NotFoundException("error.customer.notFound"));
+        UserAccount account = userAccountRepository
+                .findByLinkedProfileIdAndRole(customerId, UserRoleEnum.CUSTOMER)
+                .orElse(null);
+
+        return CustomerAdminResponseModel.from(customer, account);
+    }
+
     private void ensureEmailAndPhoneAreFree(String normalizedEmail, String normalizedPhoneNumber) {
         if (userAccountRepository.existsByEmail(normalizedEmail)) {
             throw new ConflictException("error.customer.emailTaken", "email");
@@ -131,6 +166,12 @@ public class CustomerServiceImpl implements CustomerService {
     private static void requireCustomerRole(AuthenticatedUser user) {
         if (!user.hasRole(UserRoleEnum.CUSTOMER.name())) {
             throw new ForbiddenException("error.forbidden.customerOnly");
+        }
+    }
+
+    private static void requireAdminRole(AuthenticatedUser user) {
+        if (!user.hasRole(UserRoleEnum.ADMIN.name())) {
+            throw new ForbiddenException("error.forbidden.adminOnly");
         }
     }
 

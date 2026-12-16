@@ -13,6 +13,6 @@ export class BarberCard {
     () => `${this.barber().firstName} ${this.barber().lastName}`,
   );
   protected readonly initials = computed(() =>
-    `${this.barber().firstName[0] ?? ''}${this.barber().lastName[0] ?? ''}`.toUpperCase(),
+    `${this.barber().firstName[0]}${this.barber().lastName[0]}`.toUpperCase(),
   );
 }

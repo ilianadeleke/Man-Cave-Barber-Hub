@@ -84,6 +84,13 @@ const mockHttp: HttpInterceptorFn = (request, next) => {
   }
   if (
     url.origin === location.origin &&
+    url.pathname === '/api/v1/appointments/slots' &&
+    request.method === 'GET'
+  ) {
+    return next(request);
+  }
+  if (
+    url.origin === location.origin &&
     url.pathname.startsWith('/i18n/') &&
     request.method === 'GET'
   ) {

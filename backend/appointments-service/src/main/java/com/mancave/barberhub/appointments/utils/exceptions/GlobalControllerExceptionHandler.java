@@ -58,6 +58,13 @@ public class GlobalControllerExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, request, ex.getMessage(), null);
     }
 
+    @ExceptionHandler(DependencyUnavailableException.class)
+    public ResponseEntity<HttpErrorInfo> handleDependencyUnavailable(DependencyUnavailableException ex,
+                                                                    HttpServletRequest request) {
+        log.warn("503 on {} {}: {}", request.getMethod(), request.getRequestURI(), ex.getMessage());
+        return respond(HttpStatus.SERVICE_UNAVAILABLE, request, ex.getMessage(), null);
+    }
+
     @ExceptionHandler(InvalidInputException.class)
     public ResponseEntity<HttpErrorInfo> handleInvalidInput(InvalidInputException ex, HttpServletRequest request) {
         return build(HttpStatus.UNPROCESSABLE_ENTITY, request, ex.getMessage(), null);

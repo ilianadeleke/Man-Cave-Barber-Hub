@@ -87,3 +87,9 @@
     grid-template-columns: 1fr;
   }
 }
+
+.auth-switch {
+  margin: var(--space-24) 0 0;
+  font-size: var(--font-size-small);
+  text-align: center;
+}

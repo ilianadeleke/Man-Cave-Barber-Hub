@@ -70,14 +70,17 @@ public class SecurityConfig {
                 .pathMatchers(HttpMethod.POST, "/api/v1/client-errors").permitAll()
 
                 .pathMatchers("/api/v1/customers/me", "/api/v1/customers/me/**").hasRole(CUSTOMER)
+                .pathMatchers(HttpMethod.GET, "/api/v1/customers", "/api/v1/customers/{customerId:[0-9a-fA-F-]+}")
+                .hasRole(ADMIN)
 
+                .pathMatchers(HttpMethod.GET, "/api/v1/appointments/slots").hasRole(CUSTOMER)
                 .pathMatchers(HttpMethod.POST, "/api/v1/appointments/holds", "/api/v1/appointments")
                     .access(customerWithVerifiedEmail())
                     .pathMatchers(HttpMethod.GET, "/api/v1/services/all").hasRole(ADMIN)
                     .pathMatchers(HttpMethod.GET, "/api/v1/services", "/api/v1/services/*").permitAll()
                     .pathMatchers("/api/v1/services", "/api/v1/services/**").hasRole(ADMIN)
 
-                .anyExchange().authenticated())
+                .anyExchange().denyAll())
             .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
 
         return http.build();

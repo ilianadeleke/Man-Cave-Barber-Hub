@@ -70,6 +70,7 @@ Each one lets an empty value through: add `AppValidators.notBlank` (or `Validato
 | `AppValidators.notBlank` | empty, or only spaces | `required` → `validation.required` | `@NotBlank` |
 | `AppValidators.email` | `alex`, `alex@email`, `a b@x.com` | `email` → `validation.email` | `@Email(regexp = ValidationPatterns.EMAIL)` |
 | `AppValidators.phone` | `----------`, letters, too few digits | `phone` → `validation.phone` | `@ValidPhoneNumber` (billing), `@Pattern` + `Customer.normalizePhoneNumber` (customers), `@Pattern(ValidationPatterns.PHONE)` (barbers) |
+| `AppValidators.password` | no lower-case letter, no capital letter or no number (Auth0 "Fair" policy) | `password` → `validation.password` | none: Auth0 refuses the password, returned as `error.customer.passwordRejected` |
 | `AppValidators.price` | 0 or less, 3 decimals, over 999,999.99 | `positive`, `priceDecimals`, `max` | `@Positive @Digits(integer = 6, fraction = 2)` |
 | `AppValidators.date({ notPast, notFuture })` | `2026-02-30`, a past or future date | `date`, `datePast`, `dateFuture` | `LocalDate` (+ `@FutureOrPresent` / `@PastOrPresent`) |
 | `Validators.maxLength(n)` | longer than n | `maxlength` → `validation.maxLength` | `@Size(max = n)`, same n as the database column |

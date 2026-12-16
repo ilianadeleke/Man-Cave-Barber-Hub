@@ -46,6 +46,7 @@ export class SignupPage {
         Validators.required,
         Validators.minLength(PASSWORD_MIN_LENGTH),
         Validators.maxLength(PASSWORD_MAX_LENGTH),
+        AppValidators.password,
       ],
     ],
   });

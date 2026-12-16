@@ -8,6 +8,7 @@
     "book": "Book now",
     "login": "Log in",
     "signup": "Create an account",
+    "forgotPassword": "Reset your password",
     "completeProfile": "Complete your profile",
     "verifyEmail": "Verify your email",
     "admin": "Admin dashboard",
@@ -181,6 +182,7 @@
         "other": "Other"
       },
       "edit": "Edit",
+      "password": "8+ characters, a lower-case letter, a capital letter and a number",
       "editLabel": "Edit {{name}}",
       "delete": "Delete",
       "deleteLabel": "Delete {{name}}",
@@ -237,10 +239,12 @@
   },
   "validation": {
     "required": "This field is required.",
+    "expiresText": "Rien reçu? Vérifiez vos courriels indésirables, ou demandez un nouveau lien depuis la page de connexion.",
     "email": "Enter a valid email address.",
     "minLength": "Enter at least {{min}} characters.",
     "maxLength": "Enter at most {{max}} characters.",
     "phone": "Enter a valid phone number, for example 514-555-0123.",
+    "password": "Use at least one lower-case letter, one capital letter and one number.",
     "invalid": "This value is not valid.",
     "positive": "Enter a number greater than 0.",
     "wholeNumber": "Enter a whole number.",
@@ -271,7 +275,7 @@
       "lastName": "Martin",
       "email": "alex.martin@email.com",
       "phone": "514-555-0123",
-      "password": "At least 8 characters"
+      "password": "8+ characters, a capital letter and a number"
     },
     "signup": {
       "title": "Create your account",
@@ -317,7 +321,19 @@
       "submit": "Log in with email",
       "failed": "We couldn’t log you in. Please try again.",
       "noAccount": "New here?",
-      "signup": "Create an account"
+      "signup": "Create an account",
+      "forgotPassword": "Forgot password?"
+    },
+    "forgotPassword": {
+      "title": "Reset your password",
+      "subtitle": "Enter the email of your account. We'll send you a link to choose a new password.",
+      "submit": "Send the reset link",
+      "submitting": "Sending…",
+      "sentTitle": "Check your inbox",
+      "sentText": "If an account uses {{email}}, you'll get an email with a link to choose a new password.",
+      "expiresTitle": "The link works for 1 hour",
+      "expiresText": "Didn't get it? Check your spam folder, or send a new link from this page.",
+      "backToLogin": "Back to log in"
     }
   },
   "errors": {
@@ -738,6 +754,19 @@
     "noBarberForService": "No barber offers this service right now.",
     "noService": "Choose a service first",
     "pickService": "See services",
-    "continue": "Continue"
+    "continue": "Continue",
+    "chooseTime": "Choose a date and time",
+    "barberSummary": "Barber: {{name}}",
+    "changeBarber": "Change barber",
+    "date": "Date",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "freeTimes": "Free times on {{date}}",
+    "noSlots": "No free times on {{date}}",
+    "noSlotsHint": "Pick another date.",
+    "slotsError": "We couldn't load the free times. Please try again.",
+    "retry": "Try again",
+    "slotWith": "{{time}} with {{barber}}",
+    "summary": "{{service}} with {{barber}} on {{date}} at {{time}} ({{minutes}} min)"
   }
 }
