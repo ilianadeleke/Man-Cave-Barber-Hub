@@ -1,7 +1,7 @@
 <section class="page">
   <app-section-heading
     [title]="'titles.book' | translate"
-    [subtitle]="'booking.chooseBarber' | translate"
+    [subtitle]="(confirmedBarberId() ? 'booking.chooseTime' : 'booking.chooseBarber') | translate"
   />
 
   @if (!serviceId()) {
@@ -15,6 +15,22 @@
     <button type="button" class="btn btn-secondary retry" (click)="retry()">
       {{ 'barbers.retry' | translate }}
     </button>
+  } @else if (confirmedBarberId(); as barberId) {
+    <div class="chosen-barber">
+      <span>
+        {{
+          'booking.barberSummary'
+            | translate
+              : {
+                  name: confirmedBarberName() ?? ('booking.noPreference' | translate),
+                }
+        }}
+      </span>
+      <button type="button" class="btn btn-secondary" (click)="changeBarber()">
+        {{ 'booking.changeBarber' | translate }}
+      </button>
+    </div>
+    <app-booking-time-step [serviceId]="serviceId() ?? ''" [barberId]="barberId" />
   } @else {
     <fieldset class="choices">
       <legend class="visually-hidden">{{ 'booking.chooseBarber' | translate }}</legend>

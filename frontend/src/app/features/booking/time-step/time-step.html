@@ -1,0 +1,102 @@
+<div class="date-row">
+  <app-form-field class="date-field" [label]="'booking.date' | translate" fieldId="booking-date">
+    <!-- Writing date() back puts today in the field when a past date was typed. -->
+    <input
+      #dateInput
+      id="booking-date"
+      class="input"
+      type="date"
+      [min]="today"
+      [value]="date()"
+      (change)="changeDate(dateInput.value); dateInput.value = date()"
+    />
+  </app-form-field>
+  <div class="day-buttons">
+    <button
+      type="button"
+      class="btn btn-secondary"
+      [disabled]="date() <= today"
+      (click)="previousDay()"
+    >
+      {{ 'booking.previousDay' | translate }}
+    </button>
+    <button type="button" class="btn btn-secondary" (click)="nextDay()">
+      {{ 'booking.nextDay' | translate }}
+    </button>
+  </div>
+</div>
+
+@let day = displayDate(date()) | localDate: 'fullDate';
+
+@switch (state().status) {
+  @case ('loading') {
+    <app-loading-state [label]="'common.loading' | translate" />
+  }
+  @case ('failed') {
+    <p class="form-error" role="alert">{{ 'booking.slotsError' | translate }}</p>
+    <button type="button" class="btn btn-secondary" (click)="retry()">
+      {{ 'booking.retry' | translate }}
+    </button>
+  }
+  @default {
+    @if (groups().length === 0) {
+      <app-empty-state
+        [title]="'booking.noSlots' | translate: { date: day }"
+        [message]="'booking.noSlotsHint' | translate"
+      >
+        <button type="button" class="btn btn-primary" (click)="nextDay()">
+          {{ 'booking.nextDay' | translate }}
+        </button>
+      </app-empty-state>
+    } @else {
+      <fieldset class="slots">
+        <legend class="text-h3">{{ 'booking.freeTimes' | translate: { date: day } }}</legend>
+        @for (group of groups(); track group.barberId) {
+          <div class="group">
+            @if (noPreference()) {
+              <h3 class="text-label group-name">{{ group.barberName }}</h3>
+            }
+            <div class="times">
+              @for (slot of group.slots; track slot.startTime) {
+                @let time = displayDate(date(), slot.startTime) | localDate: 'shortTime';
+                <label class="time" [class.checked]="isSelected(slot)">
+                  <input
+                    type="radio"
+                    name="slot"
+                    [checked]="isSelected(slot)"
+                    [attr.aria-label]="
+                      'booking.slotWith' | translate: { time: time, barber: slot.barberName }
+                    "
+                    (change)="choose(slot)"
+                  />
+                  <span aria-hidden="true">{{ time }}</span>
+                </label>
+              }
+            </div>
+          </div>
+        }
+      </fieldset>
+
+      @if (selected(); as slot) {
+        @if (response(); as details) {
+          <p class="summary" role="status">
+            {{
+              'booking.summary'
+                | translate
+                  : {
+                      service: details.serviceName,
+                      barber: slot.barberName,
+                      date: day,
+                      time: displayDate(date(), slot.startTime) | localDate: 'shortTime',
+                      minutes: details.durationMinutes,
+                    }
+            }}
+          </p>
+        }
+      }
+      <button type="button" class="btn btn-primary" [disabled]="!selected()" (click)="continue()">
+        {{ 'booking.continue' | translate }}
+      </button>
+    }
+  }
+}

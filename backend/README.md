@@ -189,3 +189,19 @@ The admin page is `/admin/services` in the frontend (Services and Pricing in the
 "Me" is the barber whose email matches the token's `https://mancave-barberhub/email` claim. The shop hours come
 from appointments-service (`APPOINTMENTS_SERVICE_URL`). The booked-appointment check is `AppointmentConflictChecker`;
 replace `NoAppointmentConflictChecker` when CUST-04 lands.
+
+### Free time slots (MCBH-25)
+
+| Endpoint | Who | What it does |
+|---|---|---|
+| `GET /api/v1/appointments/slots?serviceId=&barberId=&date=` | `CUSTOMER` | free slots on one date (`yyyy-mm-dd`); without `barberId` ("No preference"), every barber who offers the service |
+
+appointments-service builds the slots from:
+
+- the service's duration (catalog-service, `CATALOG_SERVICE_URL`);
+- the barbers who offer it and their weekly hours, breaks and time off (barbers-service, `BARBERS_SERVICE_URL`). The customer's token is passed on, because barbers-service checks it;
+- the shop's opening hours and closed dates (its own `shop_hours` tables).
+
+Slots start every 15 minutes and last as long as the service. Slots that have already started and past dates
+return nothing. Booked times come from `BookedSlotsProvider`; replace `NoBookedSlotsProvider` when CUST-04a lands.
+If barbers-service or catalog-service can't answer, the endpoint returns 503.

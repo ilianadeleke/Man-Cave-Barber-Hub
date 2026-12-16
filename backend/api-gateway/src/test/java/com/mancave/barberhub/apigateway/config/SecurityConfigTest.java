@@ -278,6 +278,28 @@ class SecurityConfigTest {
                 .exchange().expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
     }
     @Test
+    void freeSlots_withoutToken_isUnauthorized() {
+        webTestClient.get().uri("/api/v1/appointments/slots?serviceId=" + UUID.randomUUID() + "&date=2099-01-05")
+                .exchange().expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void freeSlots_asBarberOrAdmin_isForbidden() {
+        for (String role : new String[]{"BARBER", "ADMIN"}) {
+            webTestClient.mutateWith(user(role, true)).get()
+                    .uri("/api/v1/appointments/slots?serviceId=" + UUID.randomUUID() + "&date=2099-01-05")
+                    .exchange().expectStatus().isForbidden();
+        }
+    }
+
+    @Test
+    void freeSlots_asCustomer_isRoutedEvenBeforeEmailVerification() {
+        webTestClient.mutateWith(user("CUSTOMER", false)).get()
+                .uri("/api/v1/appointments/slots?serviceId=" + UUID.randomUUID() + "&date=2099-01-05")
+                .exchange().expectStatus().isEqualTo(503);
+    }
+
+    @Test
     void shopHoursRead_isPublicAndRouted() {
         webTestClient.get().uri("/api/v1/shop-hours").exchange().expectStatus().isEqualTo(503);
     }
