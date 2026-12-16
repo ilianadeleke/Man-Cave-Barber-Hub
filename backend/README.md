@@ -199,7 +199,7 @@ The admin page is `/admin/services` in the frontend (Services and Pricing in the
 | `POST /api/v1/barbers/{barberId}/time-off`, `DELETE /api/v1/barbers/{barberId}/time-off/{timeOffId}` | `ADMIN` | add or remove any barber's time off |
 | `POST /api/v1/barbers/me/availability/check`, `POST /api/v1/barbers/me/time-off/check` | `BARBER` | how many booked appointments a change would remove (always 0 until CUST-04) |
 
-"Me" is the barber whose email matches the token's `https://mancave-barberhub/email` claim. The shop hours come
+"Me" is the barber linked to the JWT subject in the customers-service `UserAccount` record. The internal account lookup uses the existing SHOP-02 shared key; changing contact email does not change this link. The shop hours come
 from appointments-service (`APPOINTMENTS_SERVICE_URL`). The booked-appointment check is `AppointmentConflictChecker`;
 replace `NoAppointmentConflictChecker` when CUST-04 lands.
 

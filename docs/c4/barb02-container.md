@@ -10,8 +10,12 @@ flowchart LR
   gateway -->|JWT, REST| barbers[Barbers service]
   gateway -->|REST| appointments[Appointments service]
   barbers -->|GET /api/v1/shop-hours| appointments
+  barbers -->|Internal shared key, resolve JWT subject| accounts[Customers service]
+  accounts --> cdb[(customers schema)]
   barbers --> bdb[(barbers schema)]
   appointments --> adb[(appointments schema)]
 ```
 
 barbers-service reads the shop's weekly hours from appointments-service (SHOP-05) on every weekly-hours save. If appointments-service is down, the save is refused with a 503 and nothing changes.
+
+Self-service availability resolves the Auth0 subject through the existing SHOP-02 account link. This prevents contact-email edits from changing the owner of a schedule.

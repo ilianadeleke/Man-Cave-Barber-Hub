@@ -10,7 +10,7 @@ import java.util.UUID;
 
 public interface AvailabilityService {
 
-    UUID findBarberIdByEmail(String email);
+    UUID findBarberIdByAuth0UserId(String auth0UserId);
 
     AvailabilityResponseDTO getAvailability(UUID barberId);
 

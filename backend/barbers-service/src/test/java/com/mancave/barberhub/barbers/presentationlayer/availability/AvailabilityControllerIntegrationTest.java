@@ -7,6 +7,7 @@ import com.mancave.barberhub.barbers.dataaccesslayer.BarberRepository;
 import com.mancave.barberhub.barbers.dataaccesslayer.BarberStatusEnum;
 import com.mancave.barberhub.barbers.dataaccesslayer.CommissionRate;
 import com.mancave.barberhub.barbers.dataaccesslayer.availability.TimeOffRepository;
+import com.mancave.barberhub.barbers.domainclientlayer.EmployeeDependenciesClient;
 import com.mancave.barberhub.barbers.domainclientlayer.ShopHoursClient;
 import com.mancave.barberhub.barbers.domainclientlayer.ShopHoursClient.ShopDay;
 import com.mancave.barberhub.barbers.utils.exceptions.ShopHoursUnavailableException;
@@ -32,6 +33,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.IntStream;
@@ -61,6 +63,9 @@ class AvailabilityControllerIntegrationTest {
     @MockBean
     private ShopHoursClient shopHoursClient;
 
+    @MockBean
+    private EmployeeDependenciesClient employeeDependenciesClient;
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -79,6 +84,10 @@ class AvailabilityControllerIntegrationTest {
     void setUp() {
         marco = barberRepository.saveAndFlush(barber("Marco", "marco@example.com"));
         leo = barberRepository.saveAndFlush(barber("Leo", "leo@example.com"));
+        when(employeeDependenciesClient.findLinkedBarberId("auth0|marco@example.com"))
+                .thenReturn(Optional.of(marco.getBarberId()));
+        when(employeeDependenciesClient.findLinkedBarberId("auth0|leo@example.com"))
+                .thenReturn(Optional.of(leo.getBarberId()));
         List<ShopDay> shop = new ArrayList<>();
         IntStream.rangeClosed(1, 5)
                 .forEach(day -> shop.add(new ShopDay(day, LocalTime.of(10, 0), LocalTime.of(19, 0), false)));
@@ -94,7 +103,7 @@ class AvailabilityControllerIntegrationTest {
     }
 
     private static JwtRequestPostProcessor as(String role, String email) {
-        return jwt().jwt(token -> token.subject("auth0|" + role).claim(SecurityConfig.EMAIL_CLAIM, email))
+        return jwt().jwt(token -> token.subject("auth0|" + email).claim(SecurityConfig.EMAIL_CLAIM, email))
                 .authorities(new SimpleGrantedAuthority("ROLE_" + role));
     }
 
@@ -149,6 +158,27 @@ class AvailabilityControllerIntegrationTest {
                 .andExpect(jsonPath("$.weeklyHours.length()").value(7))
                 .andExpect(jsonPath("$.weeklyHours[0].working").value(false))
                 .andExpect(jsonPath("$.timeOff.length()").value(0));
+    }
+
+    @Test
+    void barberUsesLinkedIdEvenAfterContactEmailChanges() throws Exception {
+        marco.updateProfile(marco.getFirstName(), marco.getLastName(),
+                new BarberContactInfo("new-contact@example.com", "5145550100"),
+                marco.getCommissionRate(), marco.getBio(), marco.getProfilePhotoUrl(), marco.getServiceIds());
+        barberRepository.saveAndFlush(marco);
+        leo.updateProfile(leo.getFirstName(), leo.getLastName(),
+                new BarberContactInfo("marco@example.com", "5145550100"),
+                leo.getCommissionRate(), leo.getBio(), leo.getProfilePhotoUrl(), leo.getServiceIds());
+        barberRepository.saveAndFlush(leo);
+
+        mockMvc.perform(get(BASE_URL + "/me/availability").with(barberMarco()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.barberId").value(marco.getBarberId().toString()));
+        mockMvc.perform(get(BASE_URL + "/" + leo.getBarberId() + "/availability").with(barberMarco()))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get(BASE_URL + "/" + marco.getBarberId() + "/availability").with(barberMarco()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.barberId").value(marco.getBarberId().toString()));
     }
 
     @Test
