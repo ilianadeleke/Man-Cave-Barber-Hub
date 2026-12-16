@@ -182,6 +182,7 @@
         "other": "Autre"
       },
       "edit": "Modifier",
+      "password": "8 caractères ou plus, une minuscule, une majuscule et un chiffre",
       "editLabel": "Modifier {{name}}",
       "delete": "Supprimer",
       "deleteLabel": "Supprimer {{name}}",
@@ -238,6 +239,7 @@
   },
   "validation": {
     "required": "Ce champ est obligatoire.",
+    "expiresText": "Rien reçu? Vérifiez vos courriels indésirables, ou demandez un nouveau lien depuis la page de connexion.",
     "email": "Entrez une adresse courriel valide.",
     "minLength": "Entrez au moins {{min}} caractères.",
     "maxLength": "Entrez au plus {{max}} caractères.",

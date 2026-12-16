@@ -135,6 +135,28 @@ To test without touching real data, run `createdb -U barberhub restore_test` in 
 
 > Git Bash: run `export MSYS_NO_PATHCONV=1` first.
 
+## Passwords and account protection (Auth0)
+
+Passwords are stored and checked by Auth0, never by our services. These settings live on the Auth0 tenant, not in Git, so this section is their copy of record. Change it in the same PR as the tenant.
+
+**Password policy: Fair**, set on the `Username-Password-Authentication` database connection (Authentication > Database > Username-Password-Authentication > Authentication Methods > Password):
+- at least 8 characters
+- at least one lower-case letter, one capital letter and one number
+
+The signup form checks the same rule (`AppValidators.password`), so users see the message before Auth0 refuses the password. The backend has no copy of it: Auth0 refuses a weak password, and customers-service returns that as `error.customer.passwordRejected`.
+
+| Setting | Value | Where in the Auth0 dashboard |
+|---|---|---|
+| Brute-force Protection | Blocks the account after **5** failed log-ins in a row from the same IP; Block on; notification email on | Security > Attack Protection > Brute-force Protection |
+| Change Password (Link) email | EN/FR template; URL lifetime **3600 s (1 hour)** | Branding > Email Templates > Change Password (Link) |
+| Blocked Account email | EN/FR template (no Redirect To: enterprise plans only) | Branding > Email Templates > Blocked Account Email || Email provider | Custom SMTP, team Gmail, until the shop has a domain | Branding > Email Provider |
+
+- **Forgot password:** `/login` links to `/forgot-password`, which calls Auth0 `POST /dbconnections/change_password` from the browser. Auth0 answers the same way whether or not the account exists, so the page can't be used to find out who has an account.
+- Choosing a new password also removes a brute-force block.
+- The 1-hour lifetime also applies to the barber password-setup email. A barber whose link expired uses "Forgot password?".
+- **Email language:** both templates pick English or French from `user_metadata.preferred_language`, which customers-service saves at signup. Accounts without it get English.
+- The templates are in [`docs/auth0/email-templates`](docs/auth0/email-templates). Auth0 only uses custom templates with a custom email provider.
+- When the app is deployed, change the Blocked Account email's **Redirect To** to the real site's `/login`.
 
 ## Repository structure
 
