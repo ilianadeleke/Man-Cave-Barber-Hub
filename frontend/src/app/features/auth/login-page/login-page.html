@@ -13,6 +13,10 @@
     <p class="form-error" role="alert">{{ 'auth.login.failed' | translate }}</p>
   }
 
+  <a class="link forgot" routerLink="/forgot-password" [queryParams]="{ email }">{{
+    'auth.login.forgotPassword' | translate
+  }}</a>
+
   <button type="button" class="btn btn-primary btn-block" (click)="logIn()">
     {{ 'auth.login.submit' | translate }}
   </button>
@@ -25,7 +29,7 @@
     {{ 'auth.signup.google' | translate }}
   </button>
 
-  <p class="switch">
+  <p class="auth-switch">
     {{ 'auth.login.noAccount' | translate }}
     <a class="link" routerLink="/signup">{{ 'auth.login.signup' | translate }}</a>
   </p>

@@ -135,6 +135,28 @@ To test without touching real data, run `createdb -U barberhub restore_test` in 
 
 > Git Bash: run `export MSYS_NO_PATHCONV=1` first.
 
+## Passwords and account protection (Auth0)
+
+Passwords are stored and checked by Auth0, never by our services. These settings live on the Auth0 tenant, not in Git, so this section is their copy of record. Change it in the same PR as the tenant.
+
+**Password policy: Fair**, set on the `Username-Password-Authentication` database connection (Authentication > Database > Username-Password-Authentication > Authentication Methods > Password):
+- at least 8 characters
+- at least one lower-case letter, one capital letter and one number
+
+The signup form checks the same rule (`AppValidators.password`), so users see the message before Auth0 refuses the password. The backend has no copy of it: Auth0 refuses a weak password, and customers-service returns that as `error.customer.passwordRejected`.
+
+| Setting | Value | Where in the Auth0 dashboard |
+|---|---|---|
+| Brute-force Protection | Blocks the account after **5** failed log-ins in a row from the same IP; Block on; notification email on | Security > Attack Protection > Brute-force Protection |
+| Change Password (Link) email | EN/FR template; URL lifetime **3600 s (1 hour)** | Branding > Email Templates > Change Password (Link) |
+| Blocked Account email | EN/FR template (no Redirect To: enterprise plans only) | Branding > Email Templates > Blocked Account Email |
+| Email provider | Custom SMTP, team Gmail, until the shop has a domain | Branding > Email Provider |
+- **Forgot password:** `/login` links to `/forgot-password`, which calls Auth0 `POST /dbconnections/change_password` from the browser. Auth0 answers the same way whether or not the account exists, so the page can't be used to find out who has an account.
+- Choosing a new password also removes a brute-force block.
+- The 1-hour lifetime also applies to the barber password-setup email. A barber whose link expired uses "Forgot password?".
+- **Email language:** both templates pick English or French from `user_metadata.preferred_language`, which customers-service saves at signup. Accounts without it get English.
+- The templates are in [`docs/auth0/email-templates`](docs/auth0/email-templates). Auth0 only uses custom templates with a custom email provider.
+
 ## Repository structure
 
 ```
@@ -216,6 +238,29 @@ npm start                                  # http://localhost:4200, /api is prox
 | `docker compose down` | root | Stop the stack (`-v` also deletes the local database) |
 
 To add a feature, a database migration or a new gateway route, see [`backend/README.md`](backend/README.md).
+
+### PR previews
+
+Every pull request gets its own running copy of the app, with demo data, at
+`https://pr-<PR number>.mcbh-previews.duckdns.org`. The link is posted as a comment on the PR a few
+minutes after each push (the first build takes longer), and the preview is deleted when the PR is closed.
+
+- It runs on the team's Oracle Cloud VM through a self-hosted GitHub runner
+  (`.github/workflows/preview.yml`, `docker-compose.preview.yml`).
+- Each preview has its own empty database plus the seed data. Nothing is shared with dev or other PRs.
+- Log in with a test account. Previews use the dev Auth0 tenant.
+- To turn previews off: **Actions > PR preview > ... > Disable workflow**.
+
+Maintenance on the VM (`ssh ubuntu@<vm-ip>`):
+
+| Task | Command |
+| --- | --- |
+| See running previews | `docker ps --filter name=pr-` |
+| Logs of one service | `docker compose -p pr-12 logs -f api-gateway` |
+| Remove a preview by hand | `docker compose -p pr-12 down -v --rmi local` and delete `/opt/previews/caddy/sites/pr-12.caddy` |
+| Disk usage / clean old layers | `docker system df`, then `docker builder prune -f` |
+| Runner status | `cd ~/actions-runner && sudo ./svc.sh status` |
+
 
 ## Roadmap
 

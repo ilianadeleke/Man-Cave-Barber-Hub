@@ -18,7 +18,7 @@ export class LoginPage {
   private language = inject(LanguageService);
   private route = inject(ActivatedRoute);
 
-  private readonly email = this.route.snapshot.queryParamMap.get('email') ?? undefined;
+  readonly email = this.route.snapshot.queryParamMap.get('email') ?? undefined;
 
   readonly failed = toSignal(this.auth.error$.pipe(map(() => true)), { initialValue: false });
 

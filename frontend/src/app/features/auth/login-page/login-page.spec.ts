@@ -64,6 +64,19 @@ describe('LoginPage', () => {
     expect(page.querySelector('a[href="/signup"]')).not.toBeNull();
   });
 
+  it('links to the forgot password page', async () => {
+    await create();
+    expect(page.querySelector('a.forgot')?.getAttribute('href')).toBe('/forgot-password');
+    expect(page.querySelector('a.forgot')?.textContent).toContain('auth.login.forgotPassword');
+  });
+
+  it('passes the email from the signup page to the forgot password page', async () => {
+    await create({ email: 'alex@email.com' });
+    expect(page.querySelector('a.forgot')?.getAttribute('href')).toBe(
+      '/forgot-password?email=alex@email.com',
+    );
+  });
+
   it('shows one generic message when Auth0 returns an error', async () => {
     await create();
     expect(page.querySelector('[role="alert"]')).toBeNull();

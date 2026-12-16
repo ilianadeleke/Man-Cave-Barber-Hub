@@ -23,6 +23,11 @@ describe('routes', () => {
     expect(route('signup').canActivate).toBeUndefined();
   });
 
+  it('keeps the forgot password page public, so a blocked user can open it', () => {
+    expect(route('forgot-password').canActivate).toBeUndefined();
+    expect(canAccess('/forgot-password', null)).toBe(true);
+  });
+
   it('requires a policy for every registered page and guards every restricted one', () => {
     function verifyRoutes(items: Routes, parent = '') {
       for (const item of items) {
