@@ -1,0 +1,17 @@
+# Permanent demo of main (DEV-02). Used ONLY by .github/workflows/demo.yml, on top of
+# docker-compose.yml + docker-compose.seed.yml + docker-compose.preview.yml.
+# Only difference from a PR preview: every container restarts by itself after a crash or a VM reboot.
+x-always-up: &always-up
+  restart: unless-stopped
+
+services:
+  postgres: *always-up
+  customers-service: *always-up
+  barbers-service: *always-up
+  catalog-service: *always-up
+  appointments-service: *always-up
+  billing-service: *always-up
+  loyalty-service: *always-up
+  analytics-service: *always-up
+  api-gateway: *always-up
+  frontend: *always-up

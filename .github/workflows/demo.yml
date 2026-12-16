@@ -1,0 +1,73 @@
+name: Demo (main)
+
+# Keeps a permanent copy of main running at https://demo.<PREVIEW_DOMAIN> (DEV-02).
+# Runs after every merge to main, or by hand: Actions > Demo (main) > Run workflow.
+# Unlike PR previews, the demo is never torn down and its database is kept between updates.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: demo
+  cancel-in-progress: true
+
+env:
+  PROJECT: demo
+  HOST: demo.${{ vars.PREVIEW_DOMAIN }}
+  COMPOSE_FILES: -f docker-compose.yml -f docker-compose.seed.yml -f docker-compose.preview.yml -f docker-compose.demo.yml
+  SITES_DIR: /opt/previews/caddy/sites
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, preview]
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write the .env file from the repository secrets
+        run: |
+          cat > .env <<'EOF_ENV'
+          SECURITY_ENABLED=true
+          DB_PASSWORD=${{ secrets.PREVIEW_DB_PASSWORD }}
+          AUTH0_ISSUER_URI=${{ secrets.AUTH0_ISSUER_URI }}
+          AUTH0_AUDIENCE=${{ secrets.AUTH0_AUDIENCE }}
+          AUTH0_DOMAIN=${{ secrets.AUTH0_DOMAIN }}
+          AUTH0_MGMT_CLIENT_ID=${{ secrets.AUTH0_MGMT_CLIENT_ID }}
+          AUTH0_MGMT_CLIENT_SECRET=${{ secrets.AUTH0_MGMT_CLIENT_SECRET }}
+          AUTH0_BARBER_ROLE_ID=${{ secrets.AUTH0_BARBER_ROLE_ID }}
+          AUTH0_SPA_CLIENT_ID=${{ secrets.AUTH0_SPA_CLIENT_ID }}
+          SHOP02_INTERNAL_KEY=${{ secrets.SHOP02_INTERNAL_KEY }}
+          EOF_ENV
+          echo "PREVIEW_HOST=$HOST" >> .env
+
+      - name: Build the images (3 at a time)
+        run: docker compose --parallel 3 $COMPOSE_FILES -p $PROJECT build
+
+      - name: Update the demo (keeps the database)
+        run: docker compose $COMPOSE_FILES -p $PROJECT up -d --no-build --wait --wait-timeout 900 --remove-orphans
+
+      - name: Point Caddy at the demo
+        run: |
+          printf '%s {\n\treverse_proxy %s-frontend-1:80\n}\n' "$HOST" "$PROJECT" > "$SITES_DIR/$PROJECT.caddy"
+          docker exec caddy caddy reload --config /etc/caddy/Caddyfile
+
+      - name: Show the link
+        run: |
+          echo "::notice::Demo updated to ${GITHUB_SHA::7} at https://$HOST"
+
+      - name: Show what failed
+        if: failure()
+        run: |
+          docker compose $COMPOSE_FILES -p $PROJECT ps -a
+          docker compose $COMPOSE_FILES -p $PROJECT logs --tail=80
+
+      - name: Clean up
+        if: always()
+        run: |
+          rm -f .env
+          docker image prune -f
+          docker builder prune -f --filter until=72h
