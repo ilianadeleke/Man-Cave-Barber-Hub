@@ -1,0 +1,54 @@
+x-preview-db: &preview-db
+  DB_URL: jdbc:postgresql://postgres:5432/barberhub
+  DB_USER: barberhub
+  DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+  # Faster start-up and a smaller footprint on 2 ARM cores.
+  JAVA_TOOL_OPTIONS: -XX:+UseSerialGC -XX:TieredStopAtLevel=1
+
+x-java-service: &java-service
+  ports: !reset []
+  mem_limit: 448m
+
+services:
+  postgres:
+    ports: !reset []
+    mem_limit: 256m
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+
+  customers-service:
+    <<: *java-service
+    environment: *preview-db
+  barbers-service:
+    <<: *java-service
+    environment: *preview-db
+  catalog-service:
+    <<: *java-service
+    environment: *preview-db
+  appointments-service:
+    <<: *java-service
+    environment: *preview-db
+  billing-service:
+    <<: *java-service
+    environment: *preview-db
+  loyalty-service:
+    <<: *java-service
+    environment: *preview-db
+  analytics-service:
+    <<: *java-service
+    environment: *preview-db
+
+  api-gateway:
+    <<: *java-service
+    environment:
+      JAVA_TOOL_OPTIONS: -XX:+UseSerialGC -XX:TieredStopAtLevel=1
+      CORS_ALLOWED_ORIGINS: https://${PREVIEW_HOST:?PREVIEW_HOST must be set in .env}
+
+  frontend:
+    ports: !reset []
+    mem_limit: 64m
+    networks: [default, previews]
+
+networks:
+  previews:
+    external: true

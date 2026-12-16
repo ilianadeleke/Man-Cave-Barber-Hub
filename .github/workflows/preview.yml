@@ -1,0 +1,155 @@
+name: PR preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  PROJECT: pr-${{ github.event.pull_request.number }}
+  HOST: pr-${{ github.event.pull_request.number }}.${{ vars.PREVIEW_DOMAIN }}
+  COMPOSE_FILES: -f docker-compose.yml -f docker-compose.seed.yml -f docker-compose.preview.yml
+  SITES_DIR: /opt/previews/caddy/sites
+  MAX_PREVIEWS: 2
+
+jobs:
+  deploy:
+    if: github.event.action != 'closed'
+    runs-on: [self-hosted, preview]
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check that a preview slot is free
+        id: capacity
+        run: |
+          # Other PRs whose frontend is running right now. A new push to this PR reuses its own slot.
+          others=$(docker ps --filter "label=com.docker.compose.service=frontend" \
+            --format '{{.Label "com.docker.compose.project"}}' | grep '^pr-' | grep -vx "$PROJECT" | sort -u || true)
+          count=$(printf '%s' "$others" | grep -c . || true)
+          echo "running=$(echo $others | tr ' ' ',')" >> "$GITHUB_OUTPUT"
+          if [ "$count" -ge "$MAX_PREVIEWS" ]; then
+            echo "full=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Preview skipped: $count previews already running ($others)."
+          else
+            echo "full=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Say the preview was skipped
+        if: steps.capacity.outputs.full == 'true'
+        uses: actions/github-script@v7
+        env:
+          RUNNING: ${{ steps.capacity.outputs.running }}
+        with:
+          script: |
+            const marker = '<!-- mcbh-preview -->';
+            const pr = context.payload.pull_request.number;
+            const list = process.env.RUNNING.split(',').filter(Boolean).map(p => `#${p.replace('pr-', '')}`).join(', ');
+            const body = `${marker}\n### Preview environment\n\n` +
+              `Skipped: ${process.env.MAX_PREVIEWS} previews are already running (${list}). ` +
+              `Close or merge one of them, then push again or click **Re-run jobs** on this run.`;
+            const { data: comments } = await github.rest.issues.listComments({
+              ...context.repo, issue_number: pr, per_page: 100 });
+            const old = comments.find(c => c.body?.includes(marker));
+            if (old) {
+              await github.rest.issues.updateComment({ ...context.repo, comment_id: old.id, body });
+            } else {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: pr, body });
+            }
+
+      - uses: actions/checkout@v4
+        if: steps.capacity.outputs.full != 'true'
+
+      - name: Write the .env file from the repository secrets
+        if: steps.capacity.outputs.full != 'true'
+        run: |
+          cat > .env <<'EOF_ENV'
+          SECURITY_ENABLED=true
+          DB_PASSWORD=${{ secrets.PREVIEW_DB_PASSWORD }}
+          AUTH0_ISSUER_URI=${{ secrets.AUTH0_ISSUER_URI }}
+          AUTH0_AUDIENCE=${{ secrets.AUTH0_AUDIENCE }}
+          AUTH0_DOMAIN=${{ secrets.AUTH0_DOMAIN }}
+          AUTH0_MGMT_CLIENT_ID=${{ secrets.AUTH0_MGMT_CLIENT_ID }}
+          AUTH0_MGMT_CLIENT_SECRET=${{ secrets.AUTH0_MGMT_CLIENT_SECRET }}
+          AUTH0_BARBER_ROLE_ID=${{ secrets.AUTH0_BARBER_ROLE_ID }}
+          AUTH0_SPA_CLIENT_ID=${{ secrets.AUTH0_SPA_CLIENT_ID }}
+          SHOP02_INTERNAL_KEY=${{ secrets.SHOP02_INTERNAL_KEY }}
+          EOF_ENV
+          echo "PREVIEW_HOST=$HOST" >> .env
+
+      - name: Build the images (3 at a time, so the VM keeps enough memory)
+        if: steps.capacity.outputs.full != 'true'
+        run: docker compose --parallel 3 $COMPOSE_FILES -p $PROJECT build
+
+      - name: Start the stack (waits until every service is healthy)
+        if: steps.capacity.outputs.full != 'true'
+        run: docker compose $COMPOSE_FILES -p $PROJECT up -d --no-build --wait --wait-timeout 900 --remove-orphans
+
+      - name: Point Caddy at this PR's frontend
+        if: steps.capacity.outputs.full != 'true'
+        run: |
+          printf '%s {\n\treverse_proxy %s-frontend-1:80\n}\n' "$HOST" "$PROJECT" > "$SITES_DIR/$PROJECT.caddy"
+          docker exec caddy caddy reload --config /etc/caddy/Caddyfile
+
+      - name: Post or update the preview comment
+        if: steps.capacity.outputs.full != 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const marker = '<!-- mcbh-preview -->';
+            const pr = context.payload.pull_request.number;
+            const sha = context.payload.pull_request.head.sha.substring(0, 7);
+            const body = `${marker}\n### Preview environment\n\n**https://${process.env.HOST}**\n\n` +
+              `Built from \`${sha}\`. Demo data is loaded. Deleted automatically when this PR is closed.`;
+            const { data: comments } = await github.rest.issues.listComments({
+              ...context.repo, issue_number: pr, per_page: 100 });
+            const old = comments.find(c => c.body?.includes(marker));
+            if (old) {
+              await github.rest.issues.updateComment({ ...context.repo, comment_id: old.id, body });
+            } else {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: pr, body });
+            }
+
+      - name: Show what failed
+        if: failure()
+        run: |
+          docker compose $COMPOSE_FILES -p $PROJECT ps -a
+          docker compose $COMPOSE_FILES -p $PROJECT logs --tail=80
+
+      - name: Clean up
+        if: always()
+        run: |
+          rm -f .env
+          docker image prune -f
+          docker builder prune -f --filter until=72h
+
+  teardown:
+    if: github.event.action == 'closed'
+    runs-on: [self-hosted, preview]
+    timeout-minutes: 10
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Delete the stack, its database and its images
+        run: |
+          docker compose -p $PROJECT down -v --rmi local --remove-orphans
+          rm -f "$SITES_DIR/$PROJECT.caddy"
+          docker exec caddy caddy reload --config /etc/caddy/Caddyfile
+
+      - name: Update the preview comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const marker = '<!-- mcbh-preview -->';
+            const pr = context.payload.pull_request.number;
+            const { data: comments } = await github.rest.issues.listComments({
+              ...context.repo, issue_number: pr, per_page: 100 });
+            const old = comments.find(c => c.body?.includes(marker));
+            if (old) {
+              await github.rest.issues.updateComment({ ...context.repo, comment_id: old.id,
+                body: `${marker}\n### Preview environment\n\nDeleted (PR closed).` });
+            }
