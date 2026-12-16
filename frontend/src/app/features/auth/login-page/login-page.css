@@ -1,6 +1,13 @@
 .forgot {
-  display: inline-block;
+  display: block;
   margin-bottom: var(--space-16);
+  font-size: var(--font-size-small);
+  text-align: right;
+}
+
+.note {
+  margin: var(--space-16) 0 0;
   font-size: var(--font-size-label);
-  line-height: var(--line-height-label);
+  color: var(--text-secondary);
+  text-align: center;
 }

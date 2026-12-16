@@ -10,21 +10,44 @@
 
 .row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-12);
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-8);
   min-width: 0;
 }
 
 .field label,
 .label {
-  font-size: 12px;
+  font-size: var(--font-size-label);
   font-weight: 500;
+}
+
+.photo-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-12);
+}
+
+.photo-placeholder {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  margin: 0;
+  padding: var(--space-12);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+  color: var(--text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.row-extra {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .thumb-lg {
@@ -36,10 +59,10 @@
   width: 100%;
   height: 44px;
   padding: 0 var(--space-12);
-  border: 1px solid #e3dfd8;
-  border-radius: 6px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--font-size-small);
   color: var(--text-primary);
   background: var(--bg-surface);
 }
@@ -51,32 +74,32 @@
 }
 
 .field [aria-invalid='true'] {
-  border-color: #b3261e;
+  border-color: var(--status-error);
 }
 
 .required-marker {
-  color: #b3261e;
+  color: var(--status-error);
 }
 
 .field-error {
   margin: 0;
-  font-size: 12px;
-  color: #b3261e;
+  font-size: var(--font-size-label);
+  color: var(--status-error);
 }
 
 .notice {
   margin: 0;
   padding: var(--space-12) var(--space-16);
-  border-radius: 6px;
-  background: #f5efe6;
-  font-size: 13px;
-  color: #55524d;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--brand-accent) 12%, var(--bg-surface));
+  font-size: var(--font-size-small);
+  color: var(--text-secondary);
 }
 
 .hint {
   margin: 0;
-  font-size: 12px;
-  color: #55524d;
+  font-size: var(--font-size-label);
+  color: var(--text-secondary);
 }
 
 .form-error {
@@ -88,7 +111,8 @@
 }
 
 @media (max-width: 480px) {
-  .row {
+  .row,
+  .row-extra {
     grid-template-columns: 1fr;
   }
 }

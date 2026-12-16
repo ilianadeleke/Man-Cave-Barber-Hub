@@ -1,56 +1,7 @@
-.tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-4);
-  margin-bottom: var(--space-24);
-  padding: var(--space-4);
-  border-radius: 8px;
-  background: #f3f1ed;
-}
-
-.tab {
-  padding: 6px var(--space-12);
-  border-radius: 6px;
-  font-size: 13px;
-  color: var(--text-primary);
-  text-align: center;
-  text-decoration: none;
-}
-
-.tab.active {
-  background: var(--brand-accent);
-}
-
-.tab:not(.active):hover,
-.tab:focus-visible {
-  background: #e8e4dd;
-}
-
-.divider {
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  margin: var(--space-16) 0;
-  font-size: 12px;
-  color: #8a867f;
-}
-
-.divider::before,
-.divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: #e3dfd8;
-}
-
-.google {
-  border-color: #e3dfd8;
-}
-
 .note {
   margin: var(--space-16) 0 0;
-  font-size: 11px;
-  color: #55524d;
+  font-size: var(--font-size-label);
+  color: var(--text-secondary);
   text-align: center;
 }
 

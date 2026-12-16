@@ -21,6 +21,11 @@ test('admin can add an employee using a catalog service', async ({ page }) => {
   await page.goto('/admin/employees?testRole=ADMIN');
   await expect(page.getByRole('heading', { name: 'Employee Management' })).toBeVisible();
   await page.getByRole('button', { name: /Add barber/ }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await expect(page.getByRole('button', { name: /Add barber/ })).toBeFocused();
+  await page.getByRole('button', { name: /Add barber/ }).click();
   await page.locator('#firstName').fill('Test');
   await page.locator('#lastName').fill('Barber');
   await page.locator('#email').fill('employee@example.com');

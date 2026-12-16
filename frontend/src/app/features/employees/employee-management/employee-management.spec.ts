@@ -32,4 +32,31 @@ describe('EmployeeManagement', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('shows real active and inactive employee counts', async () => {
+    const barber = {
+      barberId: 'barber-1',
+      firstName: 'Alex',
+      lastName: 'Martin',
+      email: 'alex@example.com',
+      phoneNumber: '5145550123',
+      barberPercentage: 60,
+      shopPercentage: 40,
+      barberStatus: 'ACTIVE' as const,
+      bio: null,
+      profilePhotoUrl: null,
+      serviceIds: [],
+    };
+    component.employees.set([
+      barber,
+      { ...barber, barberId: 'barber-2', barberStatus: 'INACTIVE' },
+    ]);
+    await fixture.whenStable();
+
+    const counts = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.summary-value'),
+      (element) => element.textContent?.trim(),
+    );
+    expect(counts).toEqual(['2', '1', '1']);
+  });
 });

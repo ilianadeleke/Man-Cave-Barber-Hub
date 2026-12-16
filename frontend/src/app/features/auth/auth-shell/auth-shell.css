@@ -5,31 +5,38 @@
   justify-content: center;
   min-height: calc(100vh - 72px);
   padding: var(--space-48) var(--space-16);
-  background-color: #fffdd0;
+  background-color: var(--bg-header);
+  /* Set --auth-background-image to url(...) when the Figma asset is available. */
+  background-image: var(--auth-background-image, none);
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-
-  /* How to add a background image:
-     1. Put your image in frontend/public/images/ (for example signup-background.jpg).
-     2. Replace "none" below with: url('/images/signup-background.jpg') */
-  background-image: none;
 }
 
-/* Darkens the image a little so the white card stands out. */
 .auth-shell::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  background: color-mix(in srgb, var(--bg-header) 35%, transparent);
 }
 
 .auth-card {
   position: relative;
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   padding: var(--space-32);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: var(--bg-surface);
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-card);
+}
+
+@media (max-width: 480px) {
+  .auth-shell {
+    padding: var(--space-24) var(--space-16);
+  }
+
+  .auth-card {
+    padding: var(--space-24);
+  }
 }

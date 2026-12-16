@@ -1,0 +1,69 @@
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--font-size-small);
+}
+
+.table th,
+.table td {
+  padding: var(--space-12) var(--space-16);
+  border-bottom: 1px solid var(--border-default);
+  vertical-align: middle;
+}
+
+.table th {
+  background: var(--bg-page);
+  font-size: var(--font-size-label);
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.table td {
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.badge {
+  display: inline-block;
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--status-success) 12%, var(--bg-surface));
+  font-size: var(--font-size-label);
+  color: color-mix(in srgb, var(--status-success) 85%, var(--text-primary));
+}
+
+.badge-hidden {
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+}
+
+.table .actions {
+  text-align: right;
+}
+
+.action {
+  padding: var(--space-8);
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.action:hover,
+.action:focus-visible {
+  text-decoration: underline;
+}
+
+.action.delete {
+  color: var(--status-error);
+}
