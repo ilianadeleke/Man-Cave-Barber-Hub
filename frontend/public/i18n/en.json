@@ -735,6 +735,19 @@
     "noBarberForService": "No barber offers this service right now.",
     "noService": "Choose a service first",
     "pickService": "See services",
-    "continue": "Continue"
+    "continue": "Continue",
+    "chooseTime": "Choose a date and time",
+    "barberSummary": "Barber: {{name}}",
+    "changeBarber": "Change barber",
+    "date": "Date",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "freeTimes": "Free times on {{date}}",
+    "noSlots": "No free times on {{date}}",
+    "noSlotsHint": "Pick another date.",
+    "slotsError": "We couldn't load the free times. Please try again.",
+    "retry": "Try again",
+    "slotWith": "{{time}} with {{barber}}",
+    "summary": "{{service}} with {{barber}} on {{date}} at {{time}} ({{minutes}} min)"
   }
 }
