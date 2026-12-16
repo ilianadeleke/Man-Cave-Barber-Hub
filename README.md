@@ -135,6 +135,7 @@ To test without touching real data, run `createdb -U barberhub restore_test` in 
 
 > Git Bash: run `export MSYS_NO_PATHCONV=1` first.
 
+
 ## Repository structure
 
 ```

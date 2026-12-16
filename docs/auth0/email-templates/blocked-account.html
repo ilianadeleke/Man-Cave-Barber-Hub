@@ -1,0 +1,30 @@
+{% assign fr = false %}{% if user.user_metadata.preferred_language == "fr" %}{% assign fr = true %}{% endif %}
+<!DOCTYPE html>
+<html lang="{% if fr %}fr{% else %}en{% endif %}">
+<body style="margin: 0; padding: 24px; background: #f5f3ef; font-family: Figtree, Arial, sans-serif; color: #111110;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+    <tr>
+        <td align="center">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 480px; background: #ffffff; border-radius: 16px; padding: 32px;">
+                <tr>
+                    <td>
+                        <p style="margin: 0 0 24px; font-size: 14px; font-weight: 600; letter-spacing: 0.04em;">MAN CAVE BARBER HUB</p>
+                        {% if fr %}
+                        <h1 style="margin: 0 0 8px; font-size: 22px; font-weight: 600;">Votre compte est bloqué</h1>
+                        <p style="margin: 0 0 24px; font-size: 14px; color: #57544e;">Il y a eu 5 essais de connexion ratés de suite sur le compte {{ user.email }}. Pour vous protéger, nous l'avons bloqué.</p>
+                        <a href="{{ url }}" style="display: block; padding: 14px; border-radius: 10px; background: #b28c5a; color: #111110; font-size: 14px; font-weight: 500; text-align: center; text-decoration: none;">Débloquer mon compte</a>
+                        <p style="margin: 24px 0 0; font-size: 12px; color: #57544e;">Vous avez oublié votre mot de passe? Choisissez « Mot de passe oublié? » sur la page de connexion : le changer débloque aussi le compte. Si ce n'était pas vous, changez votre mot de passe.</p>
+                        {% else %}
+                        <h1 style="margin: 0 0 8px; font-size: 22px; font-weight: 600;">Your account is blocked</h1>
+                        <p style="margin: 0 0 24px; font-size: 14px; color: #57544e;">There were 5 failed log-in attempts in a row on {{ user.email }}. To protect you, we blocked the account.</p>
+                        <a href="{{ url }}" style="display: block; padding: 14px; border-radius: 10px; background: #b28c5a; color: #111110; font-size: 14px; font-weight: 500; text-align: center; text-decoration: none;">Unblock my account</a>
+                        <p style="margin: 24px 0 0; font-size: 12px; color: #57544e;">Forgot your password? Choose "Forgot password?" on the log-in page: changing it also unblocks the account. If this wasn't you, change your password.</p>
+                        {% endif %}
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

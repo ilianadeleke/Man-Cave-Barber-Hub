@@ -31,6 +31,7 @@ describe('form errors', () => {
   it('gives a message for the phone, price, date and min/max rules', () => {
     const cases: [Record<string, unknown>, unknown][] = [
       [{ phone: true }, { key: 'validation.phone' }],
+      [{ password: true }, { key: 'validation.password' }],
       [{ price: true }, { key: 'validation.price' }],
       [{ priceDecimals: true }, { key: 'validation.priceDecimals' }],
       [{ date: true }, { key: 'validation.date' }],

@@ -11,6 +11,7 @@ describe('centralized authorization policy', () => {
         '/contact',
         '/login',
         '/signup',
+        '/forgot-password',
       ]) {
         expect(canAccess(path, role)).toBe(true);
       }

@@ -77,6 +77,14 @@ const pages: Routes = [
     title: 'titles.signup',
   },
   {
+    path: 'forgot-password',
+    loadComponent: () =>
+      import('./features/auth/forgot-password-page/forgot-password-page').then(
+        (m) => m.ForgotPasswordPage,
+      ),
+    title: 'titles.forgotPassword',
+  },
+  {
     path: 'signup/complete',
     loadComponent: () =>
       import('./features/auth/complete-profile-page/complete-profile-page').then(
