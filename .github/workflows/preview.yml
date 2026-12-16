@@ -1,15 +1,9 @@
 name: PR preview
 
-# Every PR gets its own copy of the app at https://pr-<N>.<PREVIEW_DOMAIN> (MCBH-64).
-# The jobs run on our own VM (self-hosted runner), so the containers keep running after the job.
-# To turn previews off: Actions > PR preview > ... > Disable workflow.
-
 on:
   pull_request:
     types: [opened, synchronize, reopened, closed]
 
-# One queue per PR. A new push cancels the build still running for the old commit,
-# and closing the PR cancels a build so the teardown runs right away.
 concurrency:
   group: preview-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -19,6 +13,7 @@ env:
   HOST: pr-${{ github.event.pull_request.number }}.${{ vars.PREVIEW_DOMAIN }}
   COMPOSE_FILES: -f docker-compose.yml -f docker-compose.seed.yml -f docker-compose.preview.yml
   SITES_DIR: /opt/previews/caddy/sites
+  MAX_PREVIEWS: 2
 
 jobs:
   deploy:
@@ -29,9 +24,48 @@ jobs:
       contents: read
       pull-requests: write
     steps:
+      - name: Check that a preview slot is free
+        id: capacity
+        run: |
+          # Other PRs whose frontend is running right now. A new push to this PR reuses its own slot.
+          others=$(docker ps --filter "label=com.docker.compose.service=frontend" \
+            --format '{{.Label "com.docker.compose.project"}}' | grep '^pr-' | grep -vx "$PROJECT" | sort -u || true)
+          count=$(printf '%s' "$others" | grep -c . || true)
+          echo "running=$(echo $others | tr ' ' ',')" >> "$GITHUB_OUTPUT"
+          if [ "$count" -ge "$MAX_PREVIEWS" ]; then
+            echo "full=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Preview skipped: $count previews already running ($others)."
+          else
+            echo "full=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Say the preview was skipped
+        if: steps.capacity.outputs.full == 'true'
+        uses: actions/github-script@v7
+        env:
+          RUNNING: ${{ steps.capacity.outputs.running }}
+        with:
+          script: |
+            const marker = '<!-- mcbh-preview -->';
+            const pr = context.payload.pull_request.number;
+            const list = process.env.RUNNING.split(',').filter(Boolean).map(p => `#${p.replace('pr-', '')}`).join(', ');
+            const body = `${marker}\n### Preview environment\n\n` +
+              `Skipped: ${process.env.MAX_PREVIEWS} previews are already running (${list}). ` +
+              `Close or merge one of them, then push again or click **Re-run jobs** on this run.`;
+            const { data: comments } = await github.rest.issues.listComments({
+              ...context.repo, issue_number: pr, per_page: 100 });
+            const old = comments.find(c => c.body?.includes(marker));
+            if (old) {
+              await github.rest.issues.updateComment({ ...context.repo, comment_id: old.id, body });
+            } else {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: pr, body });
+            }
+
       - uses: actions/checkout@v4
+        if: steps.capacity.outputs.full != 'true'
 
       - name: Write the .env file from the repository secrets
+        if: steps.capacity.outputs.full != 'true'
         run: |
           cat > .env <<'EOF_ENV'
           SECURITY_ENABLED=true
@@ -48,17 +82,21 @@ jobs:
           echo "PREVIEW_HOST=$HOST" >> .env
 
       - name: Build the images (3 at a time, so the VM keeps enough memory)
+        if: steps.capacity.outputs.full != 'true'
         run: docker compose --parallel 3 $COMPOSE_FILES -p $PROJECT build
 
       - name: Start the stack (waits until every service is healthy)
+        if: steps.capacity.outputs.full != 'true'
         run: docker compose $COMPOSE_FILES -p $PROJECT up -d --no-build --wait --wait-timeout 900 --remove-orphans
 
       - name: Point Caddy at this PR's frontend
+        if: steps.capacity.outputs.full != 'true'
         run: |
           printf '%s {\n\treverse_proxy %s-frontend-1:80\n}\n' "$HOST" "$PROJECT" > "$SITES_DIR/$PROJECT.caddy"
           docker exec caddy caddy reload --config /etc/caddy/Caddyfile
 
       - name: Post or update the preview comment
+        if: steps.capacity.outputs.full != 'true'
         uses: actions/github-script@v7
         with:
           script: |
@@ -87,6 +125,7 @@ jobs:
         run: |
           rm -f .env
           docker image prune -f
+          docker builder prune -f --filter until=72h
 
   teardown:
     if: github.event.action == 'closed'

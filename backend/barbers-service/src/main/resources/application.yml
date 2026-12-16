@@ -26,6 +26,7 @@ spring:
     default-schema: barbers
     validate-migration-naming: true
     ignore-migration-patterns: "*:missing"
+
   security:
     oauth2:
       resourceserver:
@@ -35,7 +36,6 @@ spring:
 
   messages:
     fallback-to-system-locale: false
-
 logging:
   level:
     com.mancave.barberhub: DEBUG

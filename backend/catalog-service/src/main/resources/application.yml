@@ -21,6 +21,7 @@ spring:
     schemas: catalog
     default-schema: catalog
     ignore-migration-patterns: "*:missing"
+
   messages:
     fallback-to-system-locale: false
 
