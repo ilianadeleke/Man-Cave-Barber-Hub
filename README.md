@@ -2,6 +2,8 @@
 
 #  Man Cave Barber Hub (MCBH)
 
+**Live demo (latest main):** https://demo.mcbh-previews.duckdns.org (log in with a test account)
+
 **Book a haircut, run the shop, reward loyal clients: one web app for customers, barbers and the shop owner.**
 
 ![Angular](https://img.shields.io/badge/Angular-DD0031?logo=angular&logoColor=white)
