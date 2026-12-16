@@ -1,19 +1,42 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import {
+  Component,
+  Injector,
+  OnInit,
+  afterNextRender,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import { EmployeeForm } from '../employee-form/employee-form';
 import { EmployeeApiClient } from '../services/employee-api-client';
 import { BarberResponseDTO } from '../models/barber-response.dto';
 
 import { TranslatePipe } from '@ngx-translate/core';
+import { Card } from '../../../shared/components/card/card';
+import { EmptyState } from '../../../shared/components/empty-state/empty-state';
+import { LoadingState } from '../../../shared/components/loading-state/loading-state';
+import { SectionHeading } from '../../../shared/components/section-heading/section-heading';
 
 @Component({
   selector: 'app-employee-management',
-  imports: [EmployeeForm, TranslatePipe],
+  imports: [EmployeeForm, TranslatePipe, Card, EmptyState, LoadingState, SectionHeading],
   templateUrl: './employee-management.html',
   styleUrl: './employee-management.css',
 })
 export class EmployeeManagement implements OnInit {
   private readonly api = inject(EmployeeApiClient);
+  private readonly injector = inject(Injector);
+  private readonly editForm = viewChild<EmployeeForm>('editForm');
+  private previewVersion = 0;
+
+  readonly editing = signal<BarberResponseDTO | null>(null);
+  readonly removing = signal<BarberResponseDTO | null>(null);
+  readonly updateNotice = signal<string | null>(null);
+  readonly upcoming = signal<number | null>(null);
+  readonly previewLoading = signal(false);
+  readonly deactivateError = signal(false);
+  readonly deactivating = signal(false);
 
   readonly employees = signal<BarberResponseDTO[]>([]);
   readonly showForm = signal(false);
@@ -45,11 +68,103 @@ export class EmployeeManagement implements OnInit {
 
   openForm(): void {
     this.success.set(false);
+    this.updateNotice.set(null);
     this.showForm.set(true);
   }
 
   closeForm(): void {
     this.showForm.set(false);
+  }
+
+  openEdit(employee: BarberResponseDTO, dialog: HTMLDialogElement): void {
+    this.clearNotices();
+    this.editing.set(employee);
+    afterNextRender(() => dialog.showModal(), { injector: this.injector });
+  }
+
+  closeEdit(dialog: HTMLDialogElement, event?: Event): void {
+    event?.preventDefault();
+    if (this.editForm()?.submitting()) return;
+    dialog.close();
+    this.editing.set(null);
+  }
+
+  onEmployeeUpdated(employee: BarberResponseDTO, dialog: HTMLDialogElement): void {
+    this.replaceEmployee(employee);
+    this.closeEdit(dialog);
+    this.updateNotice.set('employees.updated');
+  }
+
+  openDeactivate(employee: BarberResponseDTO, dialog: HTMLDialogElement): void {
+    this.clearNotices();
+    this.removing.set(employee);
+    this.deactivateError.set(false);
+    this.previewDeactivation();
+    afterNextRender(() => dialog.showModal(), { injector: this.injector });
+  }
+
+  previewDeactivation(): void {
+    const employee = this.removing();
+    if (!employee) return;
+    const version = ++this.previewVersion;
+    this.upcoming.set(null);
+    this.previewLoading.set(true);
+    this.deactivateError.set(false);
+    this.api.previewDeactivation(employee.barberId).subscribe({
+      next: (preview) => {
+        if (version !== this.previewVersion) return;
+        this.upcoming.set(preview.upcomingAppointments);
+        this.previewLoading.set(false);
+      },
+      error: () => {
+        if (version !== this.previewVersion) return;
+        this.previewLoading.set(false);
+        this.deactivateError.set(true);
+      },
+    });
+  }
+
+  closeDeactivate(dialog: HTMLDialogElement, event?: Event): void {
+    event?.preventDefault();
+    if (this.deactivating()) return;
+    this.previewVersion++;
+    dialog.close();
+    this.removing.set(null);
+  }
+
+  confirmDeactivate(dialog: HTMLDialogElement): void {
+    const employee = this.removing();
+    const count = this.upcoming();
+    if (!employee || count === null || this.deactivating()) return;
+    this.deactivating.set(true);
+    this.deactivateError.set(false);
+    this.api.deactivateBarber(employee.barberId, count > 0).subscribe({
+      next: (updated) => {
+        this.deactivating.set(false);
+        this.replaceEmployee(updated);
+        this.closeDeactivate(dialog);
+        this.updateNotice.set('employees.deactivated');
+      },
+      error: (response) => {
+        this.deactivating.set(false);
+        if (response.status === 409) {
+          this.previewDeactivation();
+        } else {
+          this.deactivateError.set(true);
+        }
+      },
+    });
+  }
+
+  private replaceEmployee(employee: BarberResponseDTO): void {
+    this.employees.update((employees) =>
+      employees.map((item) => (item.barberId === employee.barberId ? employee : item)),
+    );
+  }
+
+  private clearNotices(): void {
+    this.success.set(false);
+    this.updateNotice.set(null);
   }
 
   onEmployeeAdded(employee: BarberResponseDTO): void {

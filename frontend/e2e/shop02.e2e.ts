@@ -48,4 +48,3 @@ test('customer can select an active barber without private employee data', async
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page).toHaveURL(/barberId=test-barber/);
 });
-

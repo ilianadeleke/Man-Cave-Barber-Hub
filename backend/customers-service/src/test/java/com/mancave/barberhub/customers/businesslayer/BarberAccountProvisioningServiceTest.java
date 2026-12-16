@@ -12,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.UUID;
+import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.*;
@@ -32,6 +33,20 @@ class BarberAccountProvisioningServiceTest {
 
     private BarberAccountProvisioningService.Result provision() {
         return service().provision(barberId, "Alex@Example.com", "Alex", "Martin", LanguageEnum.EN);
+    }
+
+    @Test void resolvesOnlyActiveBarberAccountsByAuth0Id() {
+        UserAccount barber = UserAccount.createBarberAccount(auth0Id, email, barberId);
+        when(repository.findByAuth0UserId(auth0Id)).thenReturn(Optional.of(barber));
+        assertThat(service().findLinkedBarberId(auth0Id)).contains(barberId);
+        barber.deactivate();
+        assertThat(service().findLinkedBarberId(auth0Id)).isEmpty();
+        when(repository.findByAuth0UserId(auth0Id)).thenReturn(Optional.of(
+                UserAccount.createCustomerAccount(auth0Id, email, barberId)));
+        assertThat(service().findLinkedBarberId(auth0Id)).isEmpty();
+        when(repository.findByAuth0UserId(auth0Id)).thenReturn(Optional.empty());
+        assertThat(service().findLinkedBarberId(auth0Id)).isEmpty();
+        verifyNoInteractions(auth0, writer);
     }
 
     @Test void createsRoleThenPersistsThenRequestsInvitation() {

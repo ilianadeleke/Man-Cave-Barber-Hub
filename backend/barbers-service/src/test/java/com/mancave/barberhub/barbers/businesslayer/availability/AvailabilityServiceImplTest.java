@@ -1,15 +1,13 @@
 package com.mancave.barberhub.barbers.businesslayer.availability;
 
 import com.mancave.barberhub.barbers.dataaccesslayer.Barber;
-import com.mancave.barberhub.barbers.dataaccesslayer.BarberContactInfo;
 import com.mancave.barberhub.barbers.dataaccesslayer.BarberIdentifier;
 import com.mancave.barberhub.barbers.dataaccesslayer.BarberRepository;
-import com.mancave.barberhub.barbers.dataaccesslayer.BarberStatusEnum;
-import com.mancave.barberhub.barbers.dataaccesslayer.CommissionRate;
 import com.mancave.barberhub.barbers.dataaccesslayer.availability.TimeOff;
 import com.mancave.barberhub.barbers.dataaccesslayer.availability.TimeOffRepository;
 import com.mancave.barberhub.barbers.dataaccesslayer.availability.WorkingDay;
 import com.mancave.barberhub.barbers.dataaccesslayer.availability.WorkingDayRepository;
+import com.mancave.barberhub.barbers.domainclientlayer.EmployeeDependenciesClient;
 import com.mancave.barberhub.barbers.domainclientlayer.ShopHoursClient;
 import com.mancave.barberhub.barbers.domainclientlayer.ShopHoursClient.ShopDay;
 import com.mancave.barberhub.barbers.presentationlayer.availability.AvailabilityResponseDTO;
@@ -33,14 +31,12 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -76,12 +72,16 @@ class AvailabilityServiceImplTest {
     @Mock
     private AppointmentConflictChecker conflictChecker;
 
+    @Mock
+    private EmployeeDependenciesClient employeeDependenciesClient;
+
     private AvailabilityServiceImpl service;
 
     @BeforeEach
     void setUp() {
         service = new AvailabilityServiceImpl(barberRepository, workingDayRepository, timeOffRepository,
-                shopHoursClient, conflictChecker, new TransactionTemplate(mock(PlatformTransactionManager.class)));
+                shopHoursClient, conflictChecker, new TransactionTemplate(mock(PlatformTransactionManager.class)),
+                employeeDependenciesClient);
         LocaleContextHolder.setLocale(Locale.ENGLISH);
     }
 
@@ -123,30 +123,48 @@ class AvailabilityServiceImplTest {
     }
 
     @Test
-    void findBarberIdByEmail_returnsTheLinkedBarber() {
-        Barber barber = new Barber("Marco", "Rossi", new BarberContactInfo("marco@example.com", "5145550100"),
-                new CommissionRate(new BigDecimal("60"), new BigDecimal("40")), BarberStatusEnum.ACTIVE,
-                null, null, Set.of());
-        when(barberRepository.findByContactInfo_EmailIgnoreCase("marco@example.com"))
-                .thenReturn(Optional.of(barber));
-
-        assertThat(service.findBarberIdByEmail(" marco@example.com ")).isEqualTo(barber.getBarberId());
+    void findBarberIdByAuth0UserId_returnsTheLinkedBarber() {
+        when(employeeDependenciesClient.findLinkedBarberId("auth0|marco")).thenReturn(Optional.of(BARBER_ID));
+        Barber barber = mock(Barber.class);
+        when(barber.isActive()).thenReturn(true);
+        when(barber.getBarberId()).thenReturn(BARBER_ID);
+        when(barberRepository.findById(new BarberIdentifier(BARBER_ID))).thenReturn(Optional.of(barber));
+        assertThat(service.findBarberIdByAuth0UserId("auth0|marco")).isEqualTo(BARBER_ID);
     }
 
     @Test
-    void findBarberIdByEmail_withoutProfile_isNotFound() {
-        when(barberRepository.findByContactInfo_EmailIgnoreCase("nobody@example.com")).thenReturn(Optional.empty());
+    void findBarberIdByAuth0UserId_withoutProfile_isNotFound() {
+        when(employeeDependenciesClient.findLinkedBarberId("auth0|unknown")).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> service.findBarberIdByAuth0UserId("auth0|unknown"))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessage("error.availability.profileNotFound");
+        verifyNoInteractions(barberRepository);
+    }
 
-        assertThatThrownBy(() -> service.findBarberIdByEmail("nobody@example.com"))
+    @Test
+    void findBarberIdByAuth0UserId_missingLinkedBarber_isNotFound() {
+        when(employeeDependenciesClient.findLinkedBarberId("auth0|marco")).thenReturn(Optional.of(BARBER_ID));
+        when(barberRepository.findById(new BarberIdentifier(BARBER_ID))).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> service.findBarberIdByAuth0UserId("auth0|marco"))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void findBarberIdByAuth0UserId_inactiveLinkedBarber_isNotFound() {
+        when(employeeDependenciesClient.findLinkedBarberId("auth0|marco")).thenReturn(Optional.of(BARBER_ID));
+        Barber barber = mock(Barber.class);
+        when(barber.isActive()).thenReturn(false);
+        when(barberRepository.findById(new BarberIdentifier(BARBER_ID))).thenReturn(Optional.of(barber));
+        assertThatThrownBy(() -> service.findBarberIdByAuth0UserId("auth0|marco"))
                 .isInstanceOf(NotFoundException.class)
                 .hasMessage("error.availability.profileNotFound");
     }
 
     @Test
-    void findBarberIdByEmail_withoutEmailClaim_isNotFound() {
-        assertThatThrownBy(() -> service.findBarberIdByEmail(null)).isInstanceOf(NotFoundException.class);
-        assertThatThrownBy(() -> service.findBarberIdByEmail("  ")).isInstanceOf(NotFoundException.class);
-        verifyNoInteractions(barberRepository);
+    void findBarberIdByAuth0UserId_withoutSubject_isNotFound() {
+        assertThatThrownBy(() -> service.findBarberIdByAuth0UserId(null)).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> service.findBarberIdByAuth0UserId("  ")).isInstanceOf(NotFoundException.class);
+        verifyNoInteractions(barberRepository, employeeDependenciesClient);
     }
 
     @Test

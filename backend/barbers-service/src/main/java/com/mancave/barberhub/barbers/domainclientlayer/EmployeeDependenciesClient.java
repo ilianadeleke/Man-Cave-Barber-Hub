@@ -13,6 +13,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestClientException;
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -71,6 +72,28 @@ public class EmployeeDependenciesClient {
             throw new EmployeeIntegrationException("error.employee.pending");
         }
     }
+
+    public Optional<UUID> findLinkedBarberId(String auth0UserId) {
+        if (key.isBlank()) throw new EmployeeIntegrationException("error.employee.unavailable");
+        try {
+            ProfileLink result = client.post().uri(accountsUrl + "/internal/barber-accounts/resolve")
+                    .header("X-Shop02-Key", key)
+                    .body(new ProfileLookup(auth0UserId))
+                    .retrieve().body(ProfileLink.class);
+            if (result == null || result.barberId() == null) {
+                throw new EmployeeIntegrationException("error.employee.unavailable");
+            }
+            return Optional.of(result.barberId());
+        } catch (RestClientResponseException ex) {
+            if (ex.getStatusCode().value() == 404) return Optional.empty();
+            throw new EmployeeIntegrationException("error.employee.unavailable");
+        } catch (RestClientException ex) {
+            throw new EmployeeIntegrationException("error.employee.unavailable");
+        }
+    }
+
+    public record ProfileLookup(String auth0UserId) { }
+    public record ProfileLink(UUID barberId) { }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record CatalogItem(UUID serviceId, boolean active) { }

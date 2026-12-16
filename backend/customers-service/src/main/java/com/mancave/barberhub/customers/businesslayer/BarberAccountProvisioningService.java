@@ -3,6 +3,7 @@ package com.mancave.barberhub.customers.businesslayer;
 import com.mancave.barberhub.customers.dataaccesslayer.LanguageEnum;
 import com.mancave.barberhub.customers.dataaccesslayer.UserAccount;
 import com.mancave.barberhub.customers.dataaccesslayer.UserAccountRepository;
+import com.mancave.barberhub.customers.dataaccesslayer.UserRoleEnum;
 import com.mancave.barberhub.customers.domainclientlayer.Auth0ManagementClient;
 import com.mancave.barberhub.customers.domainclientlayer.Auth0NewUser;
 import com.mancave.barberhub.customers.utils.exceptions.ConflictException;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Account-side provisioning only. A secured cross-service caller must supply an existing barber ID. */
@@ -70,6 +72,12 @@ public class BarberAccountProvisioningService {
             log.warn("Password-setup email request failed for barber account {}", account.getUserId());
             return new Result(account.getUserId(), false);
         }
+    }
+
+    public Optional<UUID> findLinkedBarberId(String auth0UserId) {
+        return repository.findByAuth0UserId(auth0UserId)
+                .filter(account -> account.isActive() && account.getRole() == UserRoleEnum.BARBER)
+                .map(UserAccount::getLinkedProfileId);
     }
 
     public record Result(UUID accountId, boolean invitationRequested) { }

@@ -1,5 +1,7 @@
 <section class="employee-form">
-  <h2>{{ 'employees.addEmployee' | translate }}</h2>
+  <h2 id="employee-form-title" class="text-h2">
+    {{ (employee() ? 'employees.editEmployee' : 'employees.addEmployee') | translate }}
+  </h2>
 
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <p class="hint">{{ 'validation.requiredLegend' | translate }}</p>
@@ -37,15 +39,20 @@
 
       <div class="field">
         <label for="role">{{ 'employees.role' | translate }}</label>
-        <select id="role" disabled>
+        <select id="role" class="input" disabled>
           <option>{{ 'employees.barber' | translate }}</option>
         </select>
       </div>
 
       <div class="field">
         <label for="status">{{ 'employees.status' | translate }}</label>
-        <select id="status" disabled>
-          <option>{{ 'employees.active' | translate }}</option>
+        <select id="status" class="input" disabled>
+          <option>
+            {{
+              (employee()?.barberStatus === 'INACTIVE' ? 'employees.inactive' : 'employees.active')
+                | translate
+            }}
+          </option>
         </select>
       </div>
 
@@ -109,9 +116,15 @@
           <input
             type="checkbox"
             [checked]="form.controls.serviceIds.value.includes(service.serviceId)"
+            [disabled]="
+              !service.active && !form.controls.serviceIds.value.includes(service.serviceId)
+            "
             (change)="toggleService(service.serviceId, $event)"
           />
           {{ service.name }}
+          @if (!service.active) {
+            ({{ 'employees.unavailableService' | translate }})
+          }
         </label>
       }
       @if (servicesError; as error) {
@@ -121,9 +134,15 @@
       }
     </fieldset>
 
+    @if (hasUnavailableServices) {
+      <p class="error" role="alert">{{ 'employees.removeUnavailableServices' | translate }}</p>
+    }
     <div class="invitation">
-      {{ 'employees.invitation' | translate }}
+      {{ (employee() ? 'employees.commissionHistory' : 'employees.invitation') | translate }}
     </div>
+    @if (employee()) {
+      <p class="hint">{{ 'employees.contactEmailHint' | translate }}</p>
+    }
 
     @if (error()) {
       <p class="error" role="alert">
@@ -132,12 +151,34 @@
     }
 
     <div class="actions">
-      <button type="button" class="cancel" [disabled]="submitting()" (click)="cancelled.emit()">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="submitting()"
+        (click)="cancelled.emit()"
+      >
         {{ 'employees.cancel' | translate }}
       </button>
 
-      <button type="submit" class="primary" [disabled]="submitting() || needsReview()">
-        {{ (submitting() ? 'employees.saving' : 'employees.save') | translate }}
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="
+          submitting() ||
+          needsReview() ||
+          catalogLoading() ||
+          catalogError() ||
+          hasUnavailableServices
+        "
+      >
+        {{
+          (submitting()
+            ? 'employees.saving'
+            : employee()
+              ? 'employees.saveChanges'
+              : 'employees.save'
+          ) | translate
+        }}
       </button>
     </div>
   </form>

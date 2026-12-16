@@ -1,7 +1,6 @@
 package com.mancave.barberhub.barbers.presentationlayer.availability;
 
 import com.mancave.barberhub.barbers.businesslayer.availability.AvailabilityService;
-import com.mancave.barberhub.barbers.config.SecurityConfig;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -112,6 +111,6 @@ public class AvailabilityController {
     }
 
     private UUID me(Jwt jwt) {
-        return availabilityService.findBarberIdByEmail(jwt.getClaimAsString(SecurityConfig.EMAIL_CLAIM));
+        return availabilityService.findBarberIdByAuth0UserId(jwt.getSubject());
     }
 }

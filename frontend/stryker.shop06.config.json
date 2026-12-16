@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "mutate": [
+    "src/app/features/employees/employee-form/employee-form.ts",
+    "src/app/features/employees/employee-management/employee-management.ts",
+    "src/app/features/employees/services/employee-api-client.ts"
+  ],
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "npm test -- --watch=false --include=\"src/app/features/employees/**/*.spec.ts\""
+  },
+  "coverageAnalysis": "off",
+  "concurrency": 2,
+  "reporters": [
+    "html",
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "htmlReporter": {
+    "fileName": "reports/mutation/shop06.html"
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/shop06.json"
+  },
+  "thresholds": {
+    "high": 80,
+    "low": 60,
+    "break": 0
+  }
+}
