@@ -42,6 +42,7 @@ export function fieldError(
   if (errors['required']) return { key: 'validation.required' };
   if (errors['email']) return { key: 'validation.email' };
   if (errors['phone']) return { key: 'validation.phone' };
+  if (errors['password']) return { key: 'validation.password' };
   if (errors['minlength']) {
     return { key: 'validation.minLength', params: { min: errors['minlength'].requiredLength } };
   }

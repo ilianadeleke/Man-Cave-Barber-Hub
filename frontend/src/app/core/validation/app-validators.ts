@@ -3,6 +3,7 @@ import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 // Shared form rules (SEC-01).
 // Each rule has the same twin on the backend, so a request that skips the form is refused with the same message (see docs/form-validation.md):
 
+export const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).*$/;
 export const EMAIL_PATTERN = /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
 
 const PHONE_CHARACTERS = /^\+?[0-9 ().-]{7,20}$/;
@@ -64,6 +65,12 @@ export class AppValidators {
     const value = control.value;
     if (isEmpty(value)) return null;
     return EMAIL_PATTERN.test(String(value).trim()) ? null : { email: true };
+  }
+
+  static password(control: AbstractControl): ValidationErrors | null {
+    const value = control.value;
+    if (isEmpty(value)) return null;
+    return PASSWORD_PATTERN.test(String(value)) ? null : { password: true };
   }
 
   // A phone number the backend can save in E.164: refuses "----------" or letters.

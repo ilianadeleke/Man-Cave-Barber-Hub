@@ -105,6 +105,15 @@ describe('SignupPage', () => {
     );
   });
 
+  it('refuses a password without a capital letter and a number, like the Auth0 policy', async () => {
+    await submit({ ...validForm, password: 'lowercase-only' });
+
+    expect(accountService.signUp).not.toHaveBeenCalled();
+    expect(page.querySelector('#signup-password-error')!.textContent).toContain(
+      'validation.password',
+    );
+  });
+
   it('shows the backend message under the password when Auth0 refuses it', async () => {
     accountService.signUp.mockReturnValue(
       httpError(422, { password: 'Ce mot de passe est trop faible.' }),

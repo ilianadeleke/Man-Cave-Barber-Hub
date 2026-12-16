@@ -10,6 +10,7 @@
     "admin": "Tableau de bord administrateur",
     "signup": "Créer un compte",
     "completeProfile": "Compléter votre profil",
+    "forgotPassword": "Réinitialiser votre mot de passe",
     "verifyEmail": "Vérifier votre courriel",
     "customerDashboard": "Tableau de bord client",
     "barberDashboard": "Tableau de bord barbier",
@@ -181,6 +182,7 @@
         "other": "Autre"
       },
       "edit": "Modifier",
+      "password": "8 caractères ou plus, une minuscule, une majuscule et un chiffre",
       "editLabel": "Modifier {{name}}",
       "delete": "Supprimer",
       "deleteLabel": "Supprimer {{name}}",
@@ -237,10 +239,12 @@
   },
   "validation": {
     "required": "Ce champ est obligatoire.",
+    "expiresText": "Rien reçu? Vérifiez vos courriels indésirables, ou demandez un nouveau lien depuis la page de connexion.",
     "email": "Entrez une adresse courriel valide.",
     "minLength": "Entrez au moins {{min}} caractères.",
     "maxLength": "Entrez au plus {{max}} caractères.",
     "phone": "Entrez un numéro de téléphone valide, par exemple 514-555-0123.",
+    "password": "Utilisez au moins une lettre minuscule, une lettre majuscule et un chiffre.",
     "invalid": "Cette valeur n'est pas valide.",
     "positive": "Entrez un nombre plus grand que 0.",
     "wholeNumber": "Entrez un nombre entier.",
@@ -271,7 +275,7 @@
       "lastName": "Martin",
       "email": "alex.martin@email.com",
       "phone": "514-555-0123",
-      "password": "Au moins 8 caractères"
+      "password": "8 caractères ou plus, une majuscule et un chiffre"
     },
     "signup": {
       "title": "Créez votre compte",
@@ -317,7 +321,19 @@
       "submit": "Se connecter avec un courriel",
       "failed": "La connexion a échoué. Veuillez réessayer.",
       "noAccount": "Nouveau client?",
-      "signup": "Créer un compte"
+      "signup": "Créer un compte",
+      "forgotPassword": "Mot de passe oublié?"
+    },
+    "forgotPassword": {
+      "title": "Réinitialiser votre mot de passe",
+      "subtitle": "Entrez le courriel de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+      "submit": "Envoyer le lien",
+      "submitting": "Envoi…",
+      "sentTitle": "Vérifiez votre boîte de réception",
+      "sentText": "Si un compte utilise {{email}}, vous recevrez un courriel avec un lien pour choisir un nouveau mot de passe.",
+      "expiresTitle": "Le lien est valide pendant 1 heure",
+      "expiresText": "Rien reçu? Vérifiez vos courriels indésirables, ou envoyez un nouveau lien depuis cette page.",
+      "backToLogin": "Retour à la connexion"
     }
   },
   "errors": {

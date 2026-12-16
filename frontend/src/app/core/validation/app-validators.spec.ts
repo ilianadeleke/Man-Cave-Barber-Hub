@@ -24,6 +24,16 @@ describe('AppValidators', () => {
     expect(errorsOf(AppValidators.email, '')).toBeNull();
   });
 
+  it('password needs a lower-case letter, a capital letter and a number, like Auth0 Fair', () => {
+    for (const value of ['S3cure-pass!', 'Aa9aaaaa', 'abcDEF12']) {
+      expect(errorsOf(AppValidators.password, value)).toBeNull();
+    }
+    for (const value of ['alllower1', 'ALLUPPER1', 'NoNumbers', '12345678']) {
+      expect(errorsOf(AppValidators.password, value)).toEqual({ password: true });
+    }
+    expect(errorsOf(AppValidators.password, '')).toBeNull();
+  });
+
   it('phone accepts the usual ways to write a number and refuses the rest', () => {
     for (const value of ['514-555-0123', '(514) 555-0123', '+1 514 555 0123', '5145550123']) {
       expect(errorsOf(AppValidators.phone, value)).toBeNull();
