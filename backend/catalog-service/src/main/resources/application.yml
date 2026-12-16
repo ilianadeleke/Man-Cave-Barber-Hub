@@ -20,8 +20,10 @@ spring:
   flyway:
     schemas: catalog
     default-schema: catalog
+    ignore-migration-patterns: "repeatable:missing"
   messages:
     fallback-to-system-locale: false
+
 
 logging:
   level:

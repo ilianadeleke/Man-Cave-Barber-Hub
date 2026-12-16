@@ -25,6 +25,7 @@ spring:
     schemas: barbers
     default-schema: barbers
     validate-migration-naming: true
+    ignore-migration-patterns: "repeatable:missing"
 
   security:
     oauth2:
