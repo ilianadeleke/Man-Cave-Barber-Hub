@@ -40,7 +40,7 @@ describe('BarberCard', () => {
   it('shows initials when there is no photo', async () => {
     await render(sam);
     expect(el.querySelector('img')).toBeNull();
-    expect(el.querySelector('.placeholder')?.textContent?.trim()).toBe('SF');
+    expect(el.querySelector('.placeholder')?.textContent.trim()).toBe('SF');
   });
 
   it('shows the photo with the name as alt text', async () => {

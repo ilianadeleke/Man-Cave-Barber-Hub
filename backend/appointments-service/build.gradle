@@ -57,12 +57,15 @@ pitest {
     junit5PluginVersion = '1.2.2'
 
     targetClasses = [
-            'com.mancave.barberhub.appointments.businesslayer.shophours.*'
+            'com.mancave.barberhub.appointments.businesslayer.shophours.*',
+            'com.mancave.barberhub.appointments.businesslayer.slots.*'
     ]
 
     targetTests = [
             'com.mancave.barberhub.appointments.presentationlayer.shophours.*',
-            'com.mancave.barberhub.appointments.businesslayer.shophours.*'
+            'com.mancave.barberhub.appointments.businesslayer.shophours.*',
+            'com.mancave.barberhub.appointments.presentationlayer.slots.*',
+            'com.mancave.barberhub.appointments.businesslayer.slots.*'
     ]
 
     threads = 2

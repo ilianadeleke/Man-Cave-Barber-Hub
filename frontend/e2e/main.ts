@@ -50,6 +50,9 @@ const mockHttp: HttpInterceptorFn = (request, next) => {
     (url.pathname.startsWith('/api/v1/shop-hours/closed-dates/') && request.method === 'DELETE')
   )) return next(request);
   if (url.origin === location.origin && url.pathname.startsWith('/api/v1/barbers/me/')) return next(request);
+  if (url.origin === location.origin && url.pathname === '/api/v1/appointments/slots' && request.method === 'GET') {
+    return next(request);
+  }
   if (url.origin === location.origin && url.pathname.startsWith('/i18n/') && request.method === 'GET') {
     return next(request);
   }

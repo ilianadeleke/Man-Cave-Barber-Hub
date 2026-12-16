@@ -719,6 +719,19 @@
     "noBarberForService": "Aucun barbier n'offre ce service pour le moment.",
     "noService": "Choisissez d'abord un service",
     "pickService": "Voir les services",
-    "continue": "Continuer"
+    "continue": "Continuer",
+    "chooseTime": "Choisissez une date et une heure",
+    "barberSummary": "Barbier : {{name}}",
+    "changeBarber": "Changer de barbier",
+    "date": "Date",
+    "previousDay": "Jour précédent",
+    "nextDay": "Jour suivant",
+    "freeTimes": "Heures libres le {{date}}",
+    "noSlots": "Aucune heure libre le {{date}}",
+    "noSlotsHint": "Choisissez une autre date.",
+    "slotsError": "Nous n’avons pas pu charger les heures libres. Veuillez réessayer.",
+    "retry": "Réessayer",
+    "slotWith": "{{time}} avec {{barber}}",
+    "summary": "{{service}} avec {{barber}} le {{date}} à {{time}} ({{minutes}} min)"
   }
 }
