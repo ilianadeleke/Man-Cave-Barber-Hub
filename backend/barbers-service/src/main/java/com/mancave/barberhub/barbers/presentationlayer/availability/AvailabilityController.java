@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.core.Authentication;
+import com.mancave.barberhub.barbers.utils.exceptions.ForbiddenException;
 
 import java.util.UUID;
 
@@ -28,9 +29,14 @@ public class AvailabilityController {
     private final AvailabilityService availabilityService;
 
     @GetMapping("/{barberId}/availability")
-    public AvailabilityResponseDTO getAvailability(@PathVariable UUID barberId, Authentication authentication) {
+    public AvailabilityResponseDTO getAvailability(@PathVariable UUID barberId, Authentication authentication,
+                                                   @AuthenticationPrincipal Jwt jwt) {
+        boolean admin = hasRole(authentication, "ROLE_ADMIN");
+        if (!admin && !hasRole(authentication, "ROLE_CUSTOMER") && !barberId.equals(me(jwt))) {
+            throw new ForbiddenException("error.availability.otherBarber");
+        }
         AvailabilityResponseDTO availability = availabilityService.getAvailability(barberId);
-        return isAdmin(authentication) ? availability : availability.withoutReasons();
+        return admin ? availability : availability.withoutReasons();
     }
 
     @GetMapping("/me/availability")
@@ -100,9 +106,9 @@ public class AvailabilityController {
         availabilityService.removeTimeOff(barberId, timeOffId);
     }
 
-    private static boolean isAdmin(Authentication authentication) {
+    private static boolean hasRole(Authentication authentication, String role) {
         return authentication.getAuthorities().stream()
-                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+                .anyMatch(authority -> role.equals(authority.getAuthority()));
     }
 
     private UUID me(Jwt jwt) {

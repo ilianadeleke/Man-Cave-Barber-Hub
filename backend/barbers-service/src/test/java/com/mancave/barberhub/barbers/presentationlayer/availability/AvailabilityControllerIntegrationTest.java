@@ -286,15 +286,69 @@ class AvailabilityControllerIntegrationTest {
     }
 
     @Test
-    void timeOffReason_isHiddenFromCustomersAndOtherBarbers() throws Exception {
+    void timeOffReason_isHiddenFromCustomers() throws Exception {
         addTimeOffAsMarco();
 
-        for (JwtRequestPostProcessor caller : List.of(as("CUSTOMER", "client@example.com"), barberLeo())) {
-            mockMvc.perform(get(BASE_URL + "/" + marco.getBarberId() + "/availability").with(caller))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.timeOff[0].fullDay").value(true))
-                    .andExpect(jsonPath("$.timeOff[0].reason").doesNotExist());
-        }
+        mockMvc.perform(get(BASE_URL + "/" + marco.getBarberId() + "/availability")
+                        .with(as("CUSTOMER", "client@example.com")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.timeOff[0].fullDay").value(true))
+                .andExpect(jsonPath("$.timeOff[0].reason").doesNotExist());
+    }
+
+    @Test
+    void barber_cannotReadAnotherBarbersAvailabilityByChangingTheIdInTheUrl() throws Exception {
+        addTimeOffAsMarco();
+
+        mockMvc.perform(get(BASE_URL + "/" + marco.getBarberId() + "/availability").with(barberLeo()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("You can only see your own availability."))
+                .andExpect(jsonPath("$.timeOff").doesNotExist());
+    }
+
+    @Test
+    void barber_readingAnotherBarbersAvailability_messageIsInFrench() throws Exception {
+        mockMvc.perform(get(BASE_URL + "/" + marco.getBarberId() + "/availability").with(barberLeo())
+                        .header(HttpHeaders.ACCEPT_LANGUAGE, "fr"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("Vous pouvez seulement voir vos propres disponibilités."));
+    }
+
+    @Test
+    void barber_readsOwnAvailabilityById() throws Exception {
+        mockMvc.perform(get(BASE_URL + "/" + marco.getBarberId() + "/availability").with(barberMarco()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.barberId").value(marco.getBarberId().toString()));
+    }
+
+    @Test
+    void barberIdInTheBody_onlyChangesTheCallersOwnWeek() throws Exception {
+        String body = week("18:00").replaceFirst("\\{", "{\"barberId\": \"" + leo.getBarberId() + "\", ");
+
+        mockMvc.perform(put(BASE_URL + "/me/availability").with(barberMarco())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.barberId").value(marco.getBarberId().toString()));
+
+        mockMvc.perform(get(BASE_URL + "/me/availability").with(barberLeo()))
+                .andExpect(jsonPath("$.weeklyHours[0].working").value(false));
+    }
+
+    @Test
+    void barberIdInTheBody_onlyAddsTimeOffForTheCaller() throws Exception {
+        String body = timeOff(TODAY.plusDays(3), TODAY.plusDays(3))
+                .replaceFirst("\\{", "{\"barberId\": \"" + leo.getBarberId() + "\", ");
+
+        mockMvc.perform(post(BASE_URL + "/me/time-off").with(barberMarco())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get(BASE_URL + "/me/availability").with(barberLeo()))
+                .andExpect(jsonPath("$.timeOff.length()").value(0));
+        mockMvc.perform(get(BASE_URL + "/me/availability").with(barberMarco()))
+                .andExpect(jsonPath("$.timeOff.length()").value(1));
     }
 
     @Test

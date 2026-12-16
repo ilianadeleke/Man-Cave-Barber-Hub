@@ -122,6 +122,18 @@ curl -X POST http://localhost:8080/api/v1/customers/me \
 The `CUSTOMER` role and the email claims are added to the access token by the Auth0 Post-Login Action
 (MCBH-15).
 
+### Access rules (MCBH-27)
+
+The gateway refuses every path that has no role rule in `config/SecurityConfig.java` (401 without a token,
+403 with one), so a new endpoint needs its rule before it can be called. Public on purpose:
+`POST /api/v1/customers/signup`, `GET /api/v1/services`, `GET /api/v1/services/{id}`, `GET /api/v1/barbers/active`,
+`GET /api/v1/shop-hours`, plus `GET /api/v1/invoices/tax-rates`, `POST /api/v1/client-errors` and `/actuator/health`.
+None of them return contact or commission data.
+
+customers-service and barbers-service check the role again and always take the user from the token, never from
+an ID in the URL or the body: a customer only reaches their own data through `/me`, a barber only their own
+availability, and the admin reaches everyone's.
+
 ### Error reporting (MCBH-21)
 
 | Endpoint | Who | What it does |
@@ -136,6 +148,8 @@ The `CUSTOMER` role and the email claims are added to the access token by the Au
 | `GET /api/v1/customers/me` | `CUSTOMER` | the logged-in customer's profile (404 if a Google user hasn't completed it yet) |
 | `POST /api/v1/customers/me` | `CUSTOMER` | completes the profile of someone who signed up with Google |
 | `POST /api/v1/customers/me/verification-email` | `CUSTOMER` | resends the verification email |
+| `GET /api/v1/customers` | `ADMIN` | every customer profile, sorted by last name (MCBH-27) |
+| `GET /api/v1/customers/{customerId}` | `ADMIN` | one customer profile; customers use `/me` instead (MCBH-27) |
 | `POST /api/v1/appointments/holds`, `POST /api/v1/appointments` | `CUSTOMER` with a verified email | booking (blocked at the gateway until the email is verified) |
 
 Signup and resend call the Auth0 Management API, so customers-service needs `AUTH0_DOMAIN`,
@@ -179,8 +193,7 @@ The admin page is `/admin/services` in the frontend (Services and Pricing in the
 
 | Endpoint | Who | What it does |
 |---|---|---|
-| `GET /api/v1/barbers/{barberId}/availability` | any logged-in role | a barber's 7 weekly days and upcoming time off |
-| `GET`, `PUT /api/v1/barbers/me/availability` | `BARBER` | read or replace the logged-in barber's week (400 if outside the shop hours) |
+| `GET /api/v1/barbers/{barberId}/availability` | `CUSTOMER`, `ADMIN`, or the `BARBER` it belongs to | a barber's 7 weekly days and upcoming time off (another barber gets 403) || `GET`, `PUT /api/v1/barbers/me/availability` | `BARBER` | read or replace the logged-in barber's week (400 if outside the shop hours) |
 | `PUT /api/v1/barbers/{barberId}/availability` | `ADMIN` | replace any barber's week |
 | `POST /api/v1/barbers/me/time-off`, `DELETE /api/v1/barbers/me/time-off/{timeOffId}` | `BARBER` | add or remove the logged-in barber's time off |
 | `POST /api/v1/barbers/{barberId}/time-off`, `DELETE /api/v1/barbers/{barberId}/time-off/{timeOffId}` | `ADMIN` | add or remove any barber's time off |

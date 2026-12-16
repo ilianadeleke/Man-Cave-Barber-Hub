@@ -74,6 +74,12 @@ public class GlobalControllerExceptionHandler {
         return build(HttpStatus.NOT_FOUND, request, ex.getMessage(), null);
     }
 
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<HttpErrorInfo> handleForbidden(ForbiddenException ex, HttpServletRequest request) {
+        return build(HttpStatus.FORBIDDEN, request, ex.getMessage(), null);
+    }
+
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<HttpErrorInfo> handleNoResource(NoResourceFoundException ex, HttpServletRequest request) {
         log.debug("404 on {} {}: no such endpoint", request.getMethod(), request.getRequestURI());
