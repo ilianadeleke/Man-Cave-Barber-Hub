@@ -1,0 +1,56 @@
+<section
+  class="section dark"
+  [class.has-image]="media.media().barbers"
+  [style.background-image]="media.background(media.media().barbers)"
+  aria-labelledby="home-barbers-title"
+>
+  <div class="container">
+    <div class="head">
+      <div>
+        <h2 id="home-barbers-title" class="text-h1 title">
+          {{ 'home.barbers.title' | translate }}
+        </h2>
+        <p class="subtitle">{{ 'home.barbers.subtitle' | translate }}</p>
+      </div>
+      <a class="btn btn-secondary" routerLink="/barbers">{{ 'home.barbers.seeAll' | translate }}</a>
+    </div>
+
+    @if (loading()) {
+      <p class="status" role="status">{{ 'home.barbers.loading' | translate }}</p>
+    } @else if (failed()) {
+      <div class="status" role="status">
+        <p>{{ 'home.barbers.error' | translate }}</p>
+        <button type="button" class="btn btn-secondary" (click)="load()">
+          {{ 'home.retry' | translate }}
+        </button>
+      </div>
+    } @else if (barbers().length === 0) {
+      <p class="status">{{ 'home.barbers.empty' | translate }}</p>
+    } @else {
+      <ul class="plain-list grid">
+        @for (barber of barbers(); track barber.barberId) {
+          <li class="card">
+            <div class="avatar text-h2">
+              @if (barber.profilePhotoUrl) {
+                <img [src]="barber.profilePhotoUrl" alt="" loading="lazy" />
+              } @else {
+                <span aria-hidden="true">{{ initials(barber) }}</span>
+              }
+            </div>
+            <h3 class="text-h3 name">{{ barber.firstName }}</h3>
+            @if (barber.bio) {
+              <p class="text-small bio">{{ barber.bio }}</p>
+            }
+            @if (tags(barber).length > 0) {
+              <ul class="plain-list tags" [attr.aria-label]="'home.barbers.services' | translate">
+                @for (tag of tags(barber); track tag) {
+                  <li class="tag text-label">{{ tag }}</li>
+                }
+              </ul>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</section>

@@ -1,0 +1,7 @@
+.hero {
+  padding: calc(var(--space-48) * 2) 0;
+}
+
+.tagline {
+  margin: var(--space-24) 0 var(--space-32);
+}

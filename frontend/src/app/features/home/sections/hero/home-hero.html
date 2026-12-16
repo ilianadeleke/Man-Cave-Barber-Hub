@@ -1,0 +1,15 @@
+<section
+  class="section dark hero"
+  [class.has-image]="media.media().hero"
+  [style.background-image]="media.background(media.media().hero)"
+>
+  <div class="container">
+    <h1 class="text-display title">
+      {{ 'home.hero.titleLine1' | translate }}<br />{{ 'home.hero.titleLine2' | translate }}
+    </h1>
+    <p class="tagline">{{ 'home.hero.tagline' | translate }}</p>
+    @if (bookLink(); as link) {
+      <a class="btn btn-primary" [routerLink]="link">{{ 'home.bookNow' | translate }}</a>
+    }
+  </div>
+</section>
