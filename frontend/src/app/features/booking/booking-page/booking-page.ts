@@ -109,7 +109,7 @@ export class BookingPage implements OnInit {
     if (requested === NO_PREFERENCE || barbers.some((b) => b.barberId === requested))
       return requested;
     // Stale or invalid id (barber left, other service, typo): drop it from the URL too.
-    this.router.navigate([], {
+    void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { barberId: null },
       queryParamsHandling: 'merge',
@@ -127,7 +127,7 @@ export class BookingPage implements OnInit {
   }
 
   continue(): void {
-    this.router.navigate([], {
+    void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { barberId: this.selected() },
       queryParamsHandling: 'merge',
