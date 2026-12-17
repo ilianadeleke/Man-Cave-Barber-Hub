@@ -1,8 +1,10 @@
 import {
   Component,
+  ElementRef,
   Injector,
   OnInit,
   afterNextRender,
+  computed,
   inject,
   signal,
   viewChild,
@@ -22,7 +24,7 @@ import { SectionHeading } from '../../../shared/components/section-heading/secti
   selector: 'app-employee-management',
   imports: [EmployeeForm, TranslatePipe, Card, EmptyState, LoadingState, SectionHeading],
   templateUrl: './employee-management.html',
-  styleUrl: './employee-management.css',
+  styleUrls: ['../../admin/admin-table.css', '../../admin/admin.css', './employee-management.css'],
 })
 export class EmployeeManagement implements OnInit {
   private readonly api = inject(EmployeeApiClient);
@@ -38,7 +40,14 @@ export class EmployeeManagement implements OnInit {
   readonly deactivateError = signal(false);
   readonly deactivating = signal(false);
 
+  private readonly addDialog = viewChild<ElementRef<HTMLDialogElement>>('addDialog');
+  private readonly employeeForm = viewChild<EmployeeForm>('addForm');
+  private readonly addButton = viewChild<ElementRef<HTMLButtonElement>>('addButton');
+
   readonly employees = signal<BarberResponseDTO[]>([]);
+  readonly activeCount = computed(
+    () => this.employees().filter((employee) => employee.barberStatus === 'ACTIVE').length,
+  );
   readonly showForm = signal(false);
   readonly loading = signal(false);
   readonly error = signal(false);
@@ -67,13 +76,23 @@ export class EmployeeManagement implements OnInit {
   }
 
   openForm(): void {
-    this.success.set(false);
-    this.updateNotice.set(null);
+    this.clearNotices();
     this.showForm.set(true);
+    afterNextRender(
+      () => {
+        const dialog = this.addDialog()?.nativeElement;
+        if (this.showForm() && dialog && !dialog.open) dialog.showModal();
+      },
+      { injector: this.injector },
+    );
   }
 
-  closeForm(): void {
+  closeForm(event?: Event): void {
+    event?.preventDefault();
+    if (this.employeeForm()?.submitting()) return;
+    this.addDialog()?.nativeElement.close();
     this.showForm.set(false);
+    afterNextRender(() => this.addButton()?.nativeElement.focus(), { injector: this.injector });
   }
 
   openEdit(employee: BarberResponseDTO, dialog: HTMLDialogElement): void {
@@ -168,7 +187,7 @@ export class EmployeeManagement implements OnInit {
   }
 
   onEmployeeAdded(employee: BarberResponseDTO): void {
-    this.showForm.set(false);
+    this.closeForm();
     this.success.set(true);
     this.invitationRequested.set(employee.invitationRequested === true);
 

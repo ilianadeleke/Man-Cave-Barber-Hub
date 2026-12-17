@@ -155,6 +155,14 @@
     },
     "services": {
       "title": "Services et tarifs",
+      "search": "Rechercher un service…",
+      "noMatches": "Aucun service ne correspond à votre recherche.",
+      "filter": {
+        "label": "Filtrer par statut",
+        "all": "Tous ({{count}})",
+        "active": "Actifs ({{count}})",
+        "hidden": "Masqués ({{count}})"
+      },
       "countOne": "{{count}} service · prix avant taxes (TPS 5 % + TVQ 9,975 %)",
       "countOther": "{{count}} services · prix avant taxes (TPS 5 % + TVQ 9,975 %)",
       "add": "+ Ajouter un service",
@@ -190,6 +198,7 @@
         "addTitle": "Ajouter un service",
         "editTitle": "Modifier le service",
         "photo": "Photo",
+        "photoPlaceholder": "Le téléversement de photos de services n’est pas encore disponible.",
         "name": "Nom du service",
         "namePlaceholder": "ex. Dégradé à blanc",
         "description": "Description",
@@ -286,7 +295,6 @@
       "google": "Continuer avec Google",
       "haveAccount": "Vous avez déjà un compte?",
       "login": "Connectez-vous",
-      "barberNote": "Les comptes des barbiers sont créés par le propriétaire depuis le tableau de bord administrateur.",
       "emailTaken": "Un compte utilise déjà ce courriel.",
       "emailTakenLogin": "Connectez-vous plutôt",
       "phoneTaken": "Un compte utilise déjà ce numéro de téléphone.",
@@ -460,6 +468,12 @@
     "unavailableService": "Indisponible",
     "removeUnavailableServices": "Retirez les services indisponibles de la sélection avant d’enregistrer.",
     "title": "Gestion des employés",
+    "commissionSplit": "Répartition (barbier / salon)",
+    "summary": {
+      "total": "Barbiers",
+      "active": "Barbiers actifs",
+      "inactive": "Barbiers inactifs"
+    },
     "subtitle": "Gérez vos barbiers et vos employés.",
     "addEmployee": "Ajouter un barbier",
     "firstName": "Prénom",

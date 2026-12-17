@@ -66,6 +66,22 @@ describe('ManageServicesPage', () => {
     expect(rows()[1].textContent).toContain('admin.services.status.active');
   });
 
+  it('filters the displayed services by search and status without changing the catalog', async () => {
+    await load(of([haircut, colour]));
+    const component = fixture.componentInstance;
+    component.statusFilter.set('hidden');
+    await fixture.whenStable();
+    expect(rows().length).toBe(1);
+    expect(rows()[0].textContent).toContain('Colour treatment');
+    component.statusFilter.set('all');
+    component.search.set('HAIRCUT');
+    await fixture.whenStable();
+    expect(rows().length).toBe(1);
+    expect(rows()[0].textContent).toContain('Haircut');
+    expect(component.services().length).toBe(2);
+    expect(catalog.getAllServices).toHaveBeenCalledTimes(1);
+  });
+
   it('offers Delete only for active services', async () => {
     await load(of([haircut, colour]));
 

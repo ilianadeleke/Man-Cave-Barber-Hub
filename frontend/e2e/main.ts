@@ -31,7 +31,17 @@ registerLocaleData(localeFrCa);
 const requested = new URLSearchParams(location.search).get('testRole');
 const role: UserRole | null = USER_ROLES.find((r) => r === requested) ?? null;
 const mock = mockAuthorizationUser(role);
-if (role) mock.user$.next({ name: 'Alex (test)', email_verified: true, [ROLES_CLAIM]: [role] });
+const missingProfile =
+  role === 'CUSTOMER' && new URLSearchParams(location.search).get('testProfile') === 'missing';
+const profileEmail = 'long.customer.email.for.responsive.testing@example.com';
+if (role) {
+  mock.user$.next({
+    name: missingProfile ? profileEmail : 'Alex (test)',
+    ...(missingProfile ? { email: profileEmail } : {}),
+    email_verified: true,
+    [ROLES_CLAIM]: [role],
+  });
+}
 const mockAuth = {
   ...mock,
   loginWithRedirect: () => {
@@ -44,6 +54,14 @@ const mockAuth = {
 // SHOP-02 routes below are allowed only to the local server for Playwright interception.
 const mockHttp: HttpInterceptorFn = (request, next) => {
   const url = new URL(request.url, location.origin);
+  if (
+    missingProfile &&
+    url.origin === location.origin &&
+    url.pathname === '/api/v1/customers/me' &&
+    request.method === 'GET'
+  ) {
+    return throwError(() => new HttpErrorResponse({ status: 404 }));
+  }
   if (
     url.origin === location.origin &&
     url.pathname === '/api/v1/backups/latest' &&

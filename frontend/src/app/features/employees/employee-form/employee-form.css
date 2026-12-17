@@ -3,22 +3,32 @@
 }
 
 .employee-form {
-  background: var(--bg-surface);
-  padding: var(--space-24);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  max-width: 50rem;
-  margin: var(--space-24) auto;
+  padding: var(--space-32);
   color: var(--text-primary);
 }
 
-:host-context(dialog) .employee-form {
-  margin: 0;
-  border: 0;
+h2 {
+  margin: 0 0 var(--space-16);
 }
 
-h2 {
-  margin-top: 0;
+.photo-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  margin-bottom: var(--space-16);
+}
+
+.photo-row app-form-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.photo-placeholder {
+  flex: none;
+  width: var(--space-48);
+  height: var(--space-48);
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand-accent), var(--bg-header));
 }
 
 .form-grid {
@@ -38,13 +48,30 @@ h2 {
   grid-column: 1 / -1;
 }
 
-.field label {
+.field label,
+legend {
   font-size: var(--font-size-label);
   font-weight: 500;
 }
 
-.hint {
+select {
+  width: 100%;
+  padding: var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  font: inherit;
   font-size: var(--font-size-small);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+select:disabled {
+  background: var(--bg-page);
+  color: var(--text-secondary);
+}
+
+.hint {
+  font-size: var(--font-size-label);
   color: var(--text-secondary);
 }
 
@@ -54,11 +81,11 @@ h2 {
 }
 
 fieldset {
-  margin: var(--space-24) 0;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  padding: var(--space-16);
   min-width: 0;
+  margin: var(--space-16) 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: var(--space-12);
 }
 
 .service-option {
@@ -66,12 +93,18 @@ fieldset {
   align-items: center;
   gap: var(--space-8);
   overflow-wrap: anywhere;
+  padding: var(--space-4) 0;
+  font-size: var(--font-size-small);
+}
+
+.service-option input {
+  accent-color: var(--brand-accent);
 }
 
 .invitation {
-  background: var(--bg-muted);
-  padding: var(--space-16);
-  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--brand-accent) 14%, var(--bg-surface));
+  padding: var(--space-12);
+  border-radius: var(--radius-sm);
   font-size: var(--font-size-small);
 }
 
@@ -82,20 +115,20 @@ fieldset {
   margin-top: var(--space-24);
 }
 
+.error {
+  font-size: var(--font-size-small);
+}
+
 @media (max-width: 37.5rem) {
   .form-grid {
     grid-template-columns: 1fr;
   }
 
   .employee-form {
-    padding: var(--space-16);
+    padding: var(--space-24);
   }
 
   .actions {
-    flex-direction: column-reverse;
-  }
-
-  .actions button {
-    width: 100%;
+    flex-wrap: wrap;
   }
 }

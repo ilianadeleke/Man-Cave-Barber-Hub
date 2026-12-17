@@ -17,7 +17,10 @@
 
       <div class="field">
         <span class="label">{{ 'admin.services.form.photo' | translate }}</span>
-        <div class="thumb thumb-lg" aria-hidden="true"></div>
+        <div class="photo-row">
+          <div class="thumb thumb-lg" aria-hidden="true"></div>
+          <p class="photo-placeholder">{{ 'admin.services.form.photoPlaceholder' | translate }}</p>
+        </div>
       </div>
 
       <app-form-input
@@ -93,7 +96,7 @@
         </div>
       </div>
 
-      <div class="row">
+      <div class="row row-extra">
         <app-form-input
           formControlName="badge"
           label="admin.services.form.badge"

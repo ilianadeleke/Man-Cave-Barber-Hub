@@ -3,6 +3,7 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  computed,
   inject,
   signal,
   viewChild,
@@ -34,7 +35,7 @@ interface FormDialogState {
     LoadingState,
   ],
   selector: 'app-manage-services-page',
-  styleUrls: ['../admin.css', './manage-services-page.css'],
+  styleUrls: ['../admin.css', '../admin-table.css', './manage-services-page.css'],
   templateUrl: './manage-services-page.html',
 })
 export class ManageServicesPage {
@@ -44,6 +45,20 @@ export class ManageServicesPage {
   readonly categoryLabels = CATEGORY_LABELS;
 
   readonly services = signal<BarberService[]>([]);
+  readonly search = signal('');
+  readonly statusFilter = signal<'all' | 'active' | 'hidden'>('all');
+  readonly activeCount = computed(() => this.services().filter((service) => service.active).length);
+  readonly visibleServices = computed(() => {
+    const query = this.search().trim().toLocaleLowerCase();
+    const status = this.statusFilter();
+    return this.services().filter((service) => {
+      const matchesStatus = status === 'all' || service.active === (status === 'active');
+      return (
+        matchesStatus &&
+        `${service.name} ${service.description}`.toLocaleLowerCase().includes(query)
+      );
+    });
+  });
   readonly loading = signal(true);
   readonly loadError = signal<string | null>(null);
 

@@ -12,6 +12,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-24);
 }
 
 .brand {
@@ -34,6 +36,8 @@
 
 .links {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   gap: 62px;
 }
 
@@ -77,10 +81,39 @@
 .bottom {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-16);
   font-size: 14px;
   opacity: 0.6;
 }
 
 .bottom p {
   margin: 0;
+}
+
+@media (max-width: 64rem) {
+  .footer {
+    padding-inline: var(--space-32);
+  }
+
+  .links {
+    gap: var(--space-16) var(--space-24);
+  }
+}
+
+@media (max-width: 48rem) {
+  .footer {
+    padding: var(--space-32) var(--space-16);
+    gap: var(--space-24);
+  }
+
+  .top,
+  .bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .links {
+    width: 100%;
+  }
 }

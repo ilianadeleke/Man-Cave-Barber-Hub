@@ -59,9 +59,10 @@ describe('LoginPage', () => {
     );
   });
 
-  it('links to the sign-up page', async () => {
+  it('links to sign-up without displaying the internal role note', async () => {
     await create();
     expect(page.querySelector('a[href="/signup"]')).not.toBeNull();
+    expect(page.textContent).not.toContain('auth.login.roleNote');
   });
 
   it('links to the forgot password page', async () => {

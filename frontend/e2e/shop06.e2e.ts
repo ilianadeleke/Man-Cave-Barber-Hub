@@ -94,6 +94,8 @@ test('admin deactivates a barber without removing the staff record', async ({ pa
   await expect(page.getByText('Barber deactivated.')).toBeVisible();
   await expect(page.getByText('Inactive', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remove Marco Test' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Edit Marco Test' })).toBeVisible();
+  await expect(page.locator('.summary-value')).toHaveText(['1', '0', '1']);
   await page.reload();
   await expect(page.getByText('Inactive', { exact: true })).toBeVisible();
   await expect(page.getByText('marco@example.com')).toBeVisible();

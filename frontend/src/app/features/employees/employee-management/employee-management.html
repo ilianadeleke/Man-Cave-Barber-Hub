@@ -3,11 +3,16 @@
     [title]="'employees.title' | translate"
     [subtitle]="'employees.subtitle' | translate"
   >
-    @if (!showForm()) {
-      <button actions class="btn btn-primary" type="button" (click)="openForm()">
-        + {{ 'employees.addEmployee' | translate }}
-      </button>
-    }
+    <button
+      #addButton
+      actions
+      class="btn btn-primary add-button"
+      type="button"
+      [hidden]="showForm()"
+      (click)="openForm()"
+    >
+      + {{ 'employees.addEmployee' | translate }}
+    </button>
   </app-section-heading>
 
   @if (success()) {
@@ -20,55 +25,72 @@
     <p class="success" role="status">{{ notice | translate }}</p>
   }
 
-  @if (showForm()) {
-    <app-employee-form (cancelled)="closeForm()" (employeeAdded)="onEmployeeAdded($event)" />
+  @if (loading()) {
+    <app-loading-state [label]="'employees.loading' | translate" [count]="1" />
+  } @else if (error()) {
+    <p role="alert">{{ 'employees.error' | translate }}</p>
+  } @else if (employees().length === 0) {
+    <app-empty-state [title]="'employees.empty' | translate" />
   } @else {
-    @if (loading()) {
-      <app-loading-state [label]="'employees.loading' | translate" [count]="1" />
-    } @else if (error()) {
-      <p role="alert">{{ 'employees.error' | translate }}</p>
-    } @else if (employees().length === 0) {
-      <app-empty-state [title]="'employees.empty' | translate" />
-    } @else {
-      <app-card padding="none">
-        <div class="table-container">
-          <table>
-            <thead>
+    <div class="summary">
+      <app-card padding="md">
+        <p class="summary-label">{{ 'employees.summary.total' | translate }}</p>
+        <p class="text-h2 summary-value">{{ employees().length }}</p>
+      </app-card>
+      <app-card padding="md">
+        <p class="summary-label">{{ 'employees.summary.active' | translate }}</p>
+        <p class="text-h2 summary-value">{{ activeCount() }}</p>
+      </app-card>
+      <app-card padding="md">
+        <p class="summary-label">{{ 'employees.summary.inactive' | translate }}</p>
+        <p class="text-h2 summary-value">{{ employees().length - activeCount() }}</p>
+      </app-card>
+    </div>
+    <app-card padding="none">
+      <div class="table-scroll">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'employees.barber' | translate }}</th>
+              <th scope="col">{{ 'employees.phone' | translate }}</th>
+              <th scope="col">{{ 'employees.commissionSplit' | translate }}</th>
+              <th scope="col">{{ 'employees.status' | translate }}</th>
+              <th scope="col" class="actions">{{ 'employees.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (employee of employees(); track employee.barberId) {
               <tr>
-                <th>{{ 'employees.fullName' | translate }}</th>
-                <th>{{ 'employees.email' | translate }}</th>
-                <th>{{ 'employees.phone' | translate }}</th>
-                <th>{{ 'employees.barberPercentage' | translate }}</th>
-                <th>{{ 'employees.status' | translate }}</th>
-                <th>{{ 'employees.actions' | translate }}</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              @for (employee of employees(); track employee.barberId) {
-                <tr>
-                  <td>
-                    {{ employee.firstName }}
-                    {{ employee.lastName }}
-                  </td>
-
-                  <td>{{ employee.email }}</td>
-
-                  <td>{{ employee.phoneNumber }}</td>
-
-                  <td>{{ employee.barberPercentage }} / {{ employee.shopPercentage }}%</td>
-
-                  <td>
-                    <span class="status" [class.active]="employee.barberStatus === 'ACTIVE'">
-                      {{
-                        (employee.barberStatus === 'ACTIVE'
-                          ? 'employees.active'
-                          : 'employees.inactive'
-                        ) | translate
-                      }}
-                    </span>
-                  </td>
-                  <td class="row-actions">
+                <td>
+                  <div class="employee-details">
+                    <div class="avatar" aria-hidden="true">
+                      @if (employee.profilePhotoUrl) {
+                        <img [src]="employee.profilePhotoUrl" alt="" loading="lazy" />
+                      }
+                    </div>
+                    <div class="employee-text">
+                      <p>{{ employee.firstName }} {{ employee.lastName }}</p>
+                      @if (employee.bio) {
+                        <p class="text-secondary text-small">{{ employee.bio }}</p>
+                      }
+                      <p class="text-secondary text-small">{{ employee.email }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ employee.phoneNumber }}</td>
+                <td>{{ employee.barberPercentage }} / {{ employee.shopPercentage }}%</td>
+                <td>
+                  <span class="badge" [class.badge-hidden]="employee.barberStatus !== 'ACTIVE'">
+                    {{
+                      (employee.barberStatus === 'ACTIVE'
+                        ? 'employees.active'
+                        : 'employees.inactive'
+                      ) | translate
+                    }}
+                  </span>
+                </td>
+                <td class="actions">
+                  <div class="row-actions">
                     <button
                       type="button"
                       class="btn btn-secondary"
@@ -93,21 +115,36 @@
                         {{ 'employees.remove' | translate }}
                       </button>
                     }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </app-card>
-    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </app-card>
   }
 </div>
 
 <dialog
+  #addDialog
+  class="employee-dialog"
+  aria-labelledby="add-employee-form-title"
+  (cancel)="closeForm($event)"
+>
+  @if (showForm()) {
+    <app-employee-form
+      #addForm
+      (cancelled)="closeForm()"
+      (employeeAdded)="onEmployeeAdded($event)"
+    />
+  }
+</dialog>
+
+<dialog
   #editDialog
   class="employee-dialog"
-  aria-labelledby="employee-form-title"
+  aria-labelledby="edit-employee-form-title"
   (cancel)="closeEdit(editDialog, $event)"
 >
   @if (editing(); as employee) {
@@ -160,7 +197,7 @@
       </button>
       <button
         type="button"
-        class="btn btn-secondary remove"
+        class="btn btn-danger"
         [disabled]="upcoming() === null || deactivating()"
         (click)="confirmDeactivate(deactivateDialog)"
       >

@@ -39,8 +39,11 @@ describe('EmployeeManagement', () => {
     http.expectOne(URL).flush([employee]);
     fixture.detectChanges();
     dialog = fixture.nativeElement.querySelector('.deactivate-dialog');
-    dialog.showModal = vi.fn();
-    dialog.close = vi.fn();
+    const dialogs = (fixture.nativeElement as HTMLElement).querySelectorAll('dialog');
+    for (const element of dialogs) {
+      element.showModal = vi.fn();
+      element.close = vi.fn();
+    }
   });
   afterEach(() => http.verify());
 
@@ -67,6 +70,7 @@ describe('EmployeeManagement', () => {
     const inactive = { ...employee, barberStatus: 'INACTIVE' };
     req.flush(inactive);
     expect(component.employees()).toEqual([inactive]);
+    expect(component.activeCount()).toBe(0);
     expect(component.updateNotice()).toBe('employees.deactivated');
     expect(component.removing()).toBeNull();
   });
@@ -148,7 +152,9 @@ describe('EmployeeManagement', () => {
   it('opens editing and replaces only the updated employee', () => {
     const other = { ...employee, barberId: 'barber-2', firstName: 'Alex' };
     component.employees.set([employee, other]);
-    const editDialog: HTMLDialogElement = fixture.nativeElement.querySelector('.employee-dialog');
+    const editDialog: HTMLDialogElement = fixture.nativeElement.querySelector(
+      'dialog[aria-labelledby="edit-employee-form-title"]',
+    );
     editDialog.showModal = vi.fn();
     editDialog.close = vi.fn();
     component.success.set(true);
@@ -205,5 +211,32 @@ describe('EmployeeManagement', () => {
     request.flush({ ...employee, barberStatus: 'INACTIVE' });
     expect(component.deactivating()).toBe(false);
     expect(component.removing()).toBeNull();
+  });
+
+  it('shows real active and inactive employee counts', async () => {
+    const barber = {
+      barberId: 'barber-1',
+      firstName: 'Alex',
+      lastName: 'Martin',
+      email: 'alex@example.com',
+      phoneNumber: '5145550123',
+      barberPercentage: 60,
+      shopPercentage: 40,
+      barberStatus: 'ACTIVE' as const,
+      bio: null,
+      profilePhotoUrl: null,
+      serviceIds: [],
+    };
+    component.employees.set([
+      barber,
+      { ...barber, barberId: 'barber-2', barberStatus: 'INACTIVE' },
+    ]);
+    await fixture.whenStable();
+
+    const counts = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.summary-value'),
+      (element) => element.textContent.trim(),
+    );
+    expect(counts).toEqual(['2', '1', '1']);
   });
 });

@@ -1,10 +1,21 @@
 <section class="employee-form">
-  <h2 id="employee-form-title" class="text-h2">
+  <h2 [id]="employee() ? 'edit-employee-form-title' : 'add-employee-form-title'" class="text-h2">
     {{ (employee() ? 'employees.editEmployee' : 'employees.addEmployee') | translate }}
   </h2>
 
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <p class="hint">{{ 'validation.requiredLegend' | translate }}</p>
+
+    <div class="photo-row">
+      <div class="photo-placeholder" aria-hidden="true"></div>
+      <app-form-input
+        formControlName="profilePhotoUrl"
+        label="employees.photo"
+        inputId="profilePhotoUrl"
+        type="url"
+        [errorMessages]="{ pattern: 'employees.invalidPhotoUrl' }"
+      />
+    </div>
 
     <div class="form-grid">
       <app-form-input
@@ -86,15 +97,6 @@
         class="full-width"
         type="textarea"
         [maxlength]="2000"
-      />
-
-      <app-form-input
-        formControlName="profilePhotoUrl"
-        label="employees.photo"
-        inputId="profilePhotoUrl"
-        class="full-width"
-        type="url"
-        [errorMessages]="{ pattern: 'employees.invalidPhotoUrl' }"
       />
     </div>
 

@@ -1,51 +1,85 @@
 :host {
   display: block;
-  color: var(--text-primary);
 }
 
 .management-page {
-  max-width: 75rem;
-  margin: auto;
-  padding: var(--space-24);
+  max-width: var(--content-max-width);
+  margin: 0 auto;
 }
 
-.table-container {
-  overflow-x: auto;
+.add-button[hidden] {
+  display: none;
 }
 
-table {
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-16);
+  margin-bottom: var(--space-24);
+}
+
+.summary-label {
+  margin: 0 0 var(--space-8);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  font-size: var(--font-size-label);
+}
+
+.summary-value,
+.employee-text p {
+  margin: 0;
+}
+
+.employee-details {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 15rem;
+  white-space: normal;
+}
+
+.employee-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.avatar {
+  flex: none;
+  width: var(--space-48);
+  height: var(--space-48);
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand-accent), var(--bg-header));
+}
+
+.avatar img {
   width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  white-space: nowrap;
-}
-
-th,
-td {
-  padding: var(--space-16);
-  border-bottom: 1px solid var(--border-default);
-  font-size: var(--font-size-small);
-}
-
-th {
-  background: var(--bg-muted);
-}
-
-.status {
-  background: var(--bg-muted);
-  color: var(--text-primary);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4) var(--space-12);
-}
-
-.status.active {
-  color: var(--status-success);
+  height: 100%;
+  object-fit: cover;
 }
 
 .success {
+  margin-bottom: var(--space-24);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--status-success) 10%, var(--bg-surface));
   color: var(--status-success);
-  padding: var(--space-12);
-  margin-bottom: var(--space-16);
+}
+
+.employee-dialog {
+  width: min(46rem, calc(100% - 2 * var(--space-16)));
+  max-height: calc(100dvh - 2 * var(--space-16));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+  overflow-y: auto;
+}
+
+.employee-dialog::backdrop {
+  background: color-mix(in srgb, var(--bg-header) 45%, transparent);
 }
 
 .row-actions,
@@ -56,29 +90,13 @@ th {
   justify-content: flex-end;
 }
 
-.remove,
+.row-actions .remove,
 .error {
   color: var(--status-error);
 }
 
-.employee-dialog {
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-card);
-  padding: 0;
-  width: min(46rem, calc(100% - var(--space-32)));
-  max-height: calc(100% - var(--space-32));
-  overflow: auto;
-}
-
-.employee-dialog::backdrop {
-  background: color-mix(in srgb, var(--bg-header) 45%, transparent);
-}
-
 .deactivate-dialog {
-  width: min(32rem, calc(100% - var(--space-32)));
+  width: min(28rem, calc(100% - 2 * var(--space-16)));
   padding: var(--space-24);
 }
 
@@ -97,8 +115,8 @@ th {
 }
 
 @media (max-width: 37.5rem) {
-  .management-page {
-    padding: var(--space-12);
+  .summary {
+    grid-template-columns: 1fr;
   }
 
   .dialog-actions button {
