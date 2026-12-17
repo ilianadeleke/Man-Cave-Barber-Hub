@@ -4,10 +4,3 @@
   font-size: var(--font-size-small);
   text-align: right;
 }
-
-.note {
-  margin: var(--space-16) 0 0;
-  font-size: var(--font-size-label);
-  color: var(--text-secondary);
-  text-align: center;
-}

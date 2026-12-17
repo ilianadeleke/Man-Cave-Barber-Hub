@@ -295,7 +295,6 @@
       "google": "Continue with Google",
       "haveAccount": "Already have an account?",
       "login": "Log in",
-      "barberNote": "Barber accounts are created by the owner from the admin dashboard.",
       "emailTaken": "An account already uses this email.",
       "emailTakenLogin": "Log in instead",
       "phoneTaken": "An account already uses this phone number.",
@@ -331,7 +330,6 @@
       "failed": "We couldn’t log you in. Please try again.",
       "noAccount": "New here?",
       "signup": "Create an account",
-      "roleNote": "One login for customers, barbers and the owner. Each goes to their own dashboard.",
       "forgotPassword": "Forgot password?"
     },
     "forgotPassword": {

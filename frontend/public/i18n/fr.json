@@ -295,7 +295,6 @@
       "google": "Continuer avec Google",
       "haveAccount": "Vous avez déjà un compte?",
       "login": "Connectez-vous",
-      "barberNote": "Les comptes des barbiers sont créés par le propriétaire depuis le tableau de bord administrateur.",
       "emailTaken": "Un compte utilise déjà ce courriel.",
       "emailTakenLogin": "Connectez-vous plutôt",
       "phoneTaken": "Un compte utilise déjà ce numéro de téléphone.",
@@ -331,7 +330,6 @@
       "failed": "La connexion a échoué. Veuillez réessayer.",
       "noAccount": "Nouveau client?",
       "signup": "Créer un compte",
-      "roleNote": "Une seule connexion pour les clients, les barbiers et le propriétaire. Chacun accède à son tableau de bord.",
       "forgotPassword": "Mot de passe oublié?"
     },
     "forgotPassword": {

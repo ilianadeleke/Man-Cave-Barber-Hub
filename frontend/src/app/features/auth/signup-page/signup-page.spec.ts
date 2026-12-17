@@ -58,7 +58,7 @@ describe('SignupPage', () => {
       expect(page.querySelector(`#signup-${id}`)).not.toBeNull();
     }
     expect(page.textContent).toContain('auth.signup.title');
-    expect(page.textContent).toContain('auth.signup.barberNote');
+    expect(page.textContent).not.toContain('auth.signup.barberNote');
   });
 
   it('shows what is missing and does not call the API when the form is empty', async () => {

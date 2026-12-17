@@ -5,7 +5,7 @@
   justify-content: center;
   min-height: calc(100vh - 4.5rem);
   padding: var(--space-48) var(--space-16);
-  background-color: var(--bg-header);
+  background-color: #fffdd0;
   /* Set --auth-background-image to url(...) when the Figma asset is available. */
   background-image: var(--auth-background-image, none);
   background-position: center;
@@ -18,7 +18,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: color-mix(in srgb, var(--bg-header) 35%, transparent);
+  background: rgba(0, 0, 0, 0.35);
 }
 
 .auth-card {
