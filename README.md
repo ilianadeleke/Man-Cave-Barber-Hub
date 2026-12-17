@@ -278,7 +278,7 @@ Work is tracked in Jira (project key **ECP**): 13 epics, 44 user stories.
 
 ## Contributing
 
-We use feature branches, pull requests and one required review. Read [CONTRIBUTING.md](CONTRIBUTING.md) before your first commit.
+We use feature branches, pull requests and two required reviews. Read [docs/pull-requests.md](docs/pull-requests.md) before your first commit.
 
 ## Team
 
