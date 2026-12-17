@@ -146,3 +146,32 @@ test('the home page switches to French', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Voir les 6 services' })).toBeVisible();
   await expect(page.locator('.hours tr').first()).toContainText('10 h 00 – 19 h 00');
 });
+
+for (const language of ['en', 'fr'] as const) {
+  test(`home and account pages fit the viewport (${language})`, async ({ page, isMobile }) => {
+    if (isMobile) await page.setViewportSize({ width: 375, height: 667 });
+    await page.addInitScript((lang) => localStorage.setItem('mcbh.language', lang), language);
+
+    for (const path of ['/', '/login', '/signup']) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('lang', language);
+      await expect(page.getByRole('link', { name: 'Instagram' })).toBeVisible();
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+      });
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const viewport = document.documentElement.clientWidth;
+              return (
+                Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - viewport
+              );
+            }),
+          { message: `${path} must not overflow horizontally (${language})` },
+        )
+        .toBeLessThanOrEqual(1);
+    }
+  });
+}

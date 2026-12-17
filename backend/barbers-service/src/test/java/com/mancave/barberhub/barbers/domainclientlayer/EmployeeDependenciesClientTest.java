@@ -85,6 +85,36 @@ class EmployeeDependenciesClientTest {
     }
 
     @Test
+    void resolvesBarberByAuth0IdWithInternalKey() throws Exception {
+        var request = new AtomicReference<String>();
+        var key = new AtomicReference<String>();
+        var method = new AtomicReference<String>();
+        server.createContext("/internal/barber-accounts/resolve", exchange -> {
+            method.set(exchange.getRequestMethod());
+            key.set(exchange.getRequestHeaders().getFirst("X-Shop02-Key"));
+            request.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            reply(exchange, 200, "{\"barberId\":\"" + BARBER_ID + "\"}");
+        });
+        assertEquals(BARBER_ID, client.findLinkedBarberId("auth0|employee").orElseThrow());
+        assertEquals(TEST_KEY, key.get());
+        assertEquals("POST", method.get());
+        assertEquals("auth0|employee", mapper.readTree(request.get()).path("auth0UserId").asText());
+    }
+
+    @Test
+    void treatsMissingLinkAsEmpty() {
+        accounts(404, null);
+        assertTrue(client.findLinkedBarberId("auth0|employee").isEmpty());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {403, 503})
+    void failsClosedWhenAccountLookupFails(int status) {
+        accounts(status, "{}");
+        assertThrows(EmployeeIntegrationException.class, () -> client.findLinkedBarberId("auth0|employee"));
+    }
+
+    @Test
     void acceptsExistingActiveService() {
         catalog(200, "[{\"serviceId\":\"" + SERVICE_ID + "\",\"active\":true,\"name\":\"Haircut\"}]");
         assertDoesNotThrow(() -> client.validateServices(Set.of(SERVICE_ID)));

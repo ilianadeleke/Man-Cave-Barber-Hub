@@ -1,7 +1,13 @@
-import { Component, EventEmitter, OnInit, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, inject, input, signal } from '@angular/core';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 
 import { EmployeeApiClient, CatalogServiceOption } from '../services/employee-api-client';
 import { BarberResponseDTO } from '../models/barber-response.dto';
@@ -27,6 +33,10 @@ export class EmployeeForm implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(EmployeeApiClient);
 
+  readonly employee = input<BarberResponseDTO | null>(null);
+
+  @Output() employeeUpdated = new EventEmitter<BarberResponseDTO>();
+
   @Output() employeeAdded = new EventEmitter<BarberResponseDTO>();
 
   @Output() cancelled = new EventEmitter<void>();
@@ -40,9 +50,29 @@ export class EmployeeForm implements OnInit {
   readonly catalogLoading = signal(true);
 
   ngOnInit(): void {
+    const employee = this.employee();
+    if (employee) {
+      this.form.patchValue({
+        firstName: employee.firstName,
+        lastName: employee.lastName,
+        email: employee.email,
+        phoneNumber: employee.phoneNumber,
+        barberPercentage: employee.barberPercentage,
+        bio: employee.bio ?? '',
+        profilePhotoUrl: employee.profilePhotoUrl ?? '',
+        serviceIds: [...employee.serviceIds],
+      });
+    }
     this.api.getServices().subscribe({
       next: (services) => {
-        this.services.set(services.filter((s) => s.active));
+        const selected = employee?.serviceIds ?? [];
+        const options = services.filter((s) => s.active || selected.includes(s.serviceId));
+        for (const id of selected) {
+          if (!options.some((service) => service.serviceId === id)) {
+            options.push({ serviceId: id, name: id, active: false });
+          }
+        }
+        this.services.set(options);
         this.catalogLoading.set(false);
       },
       error: () => {
@@ -52,7 +82,16 @@ export class EmployeeForm implements OnInit {
     });
   }
 
-  readonly form = this.fb.nonNullable.group({
+  readonly form: FormGroup<{
+    firstName: FormControl<string>;
+    lastName: FormControl<string>;
+    email: FormControl<string>;
+    phoneNumber: FormControl<string>;
+    barberPercentage: FormControl<number | null>;
+    bio: FormControl<string>;
+    profilePhotoUrl: FormControl<string>;
+    serviceIds: FormControl<string[]>;
+  }> = this.fb.nonNullable.group({
     firstName: ['', [AppValidators.notBlank, Validators.maxLength(100)]],
 
     lastName: ['', [AppValidators.notBlank, Validators.maxLength(100)]],
@@ -88,6 +127,13 @@ export class EmployeeForm implements OnInit {
     return fieldError(this.form.controls.serviceIds);
   }
 
+  get hasUnavailableServices(): boolean {
+    return this.services().some(
+      (service) =>
+        !service.active && this.form.controls.serviceIds.value.includes(service.serviceId),
+    );
+  }
+
   get shopPercentage(): number {
     const barberPercentage = this.form.controls.barberPercentage.value ?? 0;
 
@@ -108,12 +154,20 @@ export class EmployeeForm implements OnInit {
   submit(): void {
     this.error.set('');
 
-    if (this.form.invalid || this.submitting() || this.needsReview()) {
+    if (
+      this.form.invalid ||
+      this.submitting() ||
+      this.needsReview() ||
+      this.catalogLoading() ||
+      this.catalogError() ||
+      this.hasUnavailableServices
+    ) {
       this.form.markAllAsTouched();
       return;
     }
 
     const values = this.form.getRawValue();
+    if (values.barberPercentage === null) return;
 
     const request: EmployeeFormDTO = {
       firstName: values.firstName.trim(),
@@ -121,9 +175,9 @@ export class EmployeeForm implements OnInit {
       email: values.email.trim().toLowerCase(),
       phoneNumber: values.phoneNumber.trim(),
       role: 'BARBER',
-      barberPercentage: values.barberPercentage ?? 0,
+      barberPercentage: values.barberPercentage,
       shopPercentage: this.shopPercentage,
-      barberStatus: 'ACTIVE',
+      barberStatus: this.employee()?.barberStatus ?? 'ACTIVE',
       bio: values.bio.trim() || null,
       profilePhotoUrl: values.profilePhotoUrl.trim() || null,
       serviceIds: values.serviceIds,
@@ -131,10 +185,18 @@ export class EmployeeForm implements OnInit {
 
     this.submitting.set(true);
 
-    this.api.addBarber(request).subscribe({
+    const employee = this.employee();
+    const save = employee
+      ? this.api.updateBarber(employee.barberId, request)
+      : this.api.addBarber(request);
+    save.subscribe({
       next: (employee) => {
         this.submitting.set(false);
-        this.employeeAdded.emit(employee);
+        if (this.employee()) {
+          this.employeeUpdated.emit(employee);
+        } else {
+          this.employeeAdded.emit(employee);
+        }
       },
 
       error: (response) => {
@@ -149,7 +211,7 @@ export class EmployeeForm implements OnInit {
           this.error.set('duplicate');
         } else if (response.status === 422) {
           this.error.set('required');
-        } else if (response.status === 0 || response.status >= 500) {
+        } else if (!this.employee() && (response.status === 0 || response.status >= 500)) {
           this.needsReview.set(true);
           this.error.set('review');
         } else {

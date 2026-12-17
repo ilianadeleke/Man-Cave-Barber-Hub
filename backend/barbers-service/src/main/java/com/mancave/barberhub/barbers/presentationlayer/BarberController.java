@@ -2,6 +2,7 @@
 package com.mancave.barberhub.barbers.presentationlayer;
 
 import com.mancave.barberhub.barbers.businesslayer.BarberService;
+import com.mancave.barberhub.barbers.businesslayer.EmployeeManagementService;
 
 import jakarta.validation.Valid;
 
@@ -22,6 +23,7 @@ public class BarberController {
 
     private final BarberService barberService;
     private final EmployeeCreationService employeeCreationService;
+    private final EmployeeManagementService employeeManagementService;
 
     @PostMapping
     public ResponseEntity<BarberResponseDTO> addBarber(
@@ -47,5 +49,20 @@ public class BarberController {
         return ResponseEntity.ok(
                 barberService.getAllBarbers()
         );
+    }
+    @PutMapping("/{id}")
+    public BarberResponseDTO updateBarber(@PathVariable UUID id, @Valid @RequestBody EmployeeFormDTO form) {
+        return employeeManagementService.update(id, form);
+    }
+
+    @GetMapping("/{id}/deactivation-preview")
+    public DeactivationPreviewDTO previewDeactivation(@PathVariable UUID id) {
+        return employeeManagementService.previewDeactivation(id);
+    }
+
+    @DeleteMapping("/{id}")
+    public BarberResponseDTO deactivateBarber(@PathVariable UUID id,
+                                               @RequestParam(defaultValue = "false") boolean confirmUpcoming) {
+        return employeeManagementService.deactivate(id, confirmUpcoming);
     }
 }

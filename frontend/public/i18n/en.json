@@ -450,12 +450,31 @@
     }
   },
   "employees": {
+    "editEmployee": "Edit barber",
+    "edit": "Edit",
+    "remove": "Remove",
+    "actions": "Actions",
+    "saveChanges": "Save changes",
+    "updated": "Barber information updated.",
+    "deactivated": "Barber deactivated.",
+    "editLabel": "Edit {{name}}",
+    "removeLabel": "Remove {{name}}",
+    "removeTitle": "Remove {{name}}?",
+    "removeDescription": "This barber will no longer be offered for booking. Their employee record and historical information are preserved.",
+    "confirmRemove": "Remove barber",
+    "checkingAppointments": "Checking upcoming appointments...",
+    "upcomingWarning": "Upcoming appointments: {{count}}. Confirm only if you have reviewed these appointments. They will not be reassigned automatically.",
+    "retry": "Retry",
+    "commissionHistory": "The updated commission applies to future work. Past earnings must retain their original commission.",
+    "contactEmailHint": "Changing the contact email does not change the Auth0 login email.",
+    "unavailableService": "Unavailable",
+    "removeUnavailableServices": "Remove unavailable services from the selection before saving.",
     "title": "Employee Management",
     "commissionSplit": "Split (barber / shop)",
     "summary": {
       "total": "Barbers",
-      "active": "Active",
-      "inactive": "Inactive"
+      "active": "Active barbers",
+      "inactive": "Inactive barbers"
     },
     "subtitle": "Manage your barbers and employees.",
     "addEmployee": "Add barber",

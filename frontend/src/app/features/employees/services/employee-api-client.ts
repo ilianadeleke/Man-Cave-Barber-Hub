@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { EmployeeFormDTO } from '../models/employee-form.dto';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { BarberResponseDTO } from '../models/barber-response.dto';
+import { CatalogService } from '../../../core/catalog/catalog.service';
 import { silentErrors } from '../../../core/errors/error.interceptor';
 
 export interface CatalogServiceOption {
@@ -11,6 +12,10 @@ export interface CatalogServiceOption {
   name: string;
   active: boolean;
 }
+export interface DeactivationPreview {
+  upcomingAppointments: number;
+}
+
 export interface ActiveBarber {
   barberId: string;
   firstName: string;
@@ -25,15 +30,16 @@ export interface ActiveBarber {
 })
 export class EmployeeApiClient {
   private readonly http = inject(HttpClient);
+  private readonly catalog = inject(CatalogService);
 
   private readonly baseUrl = '/api/v1/barbers';
 
   getBarbers(): Observable<BarberResponseDTO[]> {
-    return this.http.get<BarberResponseDTO[]>(this.baseUrl);
+    return this.http.get<BarberResponseDTO[]>(this.baseUrl, { context: silentErrors() });
   }
 
   getServices(): Observable<CatalogServiceOption[]> {
-    return this.http.get<CatalogServiceOption[]>('/api/v1/services');
+    return this.catalog.getActiveServices();
   }
 
   getActiveBarbers(serviceId?: string): Observable<ActiveBarber[]> {
@@ -44,7 +50,27 @@ export class EmployeeApiClient {
       context: silentErrors(),
     });
   }
+
+  updateBarber(id: string, employee: EmployeeFormDTO): Observable<BarberResponseDTO> {
+    return this.http.put<BarberResponseDTO>(`${this.baseUrl}/${id}`, employee, {
+      context: silentErrors(),
+    });
+  }
+
+  previewDeactivation(id: string): Observable<DeactivationPreview> {
+    return this.http.get<DeactivationPreview>(`${this.baseUrl}/${id}/deactivation-preview`, {
+      context: silentErrors(),
+    });
+  }
+
+  deactivateBarber(id: string, confirmUpcoming: boolean): Observable<BarberResponseDTO> {
+    return this.http.delete<BarberResponseDTO>(`${this.baseUrl}/${id}`, {
+      params: { confirmUpcoming },
+      context: silentErrors(),
+    });
+  }
+
   addBarber(employee: EmployeeFormDTO): Observable<BarberResponseDTO> {
-    return this.http.post<BarberResponseDTO>(this.baseUrl, employee);
+    return this.http.post<BarberResponseDTO>(this.baseUrl, employee, { context: silentErrors() });
   }
 }

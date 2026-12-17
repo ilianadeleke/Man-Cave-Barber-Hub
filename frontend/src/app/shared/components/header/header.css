@@ -74,7 +74,13 @@
   }
   .actions {
     flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
     gap: 8px;
+  }
+  .greeting {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .brand {
     font-size: 16px;

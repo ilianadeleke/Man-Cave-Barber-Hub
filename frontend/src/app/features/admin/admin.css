@@ -1,9 +1,9 @@
 .thumb {
   flex: none;
-  width: 50px;
-  height: 50px;
+  width: 3.125rem;
+  height: 3.125rem;
   border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, #8c7556 0%, #3b3229 55%, #1d1915 100%);
+  background: linear-gradient(135deg, var(--brand-accent), var(--bg-header));
 }
 
 .backdrop {
@@ -19,8 +19,8 @@
 
 .dialog {
   width: 100%;
-  max-width: 468px;
-  max-height: calc(100vh - 32px);
+  max-width: 29.25rem;
+  max-height: calc(100dvh - 2 * var(--space-16));
   overflow-y: auto;
   padding: var(--space-32);
   border-radius: var(--radius-lg);
@@ -29,7 +29,7 @@
 }
 
 .dialog-sm {
-  max-width: 396px;
+  max-width: 24.75rem;
 }
 
 .dialog-title {
@@ -57,7 +57,7 @@
   cursor: progress;
 }
 
-.btn-danger {
+.btn-danger:not(:disabled) {
   border-color: var(--status-error);
   background: var(--status-error);
   color: var(--text-on-dark);

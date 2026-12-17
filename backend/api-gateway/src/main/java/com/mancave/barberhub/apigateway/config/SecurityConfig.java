@@ -61,6 +61,8 @@ public class SecurityConfig {
                         "/api/v1/barbers/*/time-off/*").hasRole(ADMIN)
 
                 .pathMatchers(HttpMethod.POST, "/api/v1/barbers", "/api/v1/barbers/**").hasRole(ADMIN)
+                .pathMatchers(HttpMethod.PUT, "/api/v1/barbers", "/api/v1/barbers/**").hasRole(ADMIN)
+                .pathMatchers(HttpMethod.DELETE, "/api/v1/barbers", "/api/v1/barbers/**").hasRole(ADMIN)
                 .pathMatchers(HttpMethod.GET, "/api/v1/barbers/active").permitAll()
                 .pathMatchers(HttpMethod.GET, "/api/v1/barbers", "/api/v1/barbers/**").hasRole(ADMIN)
                 .pathMatchers(HttpMethod.POST, "/api/v1/customers/signup").permitAll()

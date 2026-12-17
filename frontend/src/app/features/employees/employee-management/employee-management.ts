@@ -24,14 +24,24 @@ import { SectionHeading } from '../../../shared/components/section-heading/secti
   selector: 'app-employee-management',
   imports: [EmployeeForm, TranslatePipe, Card, EmptyState, LoadingState, SectionHeading],
   templateUrl: './employee-management.html',
-  styleUrls: ['../../admin/admin-table.css', './employee-management.css'],
+  styleUrls: ['../../admin/admin-table.css', '../../admin/admin.css', './employee-management.css'],
 })
 export class EmployeeManagement implements OnInit {
   private readonly api = inject(EmployeeApiClient);
-
   private readonly injector = inject(Injector);
+  private readonly editForm = viewChild<EmployeeForm>('editForm');
+  private previewVersion = 0;
+
+  readonly editing = signal<BarberResponseDTO | null>(null);
+  readonly removing = signal<BarberResponseDTO | null>(null);
+  readonly updateNotice = signal<string | null>(null);
+  readonly upcoming = signal<number | null>(null);
+  readonly previewLoading = signal(false);
+  readonly deactivateError = signal(false);
+  readonly deactivating = signal(false);
+
   private readonly addDialog = viewChild<ElementRef<HTMLDialogElement>>('addDialog');
-  private readonly employeeForm = viewChild(EmployeeForm);
+  private readonly employeeForm = viewChild<EmployeeForm>('addForm');
   private readonly addButton = viewChild<ElementRef<HTMLButtonElement>>('addButton');
 
   readonly employees = signal<BarberResponseDTO[]>([]);
@@ -66,12 +76,12 @@ export class EmployeeManagement implements OnInit {
   }
 
   openForm(): void {
-    this.success.set(false);
+    this.clearNotices();
     this.showForm.set(true);
     afterNextRender(
       () => {
         const dialog = this.addDialog()?.nativeElement;
-        if (dialog && !dialog.open) dialog.showModal();
+        if (this.showForm() && dialog && !dialog.open) dialog.showModal();
       },
       { injector: this.injector },
     );
@@ -79,10 +89,101 @@ export class EmployeeManagement implements OnInit {
 
   closeForm(event?: Event): void {
     event?.preventDefault();
-    if (event && this.employeeForm()?.submitting()) return;
+    if (this.employeeForm()?.submitting()) return;
     this.addDialog()?.nativeElement.close();
     this.showForm.set(false);
     afterNextRender(() => this.addButton()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  openEdit(employee: BarberResponseDTO, dialog: HTMLDialogElement): void {
+    this.clearNotices();
+    this.editing.set(employee);
+    afterNextRender(() => dialog.showModal(), { injector: this.injector });
+  }
+
+  closeEdit(dialog: HTMLDialogElement, event?: Event): void {
+    event?.preventDefault();
+    if (this.editForm()?.submitting()) return;
+    dialog.close();
+    this.editing.set(null);
+  }
+
+  onEmployeeUpdated(employee: BarberResponseDTO, dialog: HTMLDialogElement): void {
+    this.replaceEmployee(employee);
+    this.closeEdit(dialog);
+    this.updateNotice.set('employees.updated');
+  }
+
+  openDeactivate(employee: BarberResponseDTO, dialog: HTMLDialogElement): void {
+    this.clearNotices();
+    this.removing.set(employee);
+    this.deactivateError.set(false);
+    this.previewDeactivation();
+    afterNextRender(() => dialog.showModal(), { injector: this.injector });
+  }
+
+  previewDeactivation(): void {
+    const employee = this.removing();
+    if (!employee) return;
+    const version = ++this.previewVersion;
+    this.upcoming.set(null);
+    this.previewLoading.set(true);
+    this.deactivateError.set(false);
+    this.api.previewDeactivation(employee.barberId).subscribe({
+      next: (preview) => {
+        if (version !== this.previewVersion) return;
+        this.upcoming.set(preview.upcomingAppointments);
+        this.previewLoading.set(false);
+      },
+      error: () => {
+        if (version !== this.previewVersion) return;
+        this.previewLoading.set(false);
+        this.deactivateError.set(true);
+      },
+    });
+  }
+
+  closeDeactivate(dialog: HTMLDialogElement, event?: Event): void {
+    event?.preventDefault();
+    if (this.deactivating()) return;
+    this.previewVersion++;
+    dialog.close();
+    this.removing.set(null);
+  }
+
+  confirmDeactivate(dialog: HTMLDialogElement): void {
+    const employee = this.removing();
+    const count = this.upcoming();
+    if (!employee || count === null || this.deactivating()) return;
+    this.deactivating.set(true);
+    this.deactivateError.set(false);
+    this.api.deactivateBarber(employee.barberId, count > 0).subscribe({
+      next: (updated) => {
+        this.deactivating.set(false);
+        this.replaceEmployee(updated);
+        this.closeDeactivate(dialog);
+        this.updateNotice.set('employees.deactivated');
+      },
+      error: (response) => {
+        this.deactivating.set(false);
+        if (response.status === 409) {
+          this.previewDeactivation();
+        } else {
+          this.deactivateError.set(true);
+        }
+      },
+    });
+  }
+
+  private replaceEmployee(employee: BarberResponseDTO): void {
+    this.employees.update((employees) =>
+      employees.map((item) => (item.barberId === employee.barberId ? employee : item)),
+    );
+  }
+
+  private clearNotices(): void {
+    this.success.set(false);
+    this.updateNotice.set(null);
   }
 
   onEmployeeAdded(employee: BarberResponseDTO): void {

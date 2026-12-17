@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: calc(100vh - 72px);
+  min-height: calc(100vh - 4.5rem);
   padding: var(--space-48) var(--space-16);
   background-color: var(--bg-header);
   /* Set --auth-background-image to url(...) when the Figma asset is available. */
@@ -24,14 +24,14 @@
 .auth-card {
   position: relative;
   width: 100%;
-  max-width: 440px;
+  max-width: 27.5rem;
   padding: var(--space-32);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   box-shadow: var(--shadow-card);
 }
 
-@media (max-width: 480px) {
+@media (max-width: 30rem) {
   .auth-shell {
     padding: var(--space-24) var(--space-16);
   }

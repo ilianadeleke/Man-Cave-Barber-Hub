@@ -92,6 +92,7 @@ fieldset {
   display: flex;
   align-items: center;
   gap: var(--space-8);
+  overflow-wrap: anywhere;
   padding: var(--space-4) 0;
   font-size: var(--font-size-small);
 }
@@ -118,7 +119,7 @@ fieldset {
   font-size: var(--font-size-small);
 }
 
-@media (max-width: 600px) {
+@media (max-width: 37.5rem) {
   .form-grid {
     grid-template-columns: 1fr;
   }

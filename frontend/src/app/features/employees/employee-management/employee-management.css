@@ -67,7 +67,7 @@
 }
 
 .employee-dialog {
-  width: min(36rem, calc(100% - 2 * var(--space-16)));
+  width: min(46rem, calc(100% - 2 * var(--space-16)));
   max-height: calc(100dvh - 2 * var(--space-16));
   padding: 0;
   border: 0;
@@ -82,8 +82,44 @@
   background: color-mix(in srgb, var(--bg-header) 45%, transparent);
 }
 
-@media (max-width: 600px) {
+.row-actions,
+.dialog-actions {
+  display: flex;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.row-actions .remove,
+.error {
+  color: var(--status-error);
+}
+
+.deactivate-dialog {
+  width: min(28rem, calc(100% - 2 * var(--space-16)));
+  padding: var(--space-24);
+}
+
+.deactivate-dialog h2 {
+  margin-top: 0;
+}
+
+.appointment-warning {
+  background: var(--bg-muted);
+  padding: var(--space-12);
+  border-radius: var(--radius-sm);
+}
+
+.dialog-actions {
+  margin-top: var(--space-24);
+}
+
+@media (max-width: 37.5rem) {
   .summary {
     grid-template-columns: 1fr;
+  }
+
+  .dialog-actions button {
+    width: 100%;
   }
 }

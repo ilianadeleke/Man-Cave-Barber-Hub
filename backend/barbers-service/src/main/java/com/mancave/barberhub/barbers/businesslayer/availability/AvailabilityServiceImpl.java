@@ -7,6 +7,7 @@ import com.mancave.barberhub.barbers.dataaccesslayer.availability.TimeOff;
 import com.mancave.barberhub.barbers.dataaccesslayer.availability.TimeOffRepository;
 import com.mancave.barberhub.barbers.dataaccesslayer.availability.WorkingDay;
 import com.mancave.barberhub.barbers.dataaccesslayer.availability.WorkingDayRepository;
+import com.mancave.barberhub.barbers.domainclientlayer.EmployeeDependenciesClient;
 import com.mancave.barberhub.barbers.domainclientlayer.ShopHoursClient;
 import com.mancave.barberhub.barbers.domainclientlayer.ShopHoursClient.ShopDay;
 import com.mancave.barberhub.barbers.presentationlayer.availability.AvailabilityResponseDTO;
@@ -47,14 +48,17 @@ public class AvailabilityServiceImpl implements AvailabilityService {
     private final ShopHoursClient shopHoursClient;
     private final AppointmentConflictChecker conflictChecker;
     private final TransactionTemplate transactionTemplate;
+    private final EmployeeDependenciesClient employeeDependenciesClient;
 
     @Override
     @Transactional(readOnly = true)
-    public UUID findBarberIdByEmail(String email) {
-        if (email == null || email.isBlank()) {
+    public UUID findBarberIdByAuth0UserId(String auth0UserId) {
+        if (auth0UserId == null || auth0UserId.isBlank()) {
             throw new NotFoundException("error.availability.profileNotFound");
         }
-        return barberRepository.findByContactInfo_EmailIgnoreCase(email.trim())
+        return employeeDependenciesClient.findLinkedBarberId(auth0UserId)
+                .flatMap(id -> barberRepository.findById(new BarberIdentifier(id)))
+                .filter(Barber::isActive)
                 .map(Barber::getBarberId)
                 .orElseThrow(() -> new NotFoundException("error.availability.profileNotFound"));
     }

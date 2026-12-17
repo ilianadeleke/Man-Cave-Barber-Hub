@@ -21,6 +21,10 @@
     </div>
   }
 
+  @if (updateNotice(); as notice) {
+    <p class="success" role="status">{{ notice | translate }}</p>
+  }
+
   @if (loading()) {
     <app-loading-state [label]="'employees.loading' | translate" [count]="1" />
   } @else if (error()) {
@@ -51,6 +55,7 @@
               <th scope="col">{{ 'employees.phone' | translate }}</th>
               <th scope="col">{{ 'employees.commissionSplit' | translate }}</th>
               <th scope="col">{{ 'employees.status' | translate }}</th>
+              <th scope="col" class="actions">{{ 'employees.actions' | translate }}</th>
             </tr>
           </thead>
           <tbody>
@@ -84,6 +89,34 @@
                     }}
                   </span>
                 </td>
+                <td class="actions">
+                  <div class="row-actions">
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      (click)="openEdit(employee, editDialog)"
+                      [attr.aria-label]="
+                        'employees.editLabel'
+                          | translate: { name: employee.firstName + ' ' + employee.lastName }
+                      "
+                    >
+                      {{ 'employees.edit' | translate }}
+                    </button>
+                    @if (employee.barberStatus === 'ACTIVE') {
+                      <button
+                        type="button"
+                        class="btn btn-secondary remove"
+                        (click)="openDeactivate(employee, deactivateDialog)"
+                        [attr.aria-label]="
+                          'employees.removeLabel'
+                            | translate: { name: employee.firstName + ' ' + employee.lastName }
+                        "
+                      >
+                        {{ 'employees.remove' | translate }}
+                      </button>
+                    }
+                  </div>
+                </td>
               </tr>
             }
           </tbody>
@@ -96,10 +129,80 @@
 <dialog
   #addDialog
   class="employee-dialog"
-  aria-labelledby="employee-form-title"
+  aria-labelledby="add-employee-form-title"
   (cancel)="closeForm($event)"
 >
   @if (showForm()) {
-    <app-employee-form (cancelled)="closeForm()" (employeeAdded)="onEmployeeAdded($event)" />
+    <app-employee-form
+      #addForm
+      (cancelled)="closeForm()"
+      (employeeAdded)="onEmployeeAdded($event)"
+    />
+  }
+</dialog>
+
+<dialog
+  #editDialog
+  class="employee-dialog"
+  aria-labelledby="edit-employee-form-title"
+  (cancel)="closeEdit(editDialog, $event)"
+>
+  @if (editing(); as employee) {
+    <app-employee-form
+      #editForm
+      [employee]="employee"
+      (cancelled)="closeEdit(editDialog)"
+      (employeeUpdated)="onEmployeeUpdated($event, editDialog)"
+    />
+  }
+</dialog>
+
+<dialog
+  #deactivateDialog
+  class="employee-dialog deactivate-dialog"
+  aria-labelledby="deactivate-employee-title"
+  aria-describedby="deactivate-employee-text"
+  (cancel)="closeDeactivate(deactivateDialog, $event)"
+>
+  @if (removing(); as employee) {
+    <h2 id="deactivate-employee-title" class="text-h2">
+      {{
+        'employees.removeTitle' | translate: { name: employee.firstName + ' ' + employee.lastName }
+      }}
+    </h2>
+    <p id="deactivate-employee-text">{{ 'employees.removeDescription' | translate }}</p>
+    @if (previewLoading()) {
+      <app-loading-state [label]="'employees.checkingAppointments' | translate" [count]="1" />
+    } @else if (upcoming(); as count) {
+      <p class="appointment-warning" role="alert">
+        {{ 'employees.upcomingWarning' | translate: { count } }}
+      </p>
+    }
+    @if (deactivateError()) {
+      <p class="error" role="alert">{{ 'employees.error' | translate }}</p>
+      @if (upcoming() === null) {
+        <button type="button" class="btn btn-secondary" (click)="previewDeactivation()">
+          {{ 'employees.retry' | translate }}
+        </button>
+      }
+    }
+    <div class="dialog-actions">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="deactivating()"
+        (click)="closeDeactivate(deactivateDialog)"
+      >
+        {{ 'employees.cancel' | translate }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-danger"
+        [disabled]="upcoming() === null || deactivating()"
+        (click)="confirmDeactivate(deactivateDialog)"
+      >
+        {{ (deactivating() ? 'employees.saving' : 'employees.confirmRemove') | translate }}
+      </button>
+    </div>
   }
 </dialog>

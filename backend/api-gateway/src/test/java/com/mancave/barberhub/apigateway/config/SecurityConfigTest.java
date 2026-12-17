@@ -19,6 +19,7 @@ import java.util.UUID;
                 "app.security.enabled=true",
                 // Nothing listens here, so forwarding fails fast instead of hanging.
                 "CUSTOMERS_SERVICE_URL=http://localhost:1",
+                "BARBERS_SERVICE_URL=http://localhost:1",
                 "APPOINTMENTS_SERVICE_URL=http://localhost:1",
                 "CATALOG_SERVICE_URL=http://localhost:1",
                 "BILLING_SERVICE_URL=http://localhost:1",
@@ -321,6 +322,36 @@ class SecurityConfigTest {
                     .exchange().expectStatus().isEqualTo(503);
         }
     }
+    @Test
+    void employeeUpdateRequiresAdminAndIsRouted() {
+        String path = "/api/v1/barbers/" + UUID.randomUUID();
+        webTestClient.put().uri(path).exchange().expectStatus().isUnauthorized();
+        for (String role : new String[]{"CUSTOMER", "BARBER"}) {
+            webTestClient.mutateWith(user(role, true)).put().uri(path)
+                    .exchange().expectStatus().isForbidden();
+        }
+        webTestClient.mutateWith(user("ADMIN", true)).put().uri(path)
+                .exchange().expectStatus().isEqualTo(503);
+    }
+
+    @Test
+    void employeeDeactivationAndPreviewRequireAdminAndAreRouted() {
+        String path = "/api/v1/barbers/" + UUID.randomUUID();
+        String preview = path + "/deactivation-preview";
+        webTestClient.delete().uri(path).exchange().expectStatus().isUnauthorized();
+        webTestClient.get().uri(preview).exchange().expectStatus().isUnauthorized();
+        for (String role : new String[]{"CUSTOMER", "BARBER"}) {
+            webTestClient.mutateWith(user(role, true)).delete().uri(path)
+                    .exchange().expectStatus().isForbidden();
+            webTestClient.mutateWith(user(role, true)).get().uri(preview)
+                    .exchange().expectStatus().isForbidden();
+        }
+        webTestClient.mutateWith(user("ADMIN", true)).delete().uri(path)
+                .exchange().expectStatus().isEqualTo(503);
+        webTestClient.mutateWith(user("ADMIN", true)).get().uri(preview)
+                .exchange().expectStatus().isEqualTo(503);
+    }
+
     @Test
     void activeBarbers_withoutToken_isAllowed() {
         webTestClient.get().uri("/api/v1/barbers/active?serviceId=37b8f97a-0000-4000-8000-000000000001")
