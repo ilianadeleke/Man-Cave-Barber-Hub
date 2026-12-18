@@ -120,4 +120,22 @@ describe('EmployeeApiClient', () => {
     req.flush(employee);
     expect(await result).toEqual(employee);
   });
+
+  it('uploads a multipart image with local error handling', async () => {
+    const file = new File(['bytes'], 'photo.webp', { type: 'image/webp' });
+    const result = firstValueFrom(api.uploadPhoto(employee.barberId, file));
+    const req = http.expectOne({ method: 'PUT', url: `${URL}/barber-1/photo` });
+    expect(req.request.body.get('file')).toBe(file);
+    expect(req.request.context.get(SILENT_ERRORS)).toBe(true);
+    req.flush(employee);
+    expect(await result).toEqual(employee);
+  });
+
+  it('removes a photo without deactivating the barber', async () => {
+    const result = firstValueFrom(api.removePhoto(employee.barberId));
+    const req = http.expectOne({ method: 'DELETE', url: `${URL}/barber-1/photo` });
+    expect(req.request.context.get(SILENT_ERRORS)).toBe(true);
+    req.flush(employee);
+    expect(await result).toEqual(employee);
+  });
 });

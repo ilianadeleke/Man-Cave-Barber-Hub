@@ -78,8 +78,12 @@ jobs:
           AUTH0_BARBER_ROLE_ID=${{ secrets.AUTH0_BARBER_ROLE_ID }}
           AUTH0_SPA_CLIENT_ID=${{ secrets.AUTH0_SPA_CLIENT_ID }}
           SHOP02_INTERNAL_KEY=${{ secrets.SHOP02_INTERNAL_KEY }}
+          SUPABASE_URL=${{ secrets.SUPABASE_URL }}
+          SUPABASE_STORAGE_SECRET_KEY=${{ secrets.SUPABASE_STORAGE_SECRET_KEY }}
+          SUPABASE_STORAGE_BUCKET=shop-images
           EOF_ENV
           echo "PREVIEW_HOST=$HOST" >> .env
+          echo "SUPABASE_STORAGE_NAMESPACE=$PROJECT" >> .env
 
       - name: Build the images (3 at a time, so the VM keeps enough memory)
         if: steps.capacity.outputs.full != 'true'

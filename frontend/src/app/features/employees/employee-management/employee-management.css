@@ -52,12 +52,6 @@
   background: linear-gradient(135deg, var(--brand-accent), var(--bg-header));
 }
 
-.avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .success {
   margin-bottom: var(--space-24);
   padding: var(--space-12) var(--space-16);

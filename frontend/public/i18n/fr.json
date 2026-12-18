@@ -447,6 +447,17 @@
       "qstNumber": "No de TVQ {{number}}"
     }
   },
+  "images": {
+    "upload": "Téléverser une photo",
+    "replace": "Remplacer la photo",
+    "remove": "Retirer la photo",
+    "undo": "Annuler la modification de la photo",
+    "hint": "JPEG, PNG ou WebP, maximum 2 Mo.",
+    "invalidType": "Choisissez une image JPEG, PNG ou WebP.",
+    "invalidSize": "Choisissez une image non vide de 2 Mo maximum.",
+    "alt": "Photo de {{name}}",
+    "saveFailed": "Les renseignements du barbier ont été enregistrés, mais la modification de la photo a échoué. Modifiez le barbier pour réessayer."
+  },
   "employees": {
     "editEmployee": "Modifier le barbier",
     "edit": "Modifier",

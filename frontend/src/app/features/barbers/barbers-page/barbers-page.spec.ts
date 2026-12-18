@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AuthService } from '@auth0/auth0-angular';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { Observable, of, throwError } from 'rxjs';
 import { UserRole } from '../../../core/auth/authorization.config';
 import { mockAuthorizationUser } from '../../../core/auth/authorization-test-support';
@@ -37,6 +37,9 @@ describe('BarbersPage', () => {
         { provide: AuthService, useValue: mockAuthorizationUser(role) },
       ],
     });
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { images: { alt: 'Photo of {{name}}' } });
+    translate.use('en');
     const fixture = TestBed.createComponent(BarbersPage);
     await fixture.whenStable();
     return { fixture, el: fixture.nativeElement as HTMLElement, getActiveBarbers };
@@ -47,7 +50,7 @@ describe('BarbersPage', () => {
 
     expect(el.querySelectorAll('app-barber-card').length).toBe(2);
     expect(el.querySelector('.placeholder')!.textContent).toContain('LT');
-    expect(el.querySelector('img')!.getAttribute('alt')).toBe('Sam Roy');
+    expect(el.querySelector('img')!.getAttribute('alt')).toBe('Photo of Sam Roy');
   });
 
   it('sends visitors to Services to start a booking', async () => {

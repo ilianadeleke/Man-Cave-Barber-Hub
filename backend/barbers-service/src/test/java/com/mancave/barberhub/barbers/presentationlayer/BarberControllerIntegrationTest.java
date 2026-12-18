@@ -2,6 +2,10 @@
 package com.mancave.barberhub.barbers.presentationlayer;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mancave.barberhub.barbers.domainclientlayer.media.SupabaseImageStorage;
+import com.mancave.barberhub.barbers.domainclientlayer.media.ValidatedImageTest;
+import org.springframework.http.HttpMethod;
+import org.springframework.mock.web.MockMultipartFile;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.anonymous;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.times;
@@ -49,6 +53,9 @@ class BarberControllerIntegrationTest {
 
     @MockBean
     private EmployeeDependenciesClient dependencies;
+
+    @MockBean
+    private SupabaseImageStorage storage;
 
     @SpyBean
     private UpcomingAppointmentsLookup upcomingAppointments;
@@ -503,4 +510,64 @@ class BarberControllerIntegrationTest {
             mockMvc.perform(delete(path).with(user("test").roles(role))).andExpect(status().isForbidden());
         }
     }
+
+    @Test
+    void adminCanUploadReplaceAndRemovePhotoWithoutAffectingBarber() throws Exception {
+        String created = mockMvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson("upload@example.com")))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String id = new ObjectMapper().readTree(created).get("barberId").asText();
+        String path = BASE_URL + "/" + id + "/photo";
+        when(storage.newKey(org.mockito.ArgumentMatchers.eq("barbers"),
+                org.mockito.ArgumentMatchers.eq(UUID.fromString(id)), any())).thenReturn("first", "second");
+        when(storage.publicUrl("first")).thenReturn("https://example.com/first.png");
+        when(storage.publicUrl("second")).thenReturn("https://example.com/second.png");
+
+        mockMvc.perform(multipart(HttpMethod.PUT, path).file(ValidatedImageTest.png()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.profilePhotoUrl").value("https://example.com/first.png"));
+        // An ordinary edit must preserve the photo, even when the JSON still includes null.
+        mockMvc.perform(put(BASE_URL + "/" + id).contentType(MediaType.APPLICATION_JSON)
+                        .content(employeeJson("upload@example.com")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.profilePhotoUrl").value("https://example.com/first.png"));
+        mockMvc.perform(multipart(HttpMethod.PUT, path).file(ValidatedImageTest.png()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.profilePhotoUrl").value("https://example.com/second.png"));
+        mockMvc.perform(get(BASE_URL + "/active"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.barberId == '" + id + "')].profilePhotoUrl")
+                        .value(org.hamcrest.Matchers.hasItem("https://example.com/second.png")));
+        mockMvc.perform(delete(path)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.profilePhotoUrl").isEmpty())
+                .andExpect(jsonPath("$.barberStatus").value("ACTIVE"));
+    }
+
+    @Test
+    void photoEndpointsRejectAnonymousAndNonAdminUsers() throws Exception {
+        String path = BASE_URL + "/" + UUID.randomUUID() + "/photo";
+        mockMvc.perform(multipart(HttpMethod.PUT, path).file(ValidatedImageTest.png()).with(anonymous()))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(delete(path).with(anonymous())).andExpect(status().isUnauthorized());
+        for (String role : new String[]{"BARBER", "CUSTOMER"}) {
+            mockMvc.perform(multipart(HttpMethod.PUT, path).file(ValidatedImageTest.png()).with(user("test").roles(role)))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(delete(path).with(user("test").roles(role))).andExpect(status().isForbidden());
+        }
+    }
+
+    @Test
+    void invalidPhotoReturnsValidationErrorBeforeStorageIsCalled() throws Exception {
+        String path = BASE_URL + "/" + UUID.randomUUID() + "/photo";
+        mockMvc.perform(multipart(HttpMethod.PUT, path)
+                        .file(new MockMultipartFile("file", "fake.png", "image/png", new byte[]{1})))
+                .andExpect(status().isUnprocessableEntity());
+        mockMvc.perform(multipart(HttpMethod.PUT, path)).andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    void cannotBypassUploadValidationBySubmittingAnExternalPhotoUrl() throws Exception {
+        String request = employeeJson("external@example.com")
+                .replace("\"profilePhotoUrl\": null", "\"profilePhotoUrl\": \"https://example.com/photo.png\"");
+        mockMvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON).content(request))
+                .andExpect(status().isUnprocessableEntity());
+    }
+
 }

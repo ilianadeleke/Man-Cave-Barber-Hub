@@ -6,6 +6,11 @@ spring:
   application:
     name: barbers-service
 
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
+
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/barberhub}
     username: ${DB_USER:barberhub}
