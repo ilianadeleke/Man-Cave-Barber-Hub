@@ -60,7 +60,7 @@ public class BarberServiceImpl implements BarberService {
                 commissionRate,
                 employeeForm.barberStatus(),
                 employeeForm.bio(),
-                employeeForm.profilePhotoUrl(),
+                null,
                 employeeForm.serviceIds()
         );
 
