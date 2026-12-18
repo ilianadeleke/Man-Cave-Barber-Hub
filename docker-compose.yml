@@ -58,6 +58,10 @@ services:
       CATALOG_SERVICE_URL: http://catalog-service:7003
       APPOINTMENTS_SERVICE_URL: http://appointments-service:7004
       SHOP02_INTERNAL_KEY: ${SHOP02_INTERNAL_KEY:-}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_STORAGE_SECRET_KEY: ${SUPABASE_STORAGE_SECRET_KEY:-}
+      SUPABASE_STORAGE_BUCKET: ${SUPABASE_STORAGE_BUCKET:-shop-images}
+      SUPABASE_STORAGE_NAMESPACE: ${SUPABASE_STORAGE_NAMESPACE:-${COMPOSE_PROJECT_NAME:-local}}
     depends_on: *depends-on-db
     healthcheck:
       <<: *spring-healthcheck

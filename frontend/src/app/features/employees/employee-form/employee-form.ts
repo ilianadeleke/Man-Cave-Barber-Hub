@@ -1,4 +1,13 @@
-import { Component, EventEmitter, OnInit, Output, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  OnInit,
+  Output,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -20,12 +29,11 @@ import { AppValidators } from '../../../core/validation/app-validators';
 import { FormInput } from '../../../shared/components/form-input/form-input';
 import { maxDecimals } from '../../admin/settings/billing/billing-settings.models';
 
-/** Same rule as ValidationPatterns.HTTPS_URL in barbers-service. */
-const HTTPS_URL_PATTERN = /^https:\/\/[^\s<>"]+$/;
+import { ImagePicker } from '../../../shared/components/image-picker/image-picker';
 
 @Component({
   selector: 'app-employee-form',
-  imports: [ReactiveFormsModule, TranslatePipe, FormInput],
+  imports: [ReactiveFormsModule, TranslatePipe, FormInput, ImagePicker],
   templateUrl: './employee-form.html',
   styleUrl: './employee-form.css',
 })
@@ -34,12 +42,15 @@ export class EmployeeForm implements OnInit {
   private readonly api = inject(EmployeeApiClient);
 
   readonly employee = input<BarberResponseDTO | null>(null);
+  readonly photoPicker = viewChild(ImagePicker);
 
   @Output() employeeUpdated = new EventEmitter<BarberResponseDTO>();
 
   @Output() employeeAdded = new EventEmitter<BarberResponseDTO>();
 
   @Output() cancelled = new EventEmitter<void>();
+
+  @Output() photoSaveFailed = new EventEmitter<void>();
 
   readonly submitting = signal(false);
   readonly needsReview = signal(false);
@@ -59,7 +70,6 @@ export class EmployeeForm implements OnInit {
         phoneNumber: employee.phoneNumber,
         barberPercentage: employee.barberPercentage,
         bio: employee.bio ?? '',
-        profilePhotoUrl: employee.profilePhotoUrl ?? '',
         serviceIds: [...employee.serviceIds],
       });
     }
@@ -89,7 +99,6 @@ export class EmployeeForm implements OnInit {
     phoneNumber: FormControl<string>;
     barberPercentage: FormControl<number | null>;
     bio: FormControl<string>;
-    profilePhotoUrl: FormControl<string>;
     serviceIds: FormControl<string[]>;
   }> = this.fb.nonNullable.group({
     firstName: ['', [AppValidators.notBlank, Validators.maxLength(100)]],
@@ -108,8 +117,6 @@ export class EmployeeForm implements OnInit {
     ]),
 
     bio: ['', Validators.maxLength(2000)],
-
-    profilePhotoUrl: ['', [Validators.maxLength(2048), Validators.pattern(HTTPS_URL_PATTERN)]],
 
     serviceIds: this.fb.nonNullable.control<string[]>([], AppValidators.notBlank),
   });
@@ -156,6 +163,7 @@ export class EmployeeForm implements OnInit {
 
     if (
       this.form.invalid ||
+      this.photoPicker()?.invalid() ||
       this.submitting() ||
       this.needsReview() ||
       this.catalogLoading() ||
@@ -179,10 +187,11 @@ export class EmployeeForm implements OnInit {
       shopPercentage: this.shopPercentage,
       barberStatus: this.employee()?.barberStatus ?? 'ACTIVE',
       bio: values.bio.trim() || null,
-      profilePhotoUrl: values.profilePhotoUrl.trim() || null,
+      profilePhotoUrl: null, // Photo mutations are handled only by the photo endpoint.
       serviceIds: values.serviceIds,
     };
 
+    const photo = this.photoPicker()?.selection();
     this.submitting.set(true);
 
     const employee = this.employee();
@@ -190,14 +199,7 @@ export class EmployeeForm implements OnInit {
       ? this.api.updateBarber(employee.barberId, request)
       : this.api.addBarber(request);
     save.subscribe({
-      next: (employee) => {
-        this.submitting.set(false);
-        if (this.employee()) {
-          this.employeeUpdated.emit(employee);
-        } else {
-          this.employeeAdded.emit(employee);
-        }
-      },
+      next: (saved) => this.savePhoto(saved, photo),
 
       error: (response) => {
         this.submitting.set(false);
@@ -219,6 +221,35 @@ export class EmployeeForm implements OnInit {
         }
       },
     });
+  }
+
+  private savePhoto(saved: BarberResponseDTO, photo: File | null | undefined): void {
+    if (photo === undefined) {
+      this.finishSave(saved);
+      return;
+    }
+
+    const change = photo
+      ? this.api.uploadPhoto(saved.barberId, photo)
+      : this.api.removePhoto(saved.barberId);
+    change.subscribe({
+      next: (updated) =>
+        this.finishSave({ ...updated, invitationRequested: saved.invitationRequested }),
+      error: () => {
+        // The profile was already saved. Never repeat account provisioning after a photo error.
+        this.photoSaveFailed.emit();
+        this.finishSave(saved);
+      },
+    });
+  }
+
+  private finishSave(saved: BarberResponseDTO): void {
+    this.submitting.set(false);
+    if (this.employee()) {
+      this.employeeUpdated.emit(saved);
+    } else {
+      this.employeeAdded.emit(saved);
+    }
   }
 
   getErrorMessage(): string {

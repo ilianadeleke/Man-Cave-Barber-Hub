@@ -1,0 +1,39 @@
+<div class="image-picker">
+  <div class="preview">
+    @if (preview(); as photo) {
+      <img [src]="photo" [alt]="'images.alt' | translate: { name: name() }" />
+    }
+  </div>
+  <div class="controls">
+    <input
+      [id]="inputId()"
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      class="visually-hidden file-input"
+      [disabled]="disabled()"
+      [attr.aria-describedby]="inputId() + '-hint' + (invalid() ? ' ' + inputId() + '-error' : '')"
+      [attr.aria-invalid]="invalid()"
+      (change)="selectFile($event)"
+    />
+    <label class="btn btn-secondary upload-button" [for]="inputId()">
+      {{ (preview() ? 'images.replace' : 'images.upload') | translate }}
+    </label>
+    @if (preview()) {
+      <button type="button" class="btn btn-secondary" [disabled]="disabled()" (click)="remove()">
+        {{ 'images.remove' | translate }}
+      </button>
+    }
+    @if (selection() !== undefined || invalid()) {
+      <button type="button" class="btn btn-secondary" [disabled]="disabled()" (click)="undo()">
+        {{ 'images.undo' | translate }}
+      </button>
+    }
+    <p [id]="inputId() + '-hint'" class="hint">{{ 'images.hint' | translate }}</p>
+    @if (fileName(); as file) {
+      <p class="hint">{{ file }}</p>
+    }
+    @if (error(); as message) {
+      <p class="error" [id]="inputId() + '-error'" role="alert">{{ message | translate }}</p>
+    }
+  </div>
+</div>

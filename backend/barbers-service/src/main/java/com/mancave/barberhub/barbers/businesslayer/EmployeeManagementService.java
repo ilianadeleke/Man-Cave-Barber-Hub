@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -46,9 +47,12 @@ public class EmployeeManagementService {
                 .filter(existing -> !existing.getBarberId().equals(id)).isPresent()) {
             throw new ConflictException("error.employee.emailTaken", "email");
         }
+        if (form.profilePhotoUrl() != null && !Objects.equals(form.profilePhotoUrl(), barber.getProfilePhotoUrl())) {
+            throw new InvalidInputException("error.image.useUpload");
+        }
         dependencies.validateServices(form.serviceIds());
         barber.updateProfile(form.firstName(), form.lastName(), new BarberContactInfo(email, form.phoneNumber()),
-                rate, form.bio(), form.profilePhotoUrl(), form.serviceIds());
+                rate, form.bio(), barber.getProfilePhotoUrl(), form.serviceIds());
         repository.flush();
         return BarberResponseDTO.from(barber);
     }

@@ -1,8 +1,9 @@
-@if (barber().profilePhotoUrl; as photo) {
-  <img class="photo" [src]="photo" [alt]="fullName()" loading="lazy" />
-} @else {
-  <div class="photo placeholder" aria-hidden="true">{{ initials() }}</div>
-}
+<app-barber-avatar
+  class="photo"
+  [url]="barber().profilePhotoUrl"
+  [firstName]="barber().firstName"
+  [lastName]="barber().lastName"
+/>
 <h3 class="text-h3 name">{{ fullName() }}</h3>
 @if (barber().bio; as bio) {
   <p class="text-small text-secondary bio">{{ bio }}</p>

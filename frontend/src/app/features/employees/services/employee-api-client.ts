@@ -57,6 +57,20 @@ export class EmployeeApiClient {
     });
   }
 
+  uploadPhoto(id: string, file: File): Observable<BarberResponseDTO> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.put<BarberResponseDTO>(`${this.baseUrl}/${id}/photo`, body, {
+      context: silentErrors(),
+    });
+  }
+
+  removePhoto(id: string): Observable<BarberResponseDTO> {
+    return this.http.delete<BarberResponseDTO>(`${this.baseUrl}/${id}/photo`, {
+      context: silentErrors(),
+    });
+  }
+
   previewDeactivation(id: string): Observable<DeactivationPreview> {
     return this.http.get<DeactivationPreview>(`${this.baseUrl}/${id}/deactivation-preview`, {
       context: silentErrors(),

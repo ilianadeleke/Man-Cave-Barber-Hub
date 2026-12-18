@@ -125,7 +125,7 @@ The cleaning is the second layer. The first is that **text is never put into HTM
 
 - Angular escapes `{{ }}` and `[property]` bindings. Never use `[innerHTML]`, `bypassSecurityTrust…()` or `ElementRef.nativeElement.innerHTML` with user text.
 - E-mails and invoice PDFs (not built yet): the HTML template must escape user text (e.g. Thymeleaf `th:text`, never `th:utext`).
-- Links and images from users (`profilePhotoUrl`) must match `ValidationPatterns.HTTPS_URL`, so a `javascript:` URL can't be saved.
+- Legacy `profilePhotoUrl` values must match `ValidationPatterns.HTTPS_URL`. New photo changes go through the Admin-only multipart upload endpoint (JPEG, PNG or WebP, up to 2 MiB).
 
 ## 4. SQL injection
 

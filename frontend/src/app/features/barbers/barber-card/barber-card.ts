@@ -1,8 +1,10 @@
 import { Component, computed, input } from '@angular/core';
 import { ActiveBarber } from '../../employees/services/employee-api-client';
+import { BarberAvatar } from '../../../shared/components/barber-avatar/barber-avatar';
 
 @Component({
   selector: 'app-barber-card',
+  imports: [BarberAvatar],
   templateUrl: './barber-card.html',
   styleUrl: './barber-card.css',
 })
@@ -11,8 +13,5 @@ export class BarberCard {
 
   protected readonly fullName = computed(
     () => `${this.barber().firstName} ${this.barber().lastName}`,
-  );
-  protected readonly initials = computed(() =>
-    `${this.barber().firstName[0]}${this.barber().lastName[0]}`.toUpperCase(),
   );
 }
