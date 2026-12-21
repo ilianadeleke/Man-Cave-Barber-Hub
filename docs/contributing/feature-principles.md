@@ -43,6 +43,7 @@ Story: MCBH-20. Every value a user can send is checked on both sides, and text i
 - [ ] Changed a pattern in `ValidationPatterns.java`? Change `app-validators.ts` in the same PR (and the reverse).
 - [ ] No SQL or JPQL built by joining strings. User-chosen sort columns go through a fixed list.
 - [ ] No `[innerHTML]` or `bypassSecurityTrust…()` with user text. A `@RawInput` field has its own strict rule.
+- [ ] A new custom constraint annotation (like `@ValidPhoneNumber`) has its path in the `unused` exclude list of `backend/qodana.yaml`. Qodana reports its `message()`, `groups()` and `payload()` as unused because the validator calls them by reflection.
 
 ### SEC-02: Error handling
 
@@ -59,6 +60,7 @@ Story: MCBH-14. Every piece of text a user can see exists in English and French.
 
 - [ ] No hard-coded text in templates, attributes (`aria-label`, `placeholder`, `alt`, `title`) or TypeScript toasts.
 - [ ] Every new key is in both `en.json` and `fr.json`. Backend messages are in both `.properties` files.
+- [ ] A new service's `messages_fr.properties` is in the `SpellCheckingInspection` exclude list of `backend/qodana.yaml`, so Qodana doesn't read French as typos.
 - [ ] Dates and prices use `localDate` / `localCurrency`.
 - [ ] You switched to FR and checked every screen you touched, including errors and empty states. Screenshots in both languages are in the PR for UI changes.
 

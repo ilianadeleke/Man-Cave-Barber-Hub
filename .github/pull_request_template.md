@@ -30,11 +30,13 @@ Check each item, or write **N/A** after it if your change doesn't touch that are
 **Localization (I18N-01)**
 - [ ] All new UI text is in both `en.json` and `fr.json` (see `frontend/I18N.md`), and new backend messages are in both `messages*.properties` files
 - [ ] Dates and prices use `localDate` / `localCurrency`
+- [ ] A new service's `messages_fr.properties` is in the `SpellCheckingInspection` exclude list of `backend/qodana.yaml`
 - [ ] I switched to FR and checked every screen I touched, including errors and empty states
 
 **Forms and input (SEC-01)**
 - [ ] Fields use the shared `<app-form-input>` and `AppValidators` rules, not a custom input or a one-off validator (see `docs/cross-cutting/form-validation.md`)
 - [ ] The request DTO has `@Valid` and the same rules as the form
+- [ ] A new custom constraint annotation is in the `unused` exclude list of `backend/qodana.yaml`
 - [ ] No SQL or JPQL built by joining strings, and no `[innerHTML]` or `bypassSecurityTrust…()` with user text
 
 **Error handling (SEC-02)**
