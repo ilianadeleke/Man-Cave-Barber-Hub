@@ -76,7 +76,7 @@ Stories: MCBH-17 (pages) and MCBH-27 (data). Users only see the pages and the da
 Epic: MCBH-11 (target: WCAG 2.1 AA). Only part of this is defined yet; the stories below will add to it.
 Until then, every UI PR checks:
 
-- [ ] **Lighthouse:** run Chrome DevTools > Lighthouse > **Accessibility** on every page you added or changed. Fix every issue your change added. Main pages must score at least 90 (the bar from A11Y-03a, MCBH-44). Put the score in the PR description.
+- [ ] **Lighthouse:** run Chrome DevTools > Lighthouse > **Accessibility** on every page you added or changed. Fix every issue your change added. Main pages must score at least 90 (the bar from A11Y-03a, MCBH-44). Write the score in the PR template's Accessibility checklist.
 - [ ] **Keyboard:** press Tab from the top of the page. You always see the focus ring, and you can reach every link, button and field. Never `outline: none` (see [STYLES.md, Focus](../../frontend/STYLES.md#focus)).
 - [ ] **Forms:** fields use `<app-form-input>` or `<app-form-field>`, so the label, `aria-invalid` and `aria-describedby` are already right.
 - [ ] Decorative icons have `aria-hidden="true"`; meaningful images and icon-only buttons have translated alternative text.
@@ -124,7 +124,7 @@ Then:
 
 1. Add or update its row in the table at the top, and remove it from **Planned principles** or the A11Y table.
 2. Put the full explanation (why, examples, known limits) in a guide in `docs/cross-cutting/` (see the [documentation guide](../documentation.md)), and link it.
-3. If reviewers should check it too, add one line to the checklist in `.github/pull_request_template.md`.
+3. If every PR author should tick it, add it to the **Feature principles** section of `.github/pull_request_template.md` (one short group, 2 or 3 lines).
 4. Tell the team in the channel. A new rule applies to PRs opened after it's merged; nobody has to redo merged work, but fix it when you're already in that code.
 
 Rules change. If a checklist item is wrong, outdated or too strict, change it here in a PR instead of ignoring
