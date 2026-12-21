@@ -1,6 +1,6 @@
 # Git and Pull Request Guidelines
 
-Back to [README](../README.md)
+Back to [README](../../README.md) · [Documentation guide](../documentation.md)
 
 ## 1. One branch per Jira ticket
 

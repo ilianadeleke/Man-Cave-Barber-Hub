@@ -1,7 +1,7 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
 // Shared form rules (SEC-01).
-// Each rule has the same twin on the backend, so a request that skips the form is refused with the same message (see docs/form-validation.md):
+// Each rule has the same twin on the backend, so a request that skips the form is refused with the same message (see docs/cross-cutting/form-validation.md):
 
 export const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).*$/;
 export const EMAIL_PATTERN = /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;

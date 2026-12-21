@@ -29,7 +29,7 @@
 /frontend/src/app/core/errors/ @JackyKBK
 /frontend/src/app/shared/components/error-toasts/ @JackyKBK
 /frontend/src/app/shared/components/error-banner/ @JackyKBK
-/docs/error-handling.md @JackyKBK
+/docs/cross-cutting/error-handling.md @JackyKBK
 
 # Gateway routes and security rules
 /backend/api-gateway/     @ilianadeleke @cauealDEV

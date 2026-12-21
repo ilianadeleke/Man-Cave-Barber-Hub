@@ -3,7 +3,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '@auth0/auth0-angular';
 import { map, take } from 'rxjs';
 
-/** Custom claim the Auth0 Post-Login Action puts in the ID token (docs/auth0/post-login-action.js). */
+/** Custom claim the Auth0 Post-Login Action puts in the ID token (docs/operations/auth0/post-login-action.js). */
 export const ROLES_CLAIM = 'https://mancave-barberhub/roles';
 
 export function hasRole(user: Record<string, unknown> | null | undefined, role: string): boolean {

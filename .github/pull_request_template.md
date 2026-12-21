@@ -15,7 +15,7 @@ Steps a reviewer can follow to check it works (pages to open, buttons to click, 
 Screenshots in **English and French**. For a new screen, screenshots of what it looks like.
 
 ## Architecture
-- [ ] No new communication between services, **or** I updated the C4 L2 diagram in `docs/c4`
+- [ ] No new communication between services, **or** I updated the C4 L2 diagram in `docs/architecture/c4`
 - [ ] No database change, **or** I added a new Flyway migration (I did not edit an old one)
 - [ ] No new API path, **or** I added its route in the gateway and its role rule in `SecurityConfig.java`
 

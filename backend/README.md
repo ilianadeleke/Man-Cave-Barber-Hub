@@ -63,7 +63,7 @@ com.mancave.barberhub.<service>
 ```
 
 Errors: throw `NotFoundException`, `InvalidInputException` or `ConflictException` with a message key from
-`messages.properties` / `messages_fr.properties`, and let the handler build the response. See [`docs/error-handling.md`](../docs/error-handling.md).
+`messages.properties` / `messages_fr.properties`, and let the handler build the response. See [`docs/cross-cutting/error-handling.md`](../docs/cross-cutting/error-handling.md).
 
 A service only reads and writes **its own schema**. If it needs data owned by another service, call
 that service's API (by ID), never its tables.
@@ -138,7 +138,7 @@ availability, and the admin reaches everyone's.
 
 | Endpoint | Who | What it does |
 |---|---|---|
-| `POST /api/v1/client-errors` | anyone | the frontend reports an unexpected browser error; the gateway logs it with the time, request ID and the user (when logged in) and returns 202 (see [`docs/error-handling.md`](../docs/error-handling.md)) |
+| `POST /api/v1/client-errors` | anyone | the frontend reports an unexpected browser error; the gateway logs it with the time, request ID and the user (when logged in) and returns 202 (see [`docs/cross-cutting/error-handling.md`](../docs/cross-cutting/error-handling.md)) |
 
 ### Customer accounts (MCBH-15)
 
@@ -161,7 +161,7 @@ Error messages are in English and French: every service picks `messages.properti
 
 **Where the `CUSTOMER` role comes from.** The roles, `email` and `email_verified` claims are added by an
 Auth0 Post-Login Action. Its code, how it picks the role and how to set it up are in
-[`docs/auth0/post-login-action.js`](../docs/auth0/post-login-action.js). In short: a user with no Auth0
+[`docs/operations/auth0/post-login-action.js`](../docs/operations/auth0/post-login-action.js). In short: a user with no Auth0
 role gets `CUSTOMER`, and a user who already has a role keeps it, so barber accounts must get `BARBER`
 in Auth0 before their first login. customers-service also saves `CUSTOMER` as the role of every account
 it creates (`user_accounts.role`).
@@ -199,7 +199,7 @@ The admin page is `/admin/services` in the frontend (Services and Pricing in the
 | `POST /api/v1/barbers/{barberId}/time-off`, `DELETE /api/v1/barbers/{barberId}/time-off/{timeOffId}` | `ADMIN` | add or remove any barber's time off |
 | `POST /api/v1/barbers/me/availability/check`, `POST /api/v1/barbers/me/time-off/check` | `BARBER` | how many booked appointments a change would remove (always 0 until CUST-04) |
 
-"Me" is the barber linked to the JWT subject in the customers-service `UserAccount` record. The internal account lookup uses the existing SHOP-02 shared key; changing contact email does not change this link. Only active barber profiles can use self-service. For seeded or manually created Auth0 barbers, see [legacy account linking](../docs/legacy-barber-account-linking.md). The shop hours come
+"Me" is the barber linked to the JWT subject in the customers-service `UserAccount` record. The internal account lookup uses the existing SHOP-02 shared key; changing contact email does not change this link. Only active barber profiles can use self-service. For seeded or manually created Auth0 barbers, see [legacy account linking](../docs/operations/legacy-barber-account-linking.md). The shop hours come
 from appointments-service (`APPOINTMENTS_SERVICE_URL`). The booked-appointment check is `AppointmentConflictChecker`;
 replace `NoAppointmentConflictChecker` when CUST-04 lands.
 

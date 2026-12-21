@@ -63,7 +63,7 @@ paper schedules and punch cards with one bilingual (English/French) platform whe
 
 ## Architecture
 
-MCBH is a microservice application (see the C4 diagrams in [`docs/c4`](docs/c4)).
+MCBH is a microservice application (see the C4 diagrams in [`docs/architecture/c4`](docs/architecture/c4)).
 The Angular frontend talks to a single **API gateway**, which checks the Auth0 token and forwards each
 request to the Spring Boot microservice that owns it. Supabase is used only as the PostgreSQL database:
 all services share one database, and each service owns its own schema.
@@ -157,7 +157,7 @@ The signup form checks the same rule (`AppValidators.password`), so users see th
 - Choosing a new password also removes a brute-force block.
 - The 1-hour lifetime also applies to the barber password-setup email. A barber whose link expired uses "Forgot password?".
 - **Email language:** both templates pick English or French from `user_metadata.preferred_language`, which customers-service saves at signup. Accounts without it get English.
-- The templates are in [`docs/auth0/email-templates`](docs/auth0/email-templates). Auth0 only uses custom templates with a custom email provider.
+- The templates are in [`docs/operations/auth0/email-templates`](docs/operations/auth0/email-templates). Auth0 only uses custom templates with a custom email provider.
 
 ## Repository structure
 
@@ -170,13 +170,13 @@ man-cave-barber-hub/
 ├── docker-compose.yml     Local stack: Postgres, all services, gateway and frontend
 ├── .env.example           Supabase and Auth0 settings (copy to .env)
 ├── database/              ERD, seed data and SQL helper scripts
-├── docs/
-│   ├── c4/                C4 Level 2, Level 3 and deployment diagrams (.puml + .png)
-│   ├── domain-model/      DDD domain model (M1 original, M2 updated)
-│   ├── use-cases/         Use case diagrams
-│   ├── dlcd-dlsd/         Design-level class and sequence diagrams
-│   ├── ui-mockups/        Figma mockups
-│   └── milestones/        Milestone deliverables (proposal, M1, M2…)
+├── docs/                  Team documentation (see docs/documentation.md for the full index)
+│   ├── documentation.md   How the docs are organized, and the index of every doc
+│   ├── contributing/      Git and PR rules, and the principles every feature PR follows
+│   ├── cross-cutting/     Rules that apply to every feature (error handling, validation…)
+│   ├── features/          How one feature or API works
+│   ├── architecture/      C4 diagrams and other design views
+│   └── operations/        Procedures and copies of settings that live outside Git (Auth0)
 └── .github/               Issue / PR templates and CI workflow
 ```
 
