@@ -21,6 +21,7 @@ Screenshots in **English and French**. For a new screen, screenshots of what it 
 
 ## Checklist
 - [ ] PR title follows `feat(MCBH-<id>): short description`
+- [ ] My change follows every principle in `docs/contributing/feature-principles.md` that applies to it
 - [ ] My branch is up to date with `main`, and CI is green
 - [ ] I added or updated tests, and they pass locally (`npm test` / `./gradlew test`)
 - [ ] All new UI text is in both `en.json` and `fr.json` (see `frontend/I18N.md`)

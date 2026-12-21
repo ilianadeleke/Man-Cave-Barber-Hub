@@ -67,6 +67,7 @@ Examples: `feat(MCBH-14): add english/french localization`, `bug(MCBH-31): fix p
 
 **Reviewer checklist:**
 
+- [ ] The change follows the [feature principles](feature-principles.md) that apply to it
 - [ ] I pulled the branch and ran it, or I checked the screenshots for UI changes
 - [ ] The code is in the right place (`core/`, `shared/`, `features/<feature>/`, or the right service and layer)
 - [ ] There are tests for the new logic, and CI passes
