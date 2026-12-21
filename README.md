@@ -115,7 +115,7 @@ all services share one database, and each service owns its own schema.
 
 One bounded context, **Barbershop Management**, split into sub-domains:
 Customer, Barber, Service Catalog, Appointment Scheduling (incl. Shop Schedule), Billing (Receipt, revenue split),
-Loyalty, Review and Analytics. The full model is in [`docs/domain-model`](docs/domain-model).
+Loyalty, Review and Analytics.
 
 Key business rules:
 - A barber cannot be double-booked, and a barber's schedule must fit inside the shop's opening hours.
@@ -169,7 +169,6 @@ man-cave-barber-hub/
 │   └── *-service/         One Spring Boot microservice per sub-domain, each with its own Flyway migrations
 ├── docker-compose.yml     Local stack: Postgres, all services, gateway and frontend
 ├── .env.example           Supabase and Auth0 settings (copy to .env)
-├── database/              ERD, seed data and SQL helper scripts
 ├── docs/                  Team documentation (see docs/documentation.md for the full index)
 │   ├── documentation.md   How the docs are organized, and the index of every doc
 │   ├── contributing/      Git and PR rules, and the principles every feature PR follows
@@ -274,7 +273,7 @@ Maintenance on the VM (`ssh ubuntu@<vm-ip>`):
 | Sprint 4 | Jan 20 – Feb 2, 2027 | Billing, walk-ins, appointment management, audit log |
 | Sprint 5 | Feb 3 – Feb 16, 2027 | Loyalty & rewards, reviews, analytics |
 
-Work is tracked in Jira (project key **ECP**): 13 epics, 44 user stories.
+Work is tracked in Jira, project key **MCBH**.
 
 ## Contributing
 
