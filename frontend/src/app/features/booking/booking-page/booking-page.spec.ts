@@ -99,6 +99,25 @@ describe('BookingPage', () => {
     expect(continueButton(harness).disabled).toBe(false);
   });
 
+  it('moves focus to the date on Continue, and back to the chosen barber on Change barber', async () => {
+    const harness = await open('/book?serviceId=s-1');
+    document.body.appendChild(harness.fixture.nativeElement);
+    radios(harness)[1].click();
+    await harness.fixture.whenStable();
+
+    continueButton(harness).click();
+    await harness.fixture.whenStable();
+    expect(document.activeElement?.id).toBe('booking-date');
+
+    const change = [...harness.routeNativeElement!.querySelectorAll('button')].find((b) =>
+      b.textContent.includes('booking.changeBarber'),
+    )!;
+    change.click();
+    await harness.fixture.whenStable();
+    expect(document.activeElement).toBe(radios(harness)[1]);
+    harness.fixture.nativeElement.remove();
+  });
+
   it('opens step 3 for every barber with No preference', async () => {
     const harness = await open('/book?serviceId=s-1&barberId=any');
     expect(harness.routeNativeElement!.querySelector('app-booking-time-step')).not.toBeNull();

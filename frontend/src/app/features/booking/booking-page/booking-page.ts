@@ -1,4 +1,14 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  OnInit,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -41,6 +51,8 @@ export class BookingPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
+  private readonly injector = inject(Injector);
   private readonly retry$ = new BehaviorSubject<void>(undefined);
 
   protected readonly NO_PREFERENCE = NO_PREFERENCE;
@@ -127,19 +139,35 @@ export class BookingPage implements OnInit {
   }
 
   continue(): void {
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { barberId: this.selected() },
-      queryParamsHandling: 'merge',
-    });
+    void this.router
+      .navigate([], {
+        relativeTo: this.route,
+        queryParams: { barberId: this.selected() },
+        queryParamsHandling: 'merge',
+      })
+      .then(() => this.focusAfterRender('#booking-date'));
   }
 
   // Back to step 2; the barber stays selected in the list.
   changeBarber(): void {
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { barberId: null, date: null, time: null, slotBarberId: null },
-      queryParamsHandling: 'merge',
-    });
+    void this.router
+      .navigate([], {
+        relativeTo: this.route,
+        queryParams: { barberId: null, date: null, time: null, slotBarberId: null },
+        queryParamsHandling: 'merge',
+      })
+      .then(() => this.focusAfterRender('input[name="barber"]:checked', 'input[name="barber"]'));
+  }
+
+  private focusAfterRender(...selectors: string[]): void {
+    afterNextRender(
+      () => {
+        const target = selectors
+          .map((selector) => this.host.querySelector<HTMLElement>(selector))
+          .find((element) => element !== null);
+        target?.focus();
+      },
+      { injector: this.injector },
+    );
   }
 }
