@@ -19,6 +19,7 @@ import { SectionHeading } from '../../../shared/components/section-heading/secti
 import { Card } from '../../../shared/components/card/card';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { LoadingState } from '../../../shared/components/loading-state/loading-state';
+import { DialogFocus } from '../../../shared/directives/dialog-focus';
 
 interface FormDialogState {
   service: BarberService | null;
@@ -26,6 +27,7 @@ interface FormDialogState {
 
 @Component({
   imports: [
+    DialogFocus,
     TranslatePipe,
     LocalCurrencyPipe,
     ServiceFormDialog,

@@ -35,9 +35,10 @@ import {
 import { CatalogService } from '../../../core/catalog/catalog.service';
 import { AppValidators } from '../../../core/validation/app-validators';
 import { FormInput } from '../../../shared/components/form-input/form-input';
+import { DialogFocus } from '../../../shared/directives/dialog-focus';
 
 @Component({
-  imports: [ReactiveFormsModule, TranslatePipe, FormInput],
+  imports: [ReactiveFormsModule, TranslatePipe, FormInput, DialogFocus],
   selector: 'app-service-form-dialog',
   styleUrls: ['../admin.css', './service-form-dialog.css'],
   templateUrl: './service-form-dialog.html',

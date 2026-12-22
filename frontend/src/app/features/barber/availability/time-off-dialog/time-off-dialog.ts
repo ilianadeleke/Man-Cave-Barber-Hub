@@ -10,6 +10,7 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 import { FormField } from '../../../../shared/components/form-field/form-field';
+import { DialogFocus } from '../../../../shared/directives/dialog-focus';
 import {
   Message,
   TimeOff,
@@ -32,7 +33,7 @@ interface Draft {
 
 @Component({
   selector: 'app-time-off-dialog',
-  imports: [TranslatePipe, FormField],
+  imports: [TranslatePipe, FormField, DialogFocus],
   templateUrl: './time-off-dialog.html',
   styleUrl: './time-off-dialog.css',
 })
