@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 
 import { EmployeeForm } from '../employee-form/employee-form';
+import { BarberAvatar } from '../../../shared/components/barber-avatar/barber-avatar';
 import { EmployeeApiClient } from '../services/employee-api-client';
 import { BarberResponseDTO } from '../models/barber-response.dto';
 
@@ -22,7 +23,15 @@ import { SectionHeading } from '../../../shared/components/section-heading/secti
 
 @Component({
   selector: 'app-employee-management',
-  imports: [EmployeeForm, TranslatePipe, Card, EmptyState, LoadingState, SectionHeading],
+  imports: [
+    EmployeeForm,
+    BarberAvatar,
+    TranslatePipe,
+    Card,
+    EmptyState,
+    LoadingState,
+    SectionHeading,
+  ],
   templateUrl: './employee-management.html',
   styleUrls: ['../../admin/admin-table.css', '../../admin/admin.css', './employee-management.css'],
 })
@@ -35,6 +44,7 @@ export class EmployeeManagement implements OnInit {
   readonly editing = signal<BarberResponseDTO | null>(null);
   readonly removing = signal<BarberResponseDTO | null>(null);
   readonly updateNotice = signal<string | null>(null);
+  readonly photoWarning = signal(false);
   readonly upcoming = signal<number | null>(null);
   readonly previewLoading = signal(false);
   readonly deactivateError = signal(false);
@@ -184,6 +194,7 @@ export class EmployeeManagement implements OnInit {
   private clearNotices(): void {
     this.success.set(false);
     this.updateNotice.set(null);
+    this.photoWarning.set(false);
   }
 
   onEmployeeAdded(employee: BarberResponseDTO): void {

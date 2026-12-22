@@ -31,6 +31,9 @@ public class BarberServiceImpl implements BarberService {
     public Barber addBarber(EmployeeFormDTO employeeForm) {
 
         validateEmployee(employeeForm);
+        if (employeeForm.profilePhotoUrl() != null) {
+            throw new InvalidInputException("error.image.useUpload");
+        }
 
         String normalizedEmail = employeeForm.email()
                 .trim()
@@ -57,7 +60,7 @@ public class BarberServiceImpl implements BarberService {
                 commissionRate,
                 employeeForm.barberStatus(),
                 employeeForm.bio(),
-                employeeForm.profilePhotoUrl(),
+                null,
                 employeeForm.serviceIds()
         );
 

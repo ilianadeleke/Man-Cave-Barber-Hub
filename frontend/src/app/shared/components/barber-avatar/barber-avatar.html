@@ -1,0 +1,14 @@
+@if (url(); as photo) {
+  @if (failedUrl() !== photo) {
+    <img
+      [src]="photo"
+      [alt]="'images.alt' | translate: { name: name() }"
+      loading="lazy"
+      (error)="failedUrl.set(photo)"
+    />
+  } @else {
+    <span class="placeholder" aria-hidden="true">{{ initials() }}</span>
+  }
+} @else {
+  <span class="placeholder" aria-hidden="true">{{ initials() }}</span>
+}

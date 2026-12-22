@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BarberCard } from './barber-card';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { ActiveBarber } from '../../employees/services/employee-api-client';
 
 const sam: ActiveBarber = {
@@ -23,7 +24,13 @@ describe('BarberCard', () => {
   }
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [BarberCard] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [BarberCard],
+      providers: [provideTranslateService()],
+    }).compileComponents();
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { images: { alt: 'Photo of {{name}}' } });
+    translate.use('en');
   });
 
   it('should create', async () => {
@@ -47,7 +54,7 @@ describe('BarberCard', () => {
     await render({ ...sam, profilePhotoUrl: 'https://example.com/sam.jpg' });
     const img = el.querySelector('img');
     expect(img?.getAttribute('src')).toBe('https://example.com/sam.jpg');
-    expect(img?.getAttribute('alt')).toBe('Sam Fade');
+    expect(img?.getAttribute('alt')).toBe('Photo of Sam Fade');
   });
 
   it('hides the bio when there is none', async () => {

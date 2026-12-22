@@ -402,4 +402,22 @@ class SecurityConfigTest {
         webTestClient.get().uri("/api/v1/rewards").exchange().expectStatus().isUnauthorized();
     }
 
+
+    @Test
+    void photoChangesRequireAdminAtGateway() {
+        String path = "/api/v1/barbers/" + UUID.randomUUID() + "/photo";
+        webTestClient.put().uri(path).exchange().expectStatus().isUnauthorized();
+        webTestClient.delete().uri(path).exchange().expectStatus().isUnauthorized();
+        for (String role : new String[]{"CUSTOMER", "BARBER"}) {
+            webTestClient.mutateWith(user(role, true)).put().uri(path)
+                    .exchange().expectStatus().isForbidden();
+            webTestClient.mutateWith(user(role, true)).delete().uri(path)
+                    .exchange().expectStatus().isForbidden();
+        }
+        webTestClient.mutateWith(user("ADMIN", true)).put().uri(path)
+                .exchange().expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+        webTestClient.mutateWith(user("ADMIN", true)).delete().uri(path)
+                .exchange().expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
 }

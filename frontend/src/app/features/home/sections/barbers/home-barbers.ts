@@ -6,11 +6,12 @@ import { BarberService } from '../../../../core/catalog/catalog.models';
 import { CatalogService } from '../../../../core/catalog/catalog.service';
 import { ActiveBarber, EmployeeApiClient } from '../../../employees/services/employee-api-client';
 import { HomeMediaService } from '../../home-media.service';
+import { BarberAvatar } from '../../../../shared/components/barber-avatar/barber-avatar';
 
 export const MAX_TAGS = 2;
 
 @Component({
-  imports: [RouterLink, TranslatePipe],
+  imports: [RouterLink, TranslatePipe, BarberAvatar],
   selector: 'app-home-barbers',
   styleUrls: ['../home-section.css', './home-barbers.css'],
   templateUrl: './home-barbers.html',
@@ -62,9 +63,5 @@ export class HomeBarbers implements OnInit {
       .map((id) => names.get(id))
       .filter((name): name is string => !!name)
       .slice(0, MAX_TAGS);
-  }
-
-  initials(barber: ActiveBarber): string {
-    return `${barber.firstName.charAt(0)}${barber.lastName.charAt(0)}`.toUpperCase();
   }
 }
