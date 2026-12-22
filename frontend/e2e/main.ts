@@ -74,6 +74,7 @@ const mockHttp: HttpInterceptorFn = (request, next) => {
     ((request.method === 'GET' &&
       [
         '/api/v1/services',
+        '/api/v1/services/all',
         '/api/v1/invoices/tax-rates',
         '/api/v1/barbers',
         '/api/v1/barbers/active',
