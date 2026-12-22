@@ -1,6 +1,6 @@
 # Git and Pull Request Guidelines
 
-Back to [README](../README.md)
+Back to [README](../../README.md) · [Documentation guide](../documentation.md)
 
 ## 1. One branch per Jira ticket
 
@@ -67,6 +67,7 @@ Examples: `feat(MCBH-14): add english/french localization`, `bug(MCBH-31): fix p
 
 **Reviewer checklist:**
 
+- [ ] The change follows the [feature principles](feature-principles.md) that apply to it
 - [ ] I pulled the branch and ran it, or I checked the screenshots for UI changes
 - [ ] The code is in the right place (`core/`, `shared/`, `features/<feature>/`, or the right service and layer)
 - [ ] There are tests for the new logic, and CI passes
@@ -114,5 +115,10 @@ Replace the example paths with your own files. `git status` lists the files you 
 
 - Java: `@SuppressWarnings("unused") // called by Spring`
 - TypeScript: `// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- tests pass partial routes`
+
+**Known false alarms handled in `backend/qodana.yaml`** (the `exclude` list, one path per file). Add your file there in the same PR:
+
+- A new custom constraint annotation (like `ValidPhoneNumber.java`) goes under `unused`: its `message()`, `groups()` and `payload()` are called by the validator through reflection, so Qodana thinks they're never used.
+- A new service's `messages_fr.properties` goes under `SpellCheckingInspection`: the spell check reads French as typos.
 
 The rules are in `backend/.qodana/mcbh-profile.yaml` and `frontend/eslint.config.js`.
