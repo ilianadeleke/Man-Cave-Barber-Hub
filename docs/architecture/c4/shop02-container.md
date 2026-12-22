@@ -16,4 +16,4 @@ flowchart LR
   catalog --> sdb[(catalog schema)]
 ```
 
-Only the service-side clients receive the internal key. `/internal/barber-accounts` is not a public gateway route. See [integration notes](../shop02-integration.md) for failure handling and deployment constraints.
+Only the service-side clients receive the internal key. `/internal/barber-accounts` is not a public gateway route. See [integration notes](../../features/shop02-integration.md) for failure handling and deployment constraints.
