@@ -17,7 +17,8 @@ env:
 
 jobs:
   deploy:
-    if: github.event.action != 'closed'
+    # Dependabot PRs only bump dependencies and can't read the repo secrets, so they get no preview.
+    if: github.event.action != 'closed' && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: [self-hosted, preview]
     timeout-minutes: 45
     permissions:
