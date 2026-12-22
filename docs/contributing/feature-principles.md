@@ -26,7 +26,8 @@ so you can check your PR against all of them before asking for a review.
 | [SEC-02](#sec-02-error-handling) | Error handling | In place | [error-handling.md](../cross-cutting/error-handling.md) |
 | [I18N-01](#i18n-01-english-and-french) | English and French | In place | [frontend/I18N.md](../../frontend/I18N.md) |
 | [AUTHZ-01/02](#authz-0102-access-rules) | Access rules | In place | [backend/README.md, Access rules](../../backend/README.md#access-rules-mcbh-27) |
-| [A11Y](#a11y-accessibility) | Accessibility | Partly defined | [frontend/STYLES.md](../../frontend/STYLES.md) (focus, form fields) |
+| [A11Y-01](#a11y-01-keyboard-only-use) | Keyboard-only use | In place | [keyboard-access.md](../cross-cutting/keyboard-access.md) |
+| [A11Y](#a11y-accessibility) | Accessibility (other stories) | Partly defined | [frontend/STYLES.md](../../frontend/STYLES.md) (focus, form fields) |
 | [Planned](#planned-principles) | Audit log, personal data, security headers, mobile… | Not defined yet | |
 
 ---
@@ -73,13 +74,23 @@ Stories: MCBH-17 (pages) and MCBH-27 (data). Users only see the pages and the da
 - [ ] The service takes the user from the token (`/me`, `AuthenticatedUser`), never from an ID in the URL or the body. Changing an ID can't show or change another user's data, and a test proves it.
 - [ ] A public endpoint never returns contact or commission data.
 
+### A11Y-01: Keyboard-only use
+
+Story: MCBH-31. Everything in the app works with the keyboard alone.
+
+- [ ] Every clickable thing is a `<button>` or an `<a>`. No `(click)` on a `<div>`, `<span>`, `<li>` or `<img>`, and no `tabindex` above 0.
+- [ ] Tab from "Skip to content" to the footer: the order follows the page, and you always see the focus ring (also on a hidden native input).
+- [ ] An overlay is a native `<dialog>` with `showModal()`, or a `<div role="dialog">` with `appDialogFocus` and `(keydown.escape)`. Tab can't leave it, Esc closes it, and focus goes back to the button that opened it.
+- [ ] When the button you pressed disappears (a step changes, a row is removed), focus moves to what comes next instead of back to the top of the page.
+- [ ] You did the page's main task with the keyboard only, and wrote what you checked in the PR.
+
 ### A11Y: Accessibility
 
 Epic: MCBH-11 (target: WCAG 2.1 AA). Only part of this is defined yet; the stories below will add to it.
 Until then, every UI PR checks:
 
 - [ ] **Lighthouse:** run Chrome DevTools > Lighthouse > **Accessibility** on every page you added or changed. Fix every issue your change added. Main pages must score at least 90 (the bar from A11Y-03a, MCBH-44). Write the score in the PR template's Accessibility checklist.
-- [ ] **Keyboard:** press Tab from the top of the page. You always see the focus ring, and you can reach every link, button and field. Never `outline: none` (see [STYLES.md, Focus](../../frontend/STYLES.md#focus)).
+- [ ] **Keyboard:** follow [A11Y-01](#a11y-01-keyboard-only-use) above. Never `outline: none` (see [STYLES.md, Focus](../../frontend/STYLES.md#focus)).
 - [ ] **Forms:** fields use `<app-form-input>` or `<app-form-field>`, so the label, `aria-invalid` and `aria-describedby` are already right.
 - [ ] Decorative icons have `aria-hidden="true"`; meaningful images and icon-only buttons have translated alternative text.
 
@@ -87,7 +98,6 @@ To be added here when each story is merged (owner: the story's assignee):
 
 | Story | Jira | Adds the rule for |
 | --- | --- | --- |
-| A11Y-01 | MCBH-31 | Keyboard-only use: tab order, overlays closed with Esc, focus returned, "Skip to content" |
 | A11Y-02 | MCBH-43 | Screen readers: labels, heading order, messages read out, page language |
 | A11Y-03a | MCBH-44 | Contrast 4.5:1, never colour alone, 200% zoom |
 | A11Y-03b | MCBH-75 | Larger text and high-contrast theme: every page still works with them on |
