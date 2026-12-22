@@ -262,6 +262,28 @@ Maintenance on the VM (`ssh ubuntu@<vm-ip>`):
 | Disk usage / clean old layers | `docker system df`, then `docker builder prune -f` |
 | Runner status | `cd ~/actions-runner && sudo ./svc.sh status` |
 
+### Production access and secrets
+
+Set up by the repo owner (MCBH-88). Only the owner can change these settings; ask them if something is missing.
+
+- **Host:** the team's Oracle Cloud VM, reached through the self-hosted runner (`runs-on: [self-hosted, preview]`).
+  Production will be served at `https://app.mcbh-previews.duckdns.org`.
+- **Database and photo storage:** the Supabase project `Man-Cave-Barber-Hub` (ca-central-1). Flyway creates the
+  schemas on the first start.
+- **Secrets:** stored in the GitHub environment `production` (Settings > Environments), which only `main` can use.
+  A deploy job reads them with `environment: production` and `${{ secrets.NAME }}`. The values are never committed;
+  the owner shares them privately.
+
+| Kind | Names |
+| --- | --- |
+| Secrets | `DB_URL`, `DB_USER`, `DB_PASSWORD`, `SUPABASE_URL`, `SUPABASE_STORAGE_SECRET_KEY`, `AUTH0_ISSUER_URI`, `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`, `AUTH0_MGMT_CLIENT_ID`, `AUTH0_MGMT_CLIENT_SECRET`, `AUTH0_BARBER_ROLE_ID`, `AUTH0_SPA_CLIENT_ID`, `SHOP02_INTERNAL_KEY` |
+| Variables | `PROD_HOST`, `SUPABASE_STORAGE_BUCKET` |
+
+- **Protection of `main`:** a pull request with 2 approvals and passing `Backend (Gradle tests + JaCoCo)`,
+  `Frontend (build + tests)` and `Frontend lint (ESLint + Prettier)` checks.
+- **Security:** Dependabot alerts and security updates, secret scanning and push protection are on.
+  Dependabot PRs don't get a preview.
+
 
 ## Roadmap
 
