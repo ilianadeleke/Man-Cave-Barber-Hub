@@ -1,6 +1,9 @@
 <div class="layout">
+  <a class="skip-link" href="#main-content" (click)="skipToContent($event)">{{
+    'a11y.skipToContent' | translate
+  }}</a>
   <app-header />
-  <main class="content">
+  <main #main id="main-content" class="content" tabindex="-1">
     <router-outlet />
   </main>
   <app-footer />

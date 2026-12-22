@@ -37,6 +37,9 @@
     "barberDashboard": "Barber dashboard",
     "adminDashboard": "Admin dashboard"
   },
+  "a11y": {
+    "skipToContent": "Skip to content"
+  },
   "header": {
     "bookNow": "Book now",
     "logout": "Log out",
