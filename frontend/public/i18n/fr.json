@@ -5,7 +5,7 @@
     "barbers": "Barbiers",
     "about": "À propos",
     "contact": "Nous joindre",
-    "book": "Réserver",
+    "book": "Prendre rendez-vous",
     "login": "Connexion",
     "admin": "Tableau de bord administrateur",
     "signup": "Créer un compte",
@@ -22,7 +22,8 @@
     "offline": "Vous êtes hors ligne",
     "sessionExpired": "Session expirée",
     "accessDenied": "Accès refusé",
-    "myAvailability": "Mes disponibilités"
+    "myAvailability": "Mes disponibilités",
+    "bookingConfirmed": "Rendez-vous confirmé"
   },
   "nav": {
     "home": "Accueil",
@@ -603,6 +604,14 @@
       "availability": "Mes disponibilités"
     }
   },
+  "customer": {
+    "nav": {
+      "label": "Menu du client",
+      "section": "Client",
+      "book": "Prendre rendez-vous",
+      "account": "Mon compte"
+    }
+  },
   "availability": {
     "title": "Mes disponibilités",
     "subtitle": "Indiquez les heures où les clients peuvent réserver avec vous.",
@@ -762,25 +771,84 @@
     "retry": "Réessayer"
   },
   "booking": {
-    "chooseBarber": "Choisissez votre barbier",
+    "eyebrow": "Réserver une visite",
+    "title": "Prendre rendez-vous",
+    "intro": "Choisissez un service, un barbier et une heure. Le paiement se fait au salon.",
+    "steps": {
+      "service": "1. Choisissez un service",
+      "barber": "2. Choisissez un barbier",
+      "time": "3. Choisissez une date et une heure"
+    },
+    "pricesBeforeTax": "Prix avant taxes",
+    "pickFirstAvailable": "Ou laissez-nous choisir le premier disponible",
+    "chooseServiceFirst": "Choisissez d’abord un service.",
+    "priceFrom": "À partir de {{price}}",
+    "duration": "{{minutes}} min",
     "noPreference": "Aucune préférence",
-    "noPreferenceHint": "Premier barbier disponible",
-    "noBarberForService": "Aucun barbier n'offre ce service pour le moment.",
-    "noService": "Choisissez d'abord un service",
-    "pickService": "Voir les services",
-    "continue": "Continuer",
-    "chooseTime": "Choisissez une date et une heure",
-    "barberSummary": "Barbier : {{name}}",
-    "changeBarber": "Changer de barbier",
-    "date": "Date",
-    "previousDay": "Jour précédent",
-    "nextDay": "Jour suivant",
-    "freeTimes": "Heures libres le {{date}}",
-    "noSlots": "Aucune heure libre le {{date}}",
-    "noSlotsHint": "Choisissez une autre date.",
-    "slotsError": "Nous n’avons pas pu charger les heures libres. Veuillez réessayer.",
+    "noPreferenceHint": "Premier disponible",
+    "nextTime": "Prochaine : {{time}}",
+    "noTimeThisDay": "Aucune heure ce jour-là",
+    "noBarberForService": "Aucun barbier n’offre ce service pour le moment.",
+    "weekOf": "Semaine du {{date}}",
+    "previousWeek": "Semaine précédente",
+    "nextWeek": "Semaine suivante",
+    "days": "Jours de la semaine",
+    "day": {
+      "open": "Ouvert",
+      "off": "Congé",
+      "full": "Complet",
+      "past": "Passé",
+      "selected": "Choisi"
+    },
+    "morning": "Matin",
+    "afternoon": "Après-midi",
+    "timeTaken": "{{time}}, non disponible",
+    "pickDay": "Choisissez un jour pour voir les heures.",
+    "noTimesThisDay": "Personne ne travaille ce jour-là. Choisissez un autre jour.",
+    "timeGone": "L’heure choisie n’est pas libre avec ce choix. Choisissez une autre heure.",
     "retry": "Réessayer",
-    "slotWith": "{{time}} avec {{barber}}",
-    "summary": "{{service}} avec {{barber}} le {{date}} à {{time}} ({{minutes}} min)"
+    "errors": {
+      "services": "Nous n’avons pas pu charger les services. Veuillez réessayer.",
+      "barbers": "Nous n’avons pas pu charger les barbiers. Veuillez réessayer.",
+      "slots": "Nous n’avons pas pu charger les heures libres. Veuillez réessayer.",
+      "saveFailed": "Nous n’avons pas pu réserver cette heure. Vos choix sont conservés : choisissez une autre heure ou réessayez."
+    },
+    "summary": {
+      "title": "Résumé du rendez-vous",
+      "noService": "Aucun service choisi",
+      "withBarber": "avec {{barber}} · {{minutes}} min",
+      "anyBarber": "le premier barbier disponible",
+      "notChosen": "Pas encore choisi",
+      "date": "Date",
+      "time": "Heure",
+      "where": "Où",
+      "subtotal": "Sous-total",
+      "gst": "TPS {{rate}} %",
+      "qst": "TVQ {{rate}} %",
+      "total": "Total estimé",
+      "totalBeforeTax": "Total estimé (avant taxes)",
+      "note": "Le paiement se fait au salon. Pourboire non inclus.",
+      "confirm": "Confirmer le rendez-vous",
+      "confirming": "Réservation…",
+      "clear": "Effacer la sélection"
+    }
+  },
+  "bookingConfirmation": {
+    "badge": "Rendez-vous confirmé",
+    "title": "Tout est prêt.",
+    "titleWithName": "Tout est prêt, {{name}}.",
+    "seeYou": "À bientôt le {{date}} à {{time}}.",
+    "serviceWith": "{{service}} avec {{barber}}",
+    "timeAndDuration": "{{time}} · {{minutes}} min",
+    "price": "Prix",
+    "priceBeforeTax": "{{price}} avant taxes",
+    "bookAnother": "Prendre un autre rendez-vous",
+    "payment": "Total estimé {{total}} (taxes incluses) · Le paiement se fait au salon le jour de votre visite.",
+    "paymentBeforeTax": "Total estimé {{total}} (avant taxes) · Le paiement se fait au salon le jour de votre visite.",
+    "loadFailed": "Nous n’avons pas pu charger votre rendez-vous. Veuillez réessayer.",
+    "notFound": {
+      "title": "Nous n’avons pas trouvé ce rendez-vous",
+      "message": "Il appartient peut-être à un autre compte. Vous pouvez prendre un nouveau rendez-vous."
+    }
   }
 }
