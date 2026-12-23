@@ -174,9 +174,9 @@ describe('HomePage', () => {
   it('sends customers to the booking page, with the service picked on a card', async () => {
     await open({ role: 'CUSTOMER' });
 
-    expect(heroBook()?.getAttribute('href')).toBe('/book');
+    expect(heroBook()?.getAttribute('href')).toBe('/customer/book');
     expect(page.querySelector('app-home-services .book')?.getAttribute('href')).toBe(
-      '/book?serviceId=s-Haircut',
+      '/customer/book?serviceId=s-Haircut',
     );
   });
 

@@ -6,7 +6,9 @@
 >
   <a actions class="btn btn-primary" routerLink="/">{{ 'system.backHome' | translate }}</a>
   @if (canBook()) {
-    <a actions class="btn btn-secondary" routerLink="/book">{{ 'header.bookNow' | translate }}</a>
+    <a actions class="btn btn-secondary" routerLink="/customer/book">{{
+      'header.bookNow' | translate
+    }}</a>
   }
 
   @if (services().length > 0) {

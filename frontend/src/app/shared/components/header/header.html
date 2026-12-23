@@ -27,8 +27,8 @@
       <a class="signup-link" routerLink="/signup">{{ 'nav.signup' | translate }}</a>
       <a class="btn btn-secondary" routerLink="/login">{{ 'nav.login' | translate }}</a>
     }
-    @if (authorization.allows('/book')) {
-      <a class="btn btn-primary" routerLink="/book">{{ 'header.bookNow' | translate }}</a>
+    @if (authorization.allows('/customer/book')) {
+      <a class="btn btn-primary" routerLink="/customer/book">{{ 'header.bookNow' | translate }}</a>
     }
   </div>
 </header>

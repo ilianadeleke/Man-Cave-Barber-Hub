@@ -61,7 +61,7 @@ describe('NotFoundPage', () => {
     expect(page.querySelector('h1')?.textContent).toContain('system.notFound.title');
     expect(links(page)).toEqual([
       ['system.backHome', '/'],
-      ['header.bookNow', '/book'],
+      ['header.bookNow', '/customer/book'],
     ]);
   });
 

@@ -18,6 +18,6 @@ export class HomePage {
   readonly bookLink = computed<string | null>(() => {
     const state = this.authorization.state();
     if (state.loading || !state.authenticated) return '/login';
-    return this.authorization.allows('/book') ? '/book' : null;
+    return this.authorization.allows('/customer/book') ? '/customer/book' : null;
   });
 }
