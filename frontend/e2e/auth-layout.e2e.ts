@@ -12,7 +12,7 @@ for (const language of ['en', 'fr'] as const) {
       'long.customer.email.for.responsive.testing@example.com',
     );
     await expect(page.locator('header .greeting')).toContainText('long.customer.email');
-    await expect(page.locator('header .actions a[href="/book"]')).toBeVisible();
+    await expect(page.locator('header .actions a[href="/customer/book"]')).toBeVisible();
     await expect(page.locator('header .actions button').last()).toBeVisible();
     await page.evaluate(async () => {
       await document.fonts.ready;

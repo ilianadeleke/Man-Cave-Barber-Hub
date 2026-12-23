@@ -48,8 +48,7 @@ test('customer can select an active barber without private employee data', async
   await page.route('**/api/v1/barbers/active*', route => route.fulfill({ json: [
       { barberId: 'test-barber', firstName: 'Test', lastName: 'Barber', bio: null, profilePhotoUrl: null, serviceIds: [serviceId] },
     ] }));
-  await page.goto(`/book?serviceId=${serviceId}&testRole=CUSTOMER`);
+  await page.goto(`/customer/book?serviceId=${serviceId}&testRole=CUSTOMER`);
   await page.getByRole('radio', { name: /Test Barber/ }).check();
-  await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page).toHaveURL(/barberId=test-barber/);
 });

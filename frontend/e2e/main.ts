@@ -102,8 +102,11 @@ const mockHttp: HttpInterceptorFn = (request, next) => {
   }
   if (
     url.origin === location.origin &&
-    url.pathname === '/api/v1/appointments/slots' &&
-    request.method === 'GET'
+    ((request.method === 'GET' &&
+      (['/api/v1/appointments/slots', '/api/v1/appointments/slots/week'].includes(url.pathname) ||
+        /^\/api\/v1\/appointments\/[^/]+$/.test(url.pathname) ||
+        url.pathname === '/api/v1/customers/me')) ||
+      (request.method === 'POST' && url.pathname === '/api/v1/appointments'))
   ) {
     return next(request);
   }
