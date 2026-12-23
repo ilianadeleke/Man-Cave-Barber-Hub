@@ -1,0 +1,113 @@
+<div class="confirmation">
+  @switch (state().status) {
+    @case ('loading') {
+      <app-loading-state [label]="'common.loading' | translate" [count]="2" />
+    }
+    @case ('notFound') {
+      <app-empty-state
+        [title]="'bookingConfirmation.notFound.title' | translate"
+        [message]="'bookingConfirmation.notFound.message' | translate"
+      >
+        <a class="btn btn-primary" routerLink="/customer/book">{{
+          'customer.nav.book' | translate
+        }}</a>
+      </app-empty-state>
+    }
+    @case ('failed') {
+      <p class="form-error" role="alert">{{ 'bookingConfirmation.loadFailed' | translate }}</p>
+      <button type="button" class="btn btn-secondary" (click)="retry()">
+        {{ 'booking.retry' | translate }}
+      </button>
+    }
+  }
+
+  @if (view(); as appointment) {
+    <!-- Placeholder colour for now: set --confirmation-hero-image in booking-confirmation.css to use a photo. -->
+    <header class="hero">
+      <p class="badge text-label">
+        <span aria-hidden="true">✓</span> <span>{{ 'bookingConfirmation.badge' | translate }}</span>
+      </p>
+      <h1 class="text-h1">
+        @if (firstName(); as name) {
+          {{ 'bookingConfirmation.titleWithName' | translate: { name: name } }}
+        } @else {
+          {{ 'bookingConfirmation.title' | translate }}
+        }
+      </h1>
+      <p class="intro">
+        {{
+          'bookingConfirmation.seeYou'
+            | translate
+              : {
+                  date: (appointment.day | localDate: 'fullDate'),
+                  time: (appointment.start | localDate: 'shortTime'),
+                }
+        }}
+      </p>
+    </header>
+
+    <section class="card appointment" aria-labelledby="appointment-title">
+      <div class="who">
+        @if (appointment.photo; as photo) {
+          <img class="avatar" [src]="photo" alt="" />
+        } @else {
+          <span class="avatar initials" aria-hidden="true">{{ appointment.initials }}</span>
+        }
+        <h2 id="appointment-title" class="text-h3">
+          {{
+            'bookingConfirmation.serviceWith'
+              | translate: { service: appointment.serviceName, barber: appointment.barberName }
+          }}
+        </h2>
+      </div>
+
+      <dl class="details">
+        <div>
+          <dt class="text-label">{{ 'booking.summary.date' | translate }}</dt>
+          <dd>{{ appointment.day | localDate: 'mediumDate' }}</dd>
+        </div>
+        <div>
+          <dt class="text-label">{{ 'booking.summary.time' | translate }}</dt>
+          <dd>
+            {{
+              'bookingConfirmation.timeAndDuration'
+                | translate
+                  : {
+                      time: (appointment.start | localDate: 'shortTime'),
+                      minutes: appointment.durationMinutes,
+                    }
+            }}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-label">{{ 'bookingConfirmation.price' | translate }}</dt>
+          <dd>
+            {{
+              'bookingConfirmation.priceBeforeTax'
+                | translate: { price: (appointment.price | localCurrency) }
+            }}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-label">{{ 'booking.summary.where' | translate }}</dt>
+          <dd>
+            {{ 'home.visit.addressLine1' | translate }}, {{ 'home.visit.addressLine2' | translate }}
+          </dd>
+        </div>
+      </dl>
+
+      <a class="btn btn-secondary" routerLink="/customer/book">{{
+        'bookingConfirmation.bookAnother' | translate
+      }}</a>
+    </section>
+
+    <p class="card payment">
+      {{
+        (appointment.total.gst === null
+          ? 'bookingConfirmation.paymentBeforeTax'
+          : 'bookingConfirmation.payment'
+        ) | translate: { total: (appointment.total.total | localCurrency) }
+      }}
+    </p>
+  }
+</div>
