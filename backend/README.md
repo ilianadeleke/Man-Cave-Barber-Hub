@@ -150,7 +150,8 @@ availability, and the admin reaches everyone's.
 | `POST /api/v1/customers/me/verification-email` | `CUSTOMER` | resends the verification email |
 | `GET /api/v1/customers` | `ADMIN` | every customer profile, sorted by last name (MCBH-27) |
 | `GET /api/v1/customers/{customerId}` | `ADMIN` | one customer profile; customers use `/me` instead (MCBH-27) |
-| `POST /api/v1/appointments/holds`, `POST /api/v1/appointments` | `CUSTOMER` with a verified email | booking (blocked at the gateway until the email is verified) |
+| `POST /api/v1/appointments` | `CUSTOMER` with a verified email | books an appointment (blocked at the gateway until the email is verified; see [Booking](#booking-an-appointment-mcbh-25--cust-04a)). The gateway also lets `POST /api/v1/appointments/holds` through, but nothing serves it yet |
+| `GET /api/v1/appointments/{appointmentId}` | `CUSTOMER` | one of the customer's own appointments (the confirmation page) |
 
 Signup and resend call the Auth0 Management API, so customers-service needs `AUTH0_DOMAIN`,
 `AUTH0_MGMT_CLIENT_ID` and `AUTH0_MGMT_CLIENT_SECRET` (an M2M app with the `create:users`, `delete:users`
@@ -203,11 +204,14 @@ The admin page is `/admin/services` in the frontend (Services and Pricing in the
 from appointments-service (`APPOINTMENTS_SERVICE_URL`). The booked-appointment check is `AppointmentConflictChecker`;
 replace `NoAppointmentConflictChecker` when CUST-04 lands.
 
-### Free time slots (MCBH-25)
+### Booking an appointment (MCBH-25 / CUST-04a)
 
 | Endpoint | Who | What it does |
 |---|---|---|
-| `GET /api/v1/appointments/slots?serviceId=&barberId=&date=` | `CUSTOMER` | free slots on one date (`yyyy-mm-dd`); without `barberId` ("No preference"), every barber who offers the service |
+| `GET /api/v1/appointments/slots?serviceId=&barberId=&date=` | `CUSTOMER` | free slots on one date (`yyyy-mm-dd`); without `barberId` ("No preference"), every barber who offers the service. The answer includes the service's `price` |
+| `GET /api/v1/appointments/slots/week?serviceId=&from=` | `CUSTOMER` | seven days from `from`: for each day, every barber's working hours (clipped to the shop's hours) and the free slots. The booking page uses this one |
+| `POST /api/v1/appointments` | `CUSTOMER` with a verified email | saves the appointment: `{serviceId, barberId, date, startTime}`. 201 with the saved appointment, 422 if the time isn't one the slot list offers |
+| `GET /api/v1/appointments/{appointmentId}` | `CUSTOMER` | the customer's own appointment; 404 for anyone else's |
 
 appointments-service builds the slots from:
 
@@ -215,6 +219,12 @@ appointments-service builds the slots from:
 - the barbers who offer it and their weekly hours, breaks and time off (barbers-service, `BARBERS_SERVICE_URL`). The customer's token is passed on, because barbers-service checks it;
 - the shop's opening hours and closed dates (its own `shop_hours` tables).
 
-Slots start every 15 minutes and last as long as the service. Slots that have already started and past dates
-return nothing. Booked times come from `BookedSlotsProvider`; replace `NoBookedSlotsProvider` when CUST-04a lands.
-If barbers-service or catalog-service can't answer, the endpoint returns 503.
+Slots start every 30 minutes and last as long as the service. Slots that have already started and past dates
+return nothing. Booked times come from `BookedSlotsProvider`; `NoBookedSlotsProvider` returns none until
+CUST-04b (MCBH-73), so a booked time still shows as free.
+If barbers-service or catalog-service can't answer, the endpoints return 503.
+
+The customer comes from the token (`sub`), or from the gateway's `X-User-Sub` header when appointments-service
+runs without security; never from the body. The appointment keeps a copy of the service name, price and duration
+and of the barber's name, so later catalog changes don't change it. See
+[`docs/features/booking.md`](../docs/features/booking.md).
