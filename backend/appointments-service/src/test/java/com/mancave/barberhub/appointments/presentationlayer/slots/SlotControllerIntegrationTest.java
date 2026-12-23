@@ -19,6 +19,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -53,7 +54,7 @@ class SlotControllerIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        when(catalog.getService(HAIRCUT)).thenReturn(new CatalogService(HAIRCUT, "Haircut", 30));
+        when(catalog.getService(HAIRCUT)).thenReturn(new CatalogService(HAIRCUT, "Haircut", 30, new BigDecimal("35.00")));
         when(barbers.getActiveBarbers(HAIRCUT)).thenReturn(List.of(new Barber(SAM, "Sam", "Fade")));
         when(barbers.getAvailability(any(), any())).thenReturn(new Availability(SAM,
                 List.of(new WorkingDay(1, true, LocalTime.of(10, 0), LocalTime.of(11, 0), null, null)), List.of()));
@@ -86,7 +87,8 @@ class SlotControllerIntegrationTest {
                 .andExpect(jsonPath("$.date").value(NEXT_MONDAY.toString()))
                 .andExpect(jsonPath("$.serviceName").value("Haircut"))
                 .andExpect(jsonPath("$.durationMinutes").value(30))
-                .andExpect(jsonPath("$.slots.length()").value(3))
+                .andExpect(jsonPath("$.price").value(35.00))
+                .andExpect(jsonPath("$.slots.length()").value(2))
                 .andExpect(jsonPath("$.slots[0].startTime").value("10:00"))
                 .andExpect(jsonPath("$.slots[0].endTime").value("10:30"))
                 .andExpect(jsonPath("$.slots[0].barberId").value(SAM.toString()))
@@ -134,5 +136,37 @@ class SlotControllerIntegrationTest {
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.message")
                         .value("We can't show the free times right now. Please try again in a minute."));
+    }
+
+    @Test
+    void week_returnsSevenDaysWithWorkingHoursAndSlots() throws Exception {
+        mvc.perform(get(URL + "/week?serviceId=" + HAIRCUT + "&from=" + NEXT_MONDAY)
+                        .header("Authorization", "Bearer customer-token"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.stepMinutes").value(30))
+                .andExpect(jsonPath("$.price").value(35.00))
+                .andExpect(jsonPath("$.days.length()").value(7))
+                .andExpect(jsonPath("$.days[0].date").value(NEXT_MONDAY.toString()))
+                .andExpect(jsonPath("$.days[0].workingHours[0].barberId").value(SAM.toString()))
+                .andExpect(jsonPath("$.days[0].workingHours[0].startTime").value("10:00"))
+                .andExpect(jsonPath("$.days[0].workingHours[0].endTime").value("11:00"))
+                .andExpect(jsonPath("$.days[0].slots[1].startTime").value("10:30"))
+                .andExpect(jsonPath("$.days[1].slots.length()").value(0));
+
+        verify(barbers).getAvailability(SAM, "Bearer customer-token");
+    }
+
+    @Test
+    void week_asBarber_isForbidden() throws Exception {
+        mvc.perform(get(URL + "/week?serviceId=" + HAIRCUT + "&from=" + NEXT_MONDAY)
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_BARBER"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void week_withoutFrom_isBadRequest() throws Exception {
+        mvc.perform(get(URL + "/week?serviceId=" + HAIRCUT)
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_CUSTOMER"))))
+                .andExpect(status().isBadRequest());
     }
 }

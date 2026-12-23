@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.math.BigDecimal;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -58,7 +59,7 @@ class CatalogClientTest {
                  "durationMinutes": 45, "price": 35.00, "active": true, "badge": null, "priceFrom": false}
                 """.formatted(HAIRCUT));
 
-        assertThat(client.getService(HAIRCUT)).isEqualTo(new CatalogService(HAIRCUT, "Haircut", 45));
+        assertThat(client.getService(HAIRCUT)).isEqualTo(new CatalogService(HAIRCUT, "Haircut", 45, new BigDecimal("35.00")));
     }
 
     @Test
@@ -77,6 +78,13 @@ class CatalogClientTest {
         assertThatThrownBy(() -> client.getService(HAIRCUT))
                 .isInstanceOf(DependencyUnavailableException.class)
                 .hasMessage("error.slots.unavailable");
+    }
+
+    @Test
+    void getService_withoutAPrice_isUnavailable() {
+        service(200, "{\"serviceId\": \"%s\", \"name\": \"Free?\", \"durationMinutes\": 30}".formatted(HAIRCUT));
+
+        assertThatThrownBy(() -> client.getService(HAIRCUT)).isInstanceOf(DependencyUnavailableException.class);
     }
 
     @Test
