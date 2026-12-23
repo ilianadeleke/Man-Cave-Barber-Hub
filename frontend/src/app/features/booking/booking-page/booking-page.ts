@@ -280,6 +280,7 @@ export class BookingPage {
     this.barberId.set(null);
     this.date.set(null);
     this.slot.set(null);
+    this.pendingTime = null;
     this.timeGone.set(false);
     this.confirmState.set({ status: 'idle' });
   }

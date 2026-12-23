@@ -1,3 +1,5 @@
+import { registerLocaleData } from '@angular/common';
+import localeEnCa from '@angular/common/locales/en-CA';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -35,6 +37,7 @@ interface Setup {
 describe('BookingConfirmation', () => {
   let harness: RouterTestingHarness;
   let getAppointment: ReturnType<typeof vi.fn>;
+  beforeAll(() => registerLocaleData(localeEnCa));
 
   async function open(setup: Setup = {}) {
     getAppointment = vi.fn(setup.getAppointment ?? (() => of(appointment)));
