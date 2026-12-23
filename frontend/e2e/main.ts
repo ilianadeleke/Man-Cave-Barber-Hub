@@ -85,7 +85,7 @@ const mockHttp: HttpInterceptorFn = (request, next) => {
   if (
     url.origin === location.origin &&
     ((['PUT', 'DELETE'].includes(request.method) &&
-      /^\/api\/v1\/barbers\/[^/]+$/.test(url.pathname)) ||
+      /^\/api\/v1\/barbers\/[^/]+(?:\/photo)?$/.test(url.pathname)) ||
       (request.method === 'GET' &&
         /^\/api\/v1\/barbers\/[^/]+\/deactivation-preview$/.test(url.pathname)))
   )

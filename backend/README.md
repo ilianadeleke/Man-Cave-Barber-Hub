@@ -190,6 +190,12 @@ curl -X POST http://localhost:8080/api/v1/services \
 
 The admin page is `/admin/services` in the frontend (Services and Pricing in the admin side nav). The Auth0 user needs the `ADMIN` role (User Management > Roles).
 
+### Barber photos (MCBH-71)
+
+Admin-only multipart upload/replacement and deletion endpoints are described in
+[Shop image storage](../docs/shop-image-storage.md), including Supabase setup and testing.
+The existing barber photo URL field is retained; no database migration is required.
+
 ### Barber availability (MCBH-26)
 
 | Endpoint | Who | What it does |

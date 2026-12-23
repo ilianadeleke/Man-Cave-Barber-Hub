@@ -6,16 +6,12 @@
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <p class="hint">{{ 'validation.requiredLegend' | translate }}</p>
 
-    <div class="photo-row">
-      <div class="photo-placeholder" aria-hidden="true"></div>
-      <app-form-input
-        formControlName="profilePhotoUrl"
-        label="employees.photo"
-        inputId="profilePhotoUrl"
-        type="url"
-        [errorMessages]="{ pattern: 'employees.invalidPhotoUrl' }"
-      />
-    </div>
+    <app-image-picker
+      [inputId]="employee() ? 'edit-barber-photo' : 'add-barber-photo'"
+      [currentUrl]="employee()?.profilePhotoUrl ?? null"
+      [name]="form.controls.firstName.value + ' ' + form.controls.lastName.value"
+      [disabled]="submitting()"
+    />
 
     <div class="form-grid">
       <app-form-input
@@ -167,6 +163,7 @@
         class="btn btn-primary"
         [disabled]="
           submitting() ||
+          photoPicker()?.invalid() ||
           needsReview() ||
           catalogLoading() ||
           catalogError() ||

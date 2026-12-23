@@ -57,7 +57,6 @@ describe('EmployeeForm', () => {
       phoneNumber: employee.phoneNumber,
       barberPercentage: 60,
       bio: 'Fades',
-      profilePhotoUrl: '',
       serviceIds: ['haircut'],
     });
     expect(component.shopShare.value).toBe(40);
@@ -232,7 +231,6 @@ describe('EmployeeForm', () => {
       lastName: ' Test ',
       email: 'MARCO@example.com',
       bio: '   ',
-      profilePhotoUrl: 'https://example.com/photo.jpg',
     });
     component.submit();
     const request = http.expectOne({ method: 'PUT', url: `${URL}/barber-1` });
@@ -241,11 +239,79 @@ describe('EmployeeForm', () => {
       lastName: 'Test',
       email: 'marco@example.com',
       bio: null,
-      profilePhotoUrl: 'https://example.com/photo.jpg',
+      profilePhotoUrl: null,
     });
     component.submit();
     http.expectNone(`${URL}/barber-1`);
     request.flush(employee);
     expect(component.getErrorMessage()).toBe('');
+  });
+
+  it('uploads the selected photo only after the new account is created', () => {
+    load(null);
+    component.form.patchValue({
+      firstName: 'Marco',
+      lastName: 'Test',
+      email: employee.email,
+      phoneNumber: employee.phoneNumber,
+      serviceIds: ['haircut'],
+    });
+    const file = new File(['image data'], 'photo.png', { type: 'image/png' });
+    component.photoPicker()!.selection.set(file);
+    const added = vi.fn();
+    component.employeeAdded.subscribe(added);
+    component.submit();
+    http.expectOne({ method: 'POST', url: URL }).flush({ ...employee, invitationRequested: true });
+    const upload = http.expectOne({ method: 'PUT', url: `${URL}/barber-1/photo` });
+    expect(upload.request.body.get('file')).toBe(file);
+    expect(component.submitting()).toBe(true);
+    const photo = { ...employee, profilePhotoUrl: 'https://example.com/new.png' };
+    upload.flush(photo);
+    expect(added).toHaveBeenCalledWith({ ...photo, invitationRequested: true });
+    expect(component.submitting()).toBe(false);
+  });
+
+  it('removes a photo after the profile is saved', () => {
+    load({ ...employee, profilePhotoUrl: 'https://example.com/old.png' });
+    component.photoPicker()!.remove();
+    const updated = vi.fn();
+    component.employeeUpdated.subscribe(updated);
+    component.submit();
+    http.expectOne({ method: 'PUT', url: `${URL}/barber-1` }).flush(employee);
+    http.expectOne({ method: 'DELETE', url: `${URL}/barber-1/photo` }).flush(employee);
+    expect(updated).toHaveBeenCalled();
+  });
+
+  it('reports a failed photo change without duplicating an already created account', () => {
+    load(null);
+    component.form.patchValue({
+      firstName: 'Marco',
+      lastName: 'Test',
+      email: employee.email,
+      phoneNumber: employee.phoneNumber,
+      serviceIds: ['haircut'],
+    });
+    component.photoPicker()!.selection.set(new File(['x'], 'photo.png', { type: 'image/png' }));
+    const added = vi.fn();
+    const failed = vi.fn();
+    component.employeeAdded.subscribe(added);
+    component.photoSaveFailed.subscribe(failed);
+    component.submit();
+    http.expectOne({ method: 'POST', url: URL }).flush(employee);
+    http.expectOne({ method: 'PUT', url: `${URL}/barber-1/photo` }).flush(null, {
+      status: 503,
+      statusText: 'Unavailable',
+    });
+    expect(added).toHaveBeenCalledWith(employee);
+    expect(failed).toHaveBeenCalledOnce();
+    expect(component.submitting()).toBe(false);
+    http.expectNone({ method: 'POST', url: URL });
+  });
+
+  it('blocks saving when the photo selection is invalid', () => {
+    load();
+    component.photoPicker()!.error.set('images.invalidType');
+    component.submit();
+    http.expectNone({ method: 'PUT', url: `${URL}/barber-1` });
   });
 });

@@ -12,6 +12,12 @@ Errors: 401 without authentication, 403 without ADMIN, 404 for a missing employe
 409 for duplicate contact email or attempted status change, 422 for invalid fields,
 503 when catalog validation is unavailable. No account provisioning occurs during editing.
 
+## Barber photos (SHOP-07 / MCBH-71)
+
+Use the dedicated photo endpoints instead of submitting an arbitrary URL in the employee form.
+A regular profile edit preserves the currently stored photo, including a legacy URL; a non-null
+different URL is rejected. See [storage configuration and testing](shop-image-storage.md).
+
 ## Deactivation
 
 Both endpoints require ADMIN at the gateway and barbers-service.

@@ -19,6 +19,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.io.EOFException;
 import java.sql.SQLException;
@@ -40,6 +42,16 @@ public class GlobalControllerExceptionHandler {
             "AbortedException", "EofException");
 
     private final MessageSource messageSource;
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<HttpErrorInfo> handleUploadSize(MaxUploadSizeExceededException ex, HttpServletRequest request) {
+        return build(HttpStatus.PAYLOAD_TOO_LARGE, request, "error.image.size", null);
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<HttpErrorInfo> handleMissingPart(MissingServletRequestPartException ex, HttpServletRequest request) {
+        return build(HttpStatus.UNPROCESSABLE_ENTITY, request, "error.image.invalid", null);
+    }
+
     @ExceptionHandler(EmployeeIntegrationException.class)
     public ResponseEntity<HttpErrorInfo> handleEmployeeIntegration(EmployeeIntegrationException ex, HttpServletRequest request) {
         return build(HttpStatus.SERVICE_UNAVAILABLE, request, ex.getMessage(), null);

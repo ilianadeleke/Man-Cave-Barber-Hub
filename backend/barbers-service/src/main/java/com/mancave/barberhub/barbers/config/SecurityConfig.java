@@ -56,13 +56,13 @@ public class SecurityConfig {
                         )
                         .hasRole("ADMIN")
 
-                        .requestMatchers(HttpMethod.PUT, "/api/v1/barbers/*")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/barbers/*", "/api/v1/barbers/*/photo")
                         .hasRole("ADMIN")
 
                         .requestMatchers(HttpMethod.GET, "/api/v1/barbers/*/deactivation-preview")
                         .hasRole("ADMIN")
 
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/barbers/*")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/barbers/*", "/api/v1/barbers/*/photo")
                         .hasRole("ADMIN")
 
                         .requestMatchers(HttpMethod.GET, "/api/v1/barbers/active")

@@ -448,6 +448,17 @@
       "qstNumber": "QST no. {{number}}"
     }
   },
+  "images": {
+    "upload": "Upload photo",
+    "replace": "Replace photo",
+    "remove": "Remove photo",
+    "undo": "Undo photo change",
+    "hint": "JPEG, PNG or WebP, maximum 2 MB.",
+    "invalidType": "Choose a JPEG, PNG or WebP image.",
+    "invalidSize": "Choose a non-empty image no larger than 2 MB.",
+    "alt": "Photo of {{name}}",
+    "saveFailed": "Barber details were saved, but the photo change could not be saved. Edit the barber to try again."
+  },
   "employees": {
     "editEmployee": "Edit barber",
     "edit": "Edit",
