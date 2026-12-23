@@ -837,7 +837,7 @@
       "gst": "GST {{rate}}%",
       "qst": "QST {{rate}}%",
       "total": "Estimated total",
-      "totalBeforeTax": "Estimated total (before tax)",
+      "totalBeforeTax": "Estimated total",
       "note": "Payment is made in the shop. Tip not included.",
       "confirm": "Confirm booking",
       "confirming": "Booking…",

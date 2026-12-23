@@ -837,7 +837,7 @@
       "gst": "TPS {{rate}} %",
       "qst": "TVQ {{rate}} %",
       "total": "Total estimé",
-      "totalBeforeTax": "Total estimé (avant taxes)",
+      "totalBeforeTax": "Total estimé",
       "note": "Le paiement se fait au salon. Pourboire non inclus.",
       "confirm": "Confirmer le rendez-vous",
       "confirming": "Réservation…",
