@@ -58,14 +58,17 @@ pitest {
 
     targetClasses = [
             'com.mancave.barberhub.appointments.businesslayer.shophours.*',
-            'com.mancave.barberhub.appointments.businesslayer.slots.*'
+            'com.mancave.barberhub.appointments.businesslayer.slots.*',
+            'com.mancave.barberhub.appointments.businesslayer.appointments.*'
     ]
 
     targetTests = [
             'com.mancave.barberhub.appointments.presentationlayer.shophours.*',
             'com.mancave.barberhub.appointments.businesslayer.shophours.*',
             'com.mancave.barberhub.appointments.presentationlayer.slots.*',
-            'com.mancave.barberhub.appointments.businesslayer.slots.*'
+            'com.mancave.barberhub.appointments.presentationlayer.appointments.*',
+            'com.mancave.barberhub.appointments.businesslayer.slots.*',
+            'com.mancave.barberhub.appointments.businesslayer.appointments.*'
     ]
 
     threads = 2
