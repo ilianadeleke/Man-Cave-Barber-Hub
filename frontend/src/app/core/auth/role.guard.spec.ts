@@ -34,7 +34,7 @@ describe('roleGuard', () => {
   });
 
   it('permits a customer to book', async () => {
-    expect(await run('CUSTOMER', 'book')).toBe(true);
+    expect(await run('CUSTOMER', 'customer/book')).toBe(true);
   });
 
   function expectAccessDenied(
@@ -64,7 +64,7 @@ describe('roleGuard', () => {
   });
 
   it('shows Access denied to an admin who opens the booking page', async () => {
-    expectAccessDenied(await run('ADMIN', 'book'), '/book', 'CUSTOMER');
+    expectAccessDenied(await run('ADMIN', 'customer/book'), '/customer/book', 'CUSTOMER');
   });
 
   it('denies an authenticated user without an application role', async () => {

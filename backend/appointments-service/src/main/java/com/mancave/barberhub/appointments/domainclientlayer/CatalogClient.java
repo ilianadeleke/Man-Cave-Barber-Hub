@@ -10,6 +10,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Component
@@ -37,7 +38,7 @@ public class CatalogClient {
                     .headers(RequestIds::forward)
                     .retrieve()
                     .body(CatalogService.class);
-            if (service == null || service.durationMinutes() <= 0) {
+            if (service == null || service.durationMinutes() <= 0 || service.price() == null) {
                 throw new DependencyUnavailableException(UNAVAILABLE);
             }
             return service;
@@ -49,5 +50,5 @@ public class CatalogClient {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record CatalogService(UUID serviceId, String name, int durationMinutes) { }
+    public record CatalogService(UUID serviceId, String name, int durationMinutes, BigDecimal price) { }
 }

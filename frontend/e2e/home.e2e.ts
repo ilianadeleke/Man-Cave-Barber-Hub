@@ -105,7 +105,7 @@ test('a customer books a service straight from the carousel', async ({ page }) =
 
   await page.getByRole('link', { name: 'Book Kids cut' }).click();
 
-  await expect(page).toHaveURL(/\/book\?serviceId=kids$/);
+  await expect(page).toHaveURL(/\/customer\/book\?serviceId=kids$/);
 });
 
 test('the carousel arrows move between pages of services', async ({ page, isMobile }) => {

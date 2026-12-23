@@ -36,7 +36,7 @@ describe('Header', () => {
     const links = await setup(null);
     expect(links).toContain('/login');
     expect(links).toContain('/services');
-    expect(links).not.toContain('/book');
+    expect(links).not.toContain('/customer/book');
     expect(links).not.toContain('/admin');
     expect(links).toContain('/signup');
   });
@@ -44,7 +44,7 @@ describe('Header', () => {
   it('shows customer dashboard and booking only to customers', async () => {
     const links = await setup('CUSTOMER');
     expect(links).toContain('/customer');
-    expect(links).toContain('/book');
+    expect(links).toContain('/customer/book');
     expect(links).not.toContain('/admin');
     expect(links).not.toContain('/barber');
     expect(fixture.nativeElement.textContent).toContain('Hi, Alex');
@@ -54,7 +54,7 @@ describe('Header', () => {
   it('shows barber dashboard but no admin or customer links to barbers', async () => {
     const links = await setup('BARBER');
     expect(links).toContain('/barber');
-    expect(links).not.toContain('/book');
+    expect(links).not.toContain('/customer/book');
     expect(links).not.toContain('/admin');
     expect(links).not.toContain('/customer');
   });
@@ -62,7 +62,7 @@ describe('Header', () => {
   it('shows admin dashboard but no booking or barber links to admins', async () => {
     const links = await setup('ADMIN');
     expect(links).toContain('/admin');
-    expect(links).not.toContain('/book');
+    expect(links).not.toContain('/customer/book');
     expect(links).not.toContain('/barber');
     expect(links).not.toContain('/customer');
     expect(fixture.nativeElement.textContent).toContain('Log out');

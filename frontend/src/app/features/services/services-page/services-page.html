@@ -246,7 +246,7 @@
                 @if (canBook()) {
                   <a
                     class="btn btn-primary book"
-                    routerLink="/book"
+                    routerLink="/customer/book"
                     [queryParams]="{ serviceId: service.serviceId }"
                     [attr.aria-label]="
                       'services.card.bookLabel' | translate: { name: service.name }

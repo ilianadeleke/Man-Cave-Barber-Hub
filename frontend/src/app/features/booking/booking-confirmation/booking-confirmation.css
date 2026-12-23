@@ -1,0 +1,108 @@
+:host {
+  display: block;
+  /* The banner photo goes here later, e.g. url('/images/confirmation-hero.jpg'). */
+  --confirmation-hero-image: none;
+}
+
+.confirmation {
+  display: grid;
+  gap: var(--space-16);
+  max-width: var(--layout-max-width);
+  margin: 0 auto;
+}
+
+.hero {
+  padding: var(--space-48) var(--space-32) var(--space-32);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-header);
+  background-image:
+    linear-gradient(var(--overlay-image), var(--overlay-image)), var(--confirmation-hero-image);
+  background-size: cover;
+  background-position: center;
+  color: var(--text-on-dark);
+}
+.badge {
+  display: inline-flex;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-12);
+  padding: var(--space-4) var(--space-12);
+  border-radius: 999px;
+  background: var(--status-success);
+  color: var(--text-on-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.hero h1 {
+  margin: 0 0 var(--space-8);
+}
+.intro {
+  margin: 0;
+  color: color-mix(in srgb, var(--text-on-dark) 85%, transparent);
+}
+
+.card {
+  margin: 0;
+  padding: var(--space-24);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  padding-bottom: var(--space-16);
+  border-bottom: 1px solid var(--border-default);
+}
+.who h2 {
+  margin: 0;
+}
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--space-48);
+  height: var(--space-48);
+  border: 2px solid var(--brand-accent);
+  border-radius: 50%;
+  object-fit: cover;
+  font-weight: 600;
+  background: var(--bg-header);
+  color: var(--text-on-dark);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-16);
+  margin: var(--space-16) 0 var(--space-24);
+}
+.details dt {
+  margin-bottom: var(--space-4);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+.details dd {
+  margin: 0;
+}
+
+.payment {
+  padding: var(--space-16) var(--space-24);
+  color: var(--text-secondary);
+}
+
+.form-error {
+  margin: 0;
+}
+
+@media (max-width: 40rem) {
+  .hero {
+    padding: var(--space-32) var(--space-16) var(--space-24);
+  }
+  .card {
+    padding: var(--space-16);
+  }
+}

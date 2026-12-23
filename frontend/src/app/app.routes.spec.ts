@@ -10,7 +10,19 @@ describe('routes', () => {
   const route = (path: string) => routes.find((r) => r.path === path)!;
 
   it('lets only logged-in customers with a verified email open the booking page', () => {
-    expect(route('book').canActivate).toEqual([authGuardFn, roleGuard, emailVerifiedGuard]);
+    const book = route('customer').children?.find((child) => child.path === 'book');
+    expect(book?.canActivate).toEqual([authGuardFn, roleGuard, emailVerifiedGuard]);
+  });
+
+  it('lets only logged-in customers open the booking confirmation page', () => {
+    const confirmed = route('customer').children?.find(
+      (child) => child.path === 'book/confirmed/:appointmentId',
+    );
+    expect(confirmed?.canActivate).toEqual([authGuardFn, roleGuard]);
+  });
+
+  it('no longer has the old /book route (it moved to /customer/book in CUST-04)', () => {
+    expect(routes.some((r) => r.path === 'book')).toBe(false);
   });
 
   it('protects customer account pages and each role dashboard', () => {

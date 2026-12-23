@@ -38,7 +38,7 @@ for (const c of cases) {
     for (const other of cases.filter((x) => x.role !== c.role)) {
       await expect(page.locator(`app-header a[href="${other.own}"]`)).toHaveCount(0);
     }
-    await expect(page.locator('app-header a[href="/book"]')).toHaveCount(
+    await expect(page.locator('app-header a[href="/customer/book"]')).toHaveCount(
       c.role === 'CUSTOMER' ? 1 : 0,
     );
   });
@@ -59,7 +59,7 @@ for (const c of cases) {
 test('Guest can open public home and cannot see privileged links', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('app-header a[href="/login"]')).toBeVisible();
-  for (const path of ['/admin', '/customer', '/barber', '/book']) {
+  for (const path of ['/admin', '/customer', '/barber', '/customer/book']) {
     await expect(page.locator(`app-header a[href="${path}"]`)).toHaveCount(0);
   }
 });

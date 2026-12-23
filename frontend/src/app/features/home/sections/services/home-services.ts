@@ -85,7 +85,7 @@ export class HomeServices implements OnInit {
   }
 
   bookParams(service: BarberService): Record<string, string> | null {
-    return this.bookLink() === '/book' ? { serviceId: service.serviceId } : null;
+    return this.bookLink() === '/customer/book' ? { serviceId: service.serviceId } : null;
   }
 
   priceDigits(price: number): string {

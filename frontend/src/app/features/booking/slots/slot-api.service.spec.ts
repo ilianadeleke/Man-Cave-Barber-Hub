@@ -18,23 +18,34 @@ describe('SlotApiService', () => {
 
   afterEach(() => http.verify());
 
-  it('asks for one barber’s free slots on a date', () => {
-    api.getFreeSlots('s-1', 'b-1', '2027-01-04').subscribe();
+  it('asks for a week of free times for a service', () => {
+    api.getWeek('s-1', '2027-01-04').subscribe();
 
-    const req = http.expectOne((r) => r.url === '/api/v1/appointments/slots');
+    const req = http.expectOne((r) => r.url === '/api/v1/appointments/slots/week');
     expect(req.request.method).toBe('GET');
     expect(req.request.params.get('serviceId')).toBe('s-1');
-    expect(req.request.params.get('barberId')).toBe('b-1');
-    expect(req.request.params.get('date')).toBe('2027-01-04');
+    expect(req.request.params.get('from')).toBe('2027-01-04');
     expect(req.request.context.get(SILENT_ERRORS)).toBe(true);
-    req.flush({ slots: [] });
+    req.flush({ days: [] });
   });
 
-  it('leaves barberId out for No preference', () => {
-    api.getFreeSlots('s-1', null, '2027-01-04').subscribe();
+  it('books with only the choices, never the customer or the price', () => {
+    const request = { serviceId: 's-1', barberId: 'b-1', date: '2027-01-05', startTime: '11:00' };
+    api.book(request).subscribe();
 
-    const req = http.expectOne((r) => r.url === '/api/v1/appointments/slots');
-    expect(req.request.params.has('barberId')).toBe(false);
-    req.flush({ slots: [] });
+    const req = http.expectOne('/api/v1/appointments');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(request);
+    expect(req.request.context.get(SILENT_ERRORS)).toBe(true);
+    req.flush({});
+  });
+
+  it('reads one appointment of the customer', () => {
+    api.getAppointment('a-1').subscribe();
+
+    const req = http.expectOne('/api/v1/appointments/a-1');
+    expect(req.request.method).toBe('GET');
+    expect(req.request.context.get(SILENT_ERRORS)).toBe(true);
+    req.flush({});
   });
 });

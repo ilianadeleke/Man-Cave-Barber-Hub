@@ -1,72 +1,257 @@
-<section class="page">
-  <app-section-heading
-    [title]="'titles.book' | translate"
-    [subtitle]="(confirmedBarberId() ? 'booking.chooseTime' : 'booking.chooseBarber') | translate"
-  />
+<div class="booking">
+  <!-- Placeholder colour for now: set --booking-hero-image in booking-page.css to use a photo. -->
+  <header class="hero">
+    <p class="eyebrow text-label">{{ 'booking.eyebrow' | translate }}</p>
+    <h1 class="text-h1">{{ 'booking.title' | translate }}</h1>
+    <p class="intro">{{ 'booking.intro' | translate }}</p>
+  </header>
 
-  @if (!serviceId()) {
-    <app-empty-state [title]="'booking.noService' | translate">
-      <a class="btn btn-primary" routerLink="/services">{{ 'booking.pickService' | translate }}</a>
-    </app-empty-state>
-  } @else if (loading()) {
-    <app-loading-state [label]="'common.loading' | translate" />
-  } @else if (failed()) {
-    <p class="form-error" role="alert">{{ 'barbers.loadError' | translate }}</p>
-    <button type="button" class="btn btn-secondary retry" (click)="retry()">
-      {{ 'barbers.retry' | translate }}
-    </button>
-  } @else if (confirmedBarberId(); as barberId) {
-    <div class="chosen-barber">
-      <span>
-        {{
-          'booking.barberSummary'
-            | translate
-              : {
-                  name: confirmedBarberName() ?? ('booking.noPreference' | translate),
+  <div class="layout">
+    <div class="steps">
+      <!-- 1. Service -->
+      <section class="step" aria-labelledby="step-service">
+        <div class="step-head">
+          <h2 id="step-service" class="text-h3">{{ 'booking.steps.service' | translate }}</h2>
+          <span class="text-small text-secondary">{{ 'booking.pricesBeforeTax' | translate }}</span>
+        </div>
+        @switch (services().status) {
+          @case ('loading') {
+            <app-loading-state [label]="'common.loading' | translate" />
+          }
+          @case ('failed') {
+            <p class="form-error" role="alert">{{ 'booking.errors.services' | translate }}</p>
+            <button type="button" class="btn btn-secondary" (click)="retryServices()">
+              {{ 'booking.retry' | translate }}
+            </button>
+          }
+          @default {
+            <div class="cards services" role="radiogroup" aria-labelledby="step-service">
+              @for (item of serviceList(); track item.serviceId) {
+                <label class="card choice" [class.checked]="serviceId() === item.serviceId">
+                  <input
+                    type="radio"
+                    name="service"
+                    [checked]="serviceId() === item.serviceId"
+                    (change)="chooseService(item.serviceId)"
+                  />
+                  <span class="check" aria-hidden="true"></span>
+                  <span class="card-title">{{ item.name }}</span>
+                  <span class="text-small text-secondary description">{{ item.description }}</span>
+                  <span class="card-foot">
+                    <span class="price">
+                      @if (item.priceFrom) {
+                        {{ 'booking.priceFrom' | translate: { price: item.price | localCurrency } }}
+                      } @else {
+                        {{ item.price | localCurrency }}
+                      }
+                    </span>
+                    <span class="chip">
+                      {{ 'booking.duration' | translate: { minutes: item.durationMinutes } }}
+                    </span>
+                  </span>
+                </label>
+              }
+            </div>
+          }
+        }
+      </section>
+
+      <!-- 2. Barber -->
+      <section class="step" aria-labelledby="step-barber">
+        <div class="step-head">
+          <h2 id="step-barber" class="text-h3">{{ 'booking.steps.barber' | translate }}</h2>
+          <span class="text-small text-secondary">{{
+            'booking.pickFirstAvailable' | translate
+          }}</span>
+        </div>
+        @if (!serviceId()) {
+          <p class="hint">{{ 'booking.chooseServiceFirst' | translate }}</p>
+        } @else if (allBarbers().status === 'loading') {
+          <app-loading-state [label]="'common.loading' | translate" />
+        } @else if (allBarbers().status === 'failed') {
+          <p class="form-error" role="alert">{{ 'booking.errors.barbers' | translate }}</p>
+          <button type="button" class="btn btn-secondary" (click)="retryBarbers()">
+            {{ 'booking.retry' | translate }}
+          </button>
+        } @else {
+          <div class="cards barbers" role="radiogroup" aria-labelledby="step-barber">
+            <label class="card choice barber" [class.checked]="barberId() === noPreference">
+              <input
+                type="radio"
+                name="barber"
+                [checked]="barberId() === noPreference"
+                (change)="chooseBarber(noPreference)"
+              />
+              <span class="avatar icon" aria-hidden="true">✂</span>
+              <span class="card-title">{{ 'booking.noPreference' | translate }}</span>
+              <span class="text-small text-secondary">
+                {{ 'booking.noPreferenceHint' | translate }}
+              </span>
+            </label>
+            @for (barber of barbers(); track barber.barberId) {
+              @let next = nextTimeFor(barber.barberId);
+              <label class="card choice barber" [class.checked]="barberId() === barber.barberId">
+                <input
+                  type="radio"
+                  name="barber"
+                  [checked]="barberId() === barber.barberId"
+                  (change)="chooseBarber(barber.barberId)"
+                />
+                @if (barber.profilePhotoUrl) {
+                  <img class="avatar" [src]="barber.profilePhotoUrl" alt="" />
+                } @else {
+                  <span class="avatar" aria-hidden="true">{{ initialsOf(barber) }}</span>
                 }
-        }}
-      </span>
-      <button type="button" class="btn btn-secondary" (click)="changeBarber()">
-        {{ 'booking.changeBarber' | translate }}
-      </button>
+                <span class="card-title">{{ barber.firstName }} {{ barber.lastName }}</span>
+                @if (selectedDay()) {
+                  <span class="text-small next">
+                    @if (next) {
+                      {{ 'booking.nextTime' | translate: { time: next | localDate: 'shortTime' } }}
+                    } @else {
+                      {{ 'booking.noTimeThisDay' | translate }}
+                    }
+                  </span>
+                }
+              </label>
+            }
+          </div>
+          @if (barbers().length === 0) {
+            <p class="hint">{{ 'booking.noBarberForService' | translate }}</p>
+          }
+        }
+      </section>
+
+      <!-- 3. Date and time -->
+      <section class="step" aria-labelledby="step-time">
+        <div class="step-head">
+          <h2 id="step-time" class="text-h3">{{ 'booking.steps.time' | translate }}</h2>
+          <span class="text-small text-secondary">
+            {{
+              'booking.weekOf'
+                | translate: { date: displayDate(weekStart()) | localDate: 'mediumDate' }
+            }}
+          </span>
+        </div>
+        @if (!serviceId()) {
+          <p class="hint">{{ 'booking.chooseServiceFirst' | translate }}</p>
+        } @else {
+          <div class="week">
+            <button
+              type="button"
+              class="arrow"
+              [disabled]="!canGoBack()"
+              [attr.aria-label]="'booking.previousWeek' | translate"
+              (click)="previousWeek()"
+            >
+              <span aria-hidden="true">‹</span>
+            </button>
+            @switch (week()?.status) {
+              @case ('failed') {
+                <div class="week-message">
+                  <p class="form-error" role="alert">{{ 'booking.errors.slots' | translate }}</p>
+                  <button type="button" class="btn btn-secondary" (click)="retryWeek()">
+                    {{ 'booking.retry' | translate }}
+                  </button>
+                </div>
+              }
+              @case ('loaded') {
+                <div class="days" role="radiogroup" [attr.aria-label]="'booking.days' | translate">
+                  @for (day of days(); track day.date) {
+                    @let selected = date() === day.date;
+                    <label
+                      class="day choice"
+                      [class.checked]="selected"
+                      [class.unavailable]="day.status !== 'open'"
+                    >
+                      <input
+                        type="radio"
+                        name="day"
+                        [checked]="selected"
+                        [disabled]="day.status !== 'open'"
+                        (change)="chooseDate(day.date)"
+                      />
+                      <span class="weekday">{{ displayDate(day.date) | localDate: 'EEE' }}</span>
+                      <span class="day-number">{{ displayDate(day.date) | localDate: 'd' }}</span>
+                      <span class="state">
+                        {{
+                          (selected ? 'booking.day.selected' : 'booking.day.' + day.status)
+                            | translate
+                        }}
+                      </span>
+                    </label>
+                  }
+                </div>
+              }
+              @default {
+                <div class="week-message">
+                  <app-loading-state [label]="'common.loading' | translate" />
+                </div>
+              }
+            }
+            <button
+              type="button"
+              class="arrow"
+              [attr.aria-label]="'booking.nextWeek' | translate"
+              (click)="nextWeek()"
+            >
+              <span aria-hidden="true">›</span>
+            </button>
+          </div>
+
+          @if (timeGone()) {
+            <p class="notice" role="status">{{ 'booking.timeGone' | translate }}</p>
+          }
+
+          @if (times(); as periods) {
+            @if (periods.morning.length === 0 && periods.afternoon.length === 0) {
+              <p class="hint">{{ 'booking.noTimesThisDay' | translate }}</p>
+            }
+            @for (period of ['morning', 'afternoon']; track period) {
+              @let choices = period === 'morning' ? periods.morning : periods.afternoon;
+              @if (choices.length > 0) {
+                <div class="period">
+                  <span class="period-label text-small text-secondary" [id]="'period-' + period">
+                    {{ 'booking.' + period | translate }}
+                  </span>
+                  <div class="times" role="radiogroup" [attr.aria-labelledby]="'period-' + period">
+                    @for (choice of choices; track choice.time) {
+                      @let label = choice.at | localDate: 'shortTime';
+                      <label
+                        class="time choice"
+                        [class.checked]="isChosenTime(choice)"
+                        [class.taken]="!choice.free"
+                      >
+                        <input
+                          type="radio"
+                          name="time"
+                          [checked]="isChosenTime(choice)"
+                          [disabled]="!choice.free"
+                          [attr.aria-label]="
+                            choice.free ? label : ('booking.timeTaken' | translate: { time: label })
+                          "
+                          (change)="chooseTime(choice.time)"
+                        />
+                        <span aria-hidden="true">{{ label }}</span>
+                      </label>
+                    }
+                  </div>
+                </div>
+              }
+            }
+          } @else if (week()?.status === 'loaded') {
+            <p class="hint">{{ 'booking.pickDay' | translate }}</p>
+          }
+        }
+      </section>
     </div>
-    <app-booking-time-step [serviceId]="serviceId() ?? ''" [barberId]="barberId" />
-  } @else {
-    <fieldset class="choices">
-      <legend class="visually-hidden">{{ 'booking.chooseBarber' | translate }}</legend>
 
-      <label class="choice" [class.checked]="selected() === NO_PREFERENCE">
-        <input
-          type="radio"
-          name="barber"
-          [value]="NO_PREFERENCE"
-          [checked]="selected() === NO_PREFERENCE"
-          (change)="select(NO_PREFERENCE)"
-        />
-        <span class="text-h3">{{ 'booking.noPreference' | translate }}</span>
-        <span class="text-small text-secondary">{{ 'booking.noPreferenceHint' | translate }}</span>
-      </label>
-
-      @for (barber of barbers(); track barber.barberId) {
-        <label class="choice" [class.checked]="selected() === barber.barberId">
-          <input
-            type="radio"
-            name="barber"
-            [value]="barber.barberId"
-            [checked]="selected() === barber.barberId"
-            (change)="select(barber.barberId)"
-          />
-          <app-barber-card [barber]="barber" />
-        </label>
-      }
-    </fieldset>
-
-    @if (barbers().length === 0) {
-      <p class="text-secondary">{{ 'booking.noBarberForService' | translate }}</p>
-    }
-
-    <button type="button" class="btn btn-primary" [disabled]="!selected()" (click)="continue()">
-      {{ 'booking.continue' | translate }}
-    </button>
-  }
-</section>
+    <app-booking-summary
+      class="summary"
+      [view]="summary()"
+      [state]="confirmState()"
+      [canConfirm]="canConfirm()"
+      (confirmed)="confirm()"
+      (cleared)="clear()"
+    />
+  </div>
+</div>

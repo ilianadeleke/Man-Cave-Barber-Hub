@@ -15,7 +15,7 @@ describe('emailVerifiedGuard', () => {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), { provide: AuthService, useValue: { user$: of(user) } }],
     });
-    const state = { url: '/book' } as RouterStateSnapshot;
+    const state = { url: '/customer/book' } as RouterStateSnapshot;
     const result = TestBed.runInInjectionContext(() =>
       emailVerifiedGuard({} as ActivatedRouteSnapshot, state),
     ) as Observable<boolean | UrlTree>;
@@ -30,6 +30,8 @@ describe('emailVerifiedGuard', () => {
     const result = await runGuard({ email_verified: false });
 
     const router = TestBed.inject(Router);
-    expect(router.serializeUrl(result as UrlTree)).toBe('/verify-email?returnUrl=%2Fbook');
+    expect(router.serializeUrl(result as UrlTree)).toBe(
+      '/verify-email?returnUrl=%2Fcustomer%2Fbook',
+    );
   });
 });

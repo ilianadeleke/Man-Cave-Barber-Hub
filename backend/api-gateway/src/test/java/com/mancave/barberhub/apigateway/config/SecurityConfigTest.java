@@ -279,6 +279,30 @@ class SecurityConfigTest {
                 .exchange().expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
     }
     @Test
+    void weekOfSlots_asCustomer_isRouted_andForbiddenToStaff() {
+        String uri = "/api/v1/appointments/slots/week?serviceId=" + UUID.randomUUID() + "&from=2099-01-05";
+        webTestClient.get().uri(uri).exchange().expectStatus().isUnauthorized();
+        webTestClient.mutateWith(user("BARBER", true)).get().uri(uri).exchange().expectStatus().isForbidden();
+        webTestClient.mutateWith(user("CUSTOMER", false)).get().uri(uri).exchange().expectStatus().isEqualTo(503);
+    }
+
+    @Test
+    void confirmBooking_asCustomerWithVerifiedEmail_isRouted() {
+        webTestClient.mutateWith(user("CUSTOMER", true))
+                .post().uri("/api/v1/appointments")
+                .exchange()
+                .expectStatus().isEqualTo(503);
+    }
+
+    @Test
+    void readAppointment_asCustomer_isRouted_andForbiddenToStaff() {
+        String uri = "/api/v1/appointments/" + UUID.randomUUID();
+        webTestClient.get().uri(uri).exchange().expectStatus().isUnauthorized();
+        webTestClient.mutateWith(user("BARBER", true)).get().uri(uri).exchange().expectStatus().isForbidden();
+        webTestClient.mutateWith(user("CUSTOMER", true)).get().uri(uri).exchange().expectStatus().isEqualTo(503);
+    }
+
+    @Test
     void freeSlots_withoutToken_isUnauthorized() {
         webTestClient.get().uri("/api/v1/appointments/slots?serviceId=" + UUID.randomUUID() + "&date=2099-01-05")
                 .exchange().expectStatus().isUnauthorized();

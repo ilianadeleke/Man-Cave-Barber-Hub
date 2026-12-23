@@ -73,7 +73,7 @@ export class VerifyEmailPage {
   }
 
   // Only go back to a page of this app (never to another site through the query parameter).
-  // returnUrl is the query parameter set by emailVerifiedGuard, e.g. /verify-email?returnUrl=/book
+  // returnUrl is the query parameter set by emailVerifiedGuard, e.g. /verify-email?returnUrl=/customer/book
   private safeReturnUrl(): string {
     const url = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/';
     return url.startsWith('/') && !url.startsWith('//') ? url : '/';
