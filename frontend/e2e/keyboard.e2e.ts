@@ -29,14 +29,56 @@ async function mockApis(page: Page): Promise<void> {
   await page.route('**/api/v1/services/all', (route) => route.fulfill({ json: [haircut] }));
   await page.route('**/api/v1/invoices/tax-rates', (route) => route.fulfill({ status: 204 }));
   await page.route('**/api/v1/barbers/active*', (route) => route.fulfill({ json: [sam] }));
-  await page.route('**/api/v1/appointments/slots*', (route) =>
-    route.fulfill({
+  await page.route('**/api/v1/customers/me', (route) =>
+    route.fulfill({ json: { firstName: 'Alex', lastName: 'Martin', email: 'alex@example.com' } }),
+  );
+  await page.route('**/api/v1/appointments/slots/week*', (route) => {
+    const from = new URL(route.request().url()).searchParams.get('from') ?? '2027-01-04';
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(`${from}T00:00:00Z`);
+      d.setUTCDate(d.getUTCDate() + i);
+      const date = d.toISOString().slice(0, 10);
+      return date === '2027-01-05'
+        ? {
+            date,
+            workingHours: [{ barberId: sam.barberId, startTime: '10:00', endTime: '11:00' }],
+            slots: [
+              {
+                barberId: sam.barberId,
+                barberName: 'Sam Fade',
+                startTime: '10:00',
+                endTime: '10:30',
+              },
+            ],
+          }
+        : { date, workingHours: [], slots: [] };
+    });
+    return route.fulfill({
       json: {
-        date: '2027-01-04',
         serviceId: haircut.serviceId,
         serviceName: 'Haircut',
         durationMinutes: 30,
-        slots: [],
+        price: 35,
+        stepMinutes: 30,
+        days,
+      },
+    });
+  });
+  await page.route('**/api/v1/appointments', (route) =>
+    route.fulfill({
+      status: 201,
+      json: {
+        appointmentId: 'appointment-1',
+        serviceId: haircut.serviceId,
+        serviceName: 'Haircut',
+        barberId: sam.barberId,
+        barberName: 'Sam Fade',
+        date: '2027-01-05',
+        startTime: '10:00',
+        endTime: '10:30',
+        durationMinutes: 30,
+        price: 35,
+        status: 'BOOKED',
       },
     }),
   );
@@ -106,24 +148,24 @@ test('the Edit service overlay keeps Tab inside, closes with Esc and gives focus
   await expect(edit).toBeFocused();
 });
 
-test('booking with the keyboard: Continue focuses the date, Change barber focuses the barber', async ({
-  page,
-}) => {
+test('a customer books an appointment with the keyboard only', async ({ page }) => {
   await mockApis(page);
-  await page.goto(`/book?serviceId=${haircut.serviceId}&testRole=CUSTOMER`);
+  await page.goto(`/customer/book?serviceId=${haircut.serviceId}&testRole=CUSTOMER`);
 
   const samRadio = page.getByRole('radio', { name: /Sam Fade/ });
   await tabTo(page, page.getByRole('radio', { name: /No preference/ }));
   await page.keyboard.press('ArrowDown');
   await expect(samRadio).toBeChecked();
-
-  await tabTo(page, page.getByRole('button', { name: 'Continue' }));
-  await page.keyboard.press('Enter');
-  await expect(page.locator('#booking-date')).toBeFocused();
-
-  await page.keyboard.press('Shift+Tab');
-  await expect(page.getByRole('button', { name: 'Change barber' })).toBeFocused();
-  await page.keyboard.press('Enter');
   await expect(samRadio).toBeFocused();
-  await expect(samRadio).toBeChecked();
+
+  const tenAm = page.getByRole('radio', { name: /^10:00\sa\.m\.$/ });
+  await expect(tenAm).toBeVisible();
+  await tabTo(page, tenAm);
+  await page.keyboard.press('Space');
+  await expect(tenAm).toBeChecked();
+
+  const confirm = page.getByRole('button', { name: 'Confirm booking' });
+  await tabTo(page, confirm);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/customer\/book\/confirmed\/appointment-1$/);
 });

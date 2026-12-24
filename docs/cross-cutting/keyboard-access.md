@@ -29,8 +29,7 @@ Space, the arrow keys and Esc. This page explains what is already built in and w
    - move focus into it when it opens (its first field, or Cancel for a confirmation), with `afterNextRender`;
    - render it with `@if`, so closing it destroys the directive and focus goes back to the opener.
 5. **Don't lose focus when part of the page is replaced.** If the button the user just pressed disappears
-   (a step changes, a row is removed, a form is replaced by a message), move focus to what comes next. The
-   booking page does this: Continue focuses the date field, Change barber focuses the chosen barber.
+   (a step changes, a row is removed, a form is replaced by a message), move focus to what comes next.
 6. **Custom widgets** (tabs, menus, carousels) follow the
    [WAI-ARIA patterns](https://www.w3.org/WAI/ARIA/apg/patterns/). The services page tabs (arrow keys between
    tabs) are an example.
@@ -45,9 +44,9 @@ Unplug the mouse (or don't touch it) and, from the top of each page you changed:
 3. Use every control: Enter on links and buttons, Space on checkboxes, arrow keys in radio groups,
    `<select>` and date fields.
 4. Open every overlay: Tab can't leave it, Esc closes it, and focus is back on the button that opened it.
-5. Do the main task of the page from start to end (for `/book`: service, barber, date, time, confirm).
+5. Do the main task of the page from start to end (for `/customer/book`: service, barber, day, time, Confirm).
 
-`frontend/e2e/keyboard.e2e.ts` checks the skip link, the Edit service overlay and the `/book` focus moves
+`frontend/e2e/keyboard.e2e.ts` checks the skip link, the Edit service overlay and a whole booking
 with the keyboard only. Add a test there when your feature has an overlay or a step that replaces the
 button the user pressed.
 
