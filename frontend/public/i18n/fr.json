@@ -38,6 +38,9 @@
     "barberDashboard": "Tableau de bord barbier",
     "adminDashboard": "Tableau de bord administrateur"
   },
+  "a11y": {
+    "skipToContent": "Aller au contenu"
+  },
   "header": {
     "bookNow": "Réserver",
     "logout": "Déconnexion",

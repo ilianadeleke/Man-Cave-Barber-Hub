@@ -15,6 +15,7 @@ import { EmptyState } from '../../../../shared/components/empty-state/empty-stat
 import { LoadingState } from '../../../../shared/components/loading-state/loading-state';
 import { SectionHeading } from '../../../../shared/components/section-heading/section-heading';
 import { LocalDatePipe } from '../../../../shared/pipes/local-date.pipe';
+import { DialogFocus } from '../../../../shared/directives/dialog-focus';
 import {
   DEFAULT_BREAK,
   DayProblem,
@@ -43,6 +44,7 @@ const TOAST_MS = 4000;
 @Component({
   selector: 'app-my-availability-page',
   imports: [
+    DialogFocus,
     TranslatePipe,
     Card,
     EmptyState,
