@@ -5,7 +5,7 @@
     "barbers": "Barbers",
     "about": "About us",
     "contact": "Contact us",
-    "book": "Book now",
+    "book": "Book an appointment",
     "login": "Log in",
     "signup": "Create an account",
     "forgotPassword": "Reset your password",
@@ -22,7 +22,8 @@
     "offline": "You're offline",
     "sessionExpired": "Session expired",
     "accessDenied": "Access denied",
-    "myAvailability": "My availability"
+    "myAvailability": "My availability",
+    "bookingConfirmed": "Booking confirmed"
   },
   "nav": {
     "home": "Home",
@@ -617,6 +618,14 @@
       "availability": "My Availability"
     }
   },
+  "customer": {
+    "nav": {
+      "label": "Customer menu",
+      "section": "Customer",
+      "book": "Book an appointment",
+      "account": "My account"
+    }
+  },
   "availability": {
     "title": "My Availability",
     "subtitle": "Set the hours clients can book you.",
@@ -776,25 +785,84 @@
     "retry": "Try again"
   },
   "booking": {
-    "chooseBarber": "Choose your barber",
+    "eyebrow": "Book a visit",
+    "title": "Book an appointment",
+    "intro": "Pick a service, a barber and a time. Payment is made in the shop.",
+    "steps": {
+      "service": "1. Choose a service",
+      "barber": "2. Choose a barber",
+      "time": "3. Select a date and time"
+    },
+    "pricesBeforeTax": "All prices before tax",
+    "pickFirstAvailable": "Or let us pick the first available",
+    "chooseServiceFirst": "Choose a service first.",
+    "priceFrom": "From {{price}}",
+    "duration": "{{minutes}} min",
     "noPreference": "No preference",
-    "noPreferenceHint": "First available barber",
+    "noPreferenceHint": "First available",
+    "nextTime": "Next: {{time}}",
+    "noTimeThisDay": "No time this day",
     "noBarberForService": "No barber offers this service right now.",
-    "noService": "Choose a service first",
-    "pickService": "See services",
-    "continue": "Continue",
-    "chooseTime": "Choose a date and time",
-    "barberSummary": "Barber: {{name}}",
-    "changeBarber": "Change barber",
-    "date": "Date",
-    "previousDay": "Previous day",
-    "nextDay": "Next day",
-    "freeTimes": "Free times on {{date}}",
-    "noSlots": "No free times on {{date}}",
-    "noSlotsHint": "Pick another date.",
-    "slotsError": "We couldn't load the free times. Please try again.",
+    "weekOf": "Week of {{date}}",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "days": "Days of the week",
+    "day": {
+      "open": "Open",
+      "off": "Off",
+      "full": "Full",
+      "past": "Past",
+      "selected": "Selected"
+    },
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "timeTaken": "{{time}}, not available",
+    "pickDay": "Pick a day to see the times.",
+    "noTimesThisDay": "Nobody works this day. Pick another day.",
+    "timeGone": "The time you picked isn't free with this choice. Pick another time.",
     "retry": "Try again",
-    "slotWith": "{{time}} with {{barber}}",
-    "summary": "{{service}} with {{barber}} on {{date}} at {{time}} ({{minutes}} min)"
+    "errors": {
+      "services": "We couldn't load the services. Please try again.",
+      "barbers": "We couldn't load the barbers. Please try again.",
+      "slots": "We couldn't load the free times. Please try again.",
+      "saveFailed": "We couldn't book this time. Your choices are kept: pick another time or try again."
+    },
+    "summary": {
+      "title": "Booking summary",
+      "noService": "No service chosen yet",
+      "withBarber": "with {{barber}} · {{minutes}} min",
+      "anyBarber": "the first available barber",
+      "notChosen": "Not chosen yet",
+      "date": "Date",
+      "time": "Time",
+      "where": "Where",
+      "subtotal": "Subtotal",
+      "gst": "GST {{rate}}%",
+      "qst": "QST {{rate}}%",
+      "total": "Estimated total",
+      "totalBeforeTax": "Estimated total",
+      "note": "Payment is made in the shop. Tip not included.",
+      "confirm": "Confirm booking",
+      "confirming": "Booking…",
+      "clear": "Clear selection"
+    }
+  },
+  "bookingConfirmation": {
+    "badge": "Booking confirmed",
+    "title": "You're all set.",
+    "titleWithName": "You're all set, {{name}}.",
+    "seeYou": "See you {{date}} at {{time}}",
+    "serviceWith": "{{service}} with {{barber}}",
+    "timeAndDuration": "{{time}} · {{minutes}} min",
+    "price": "Price",
+    "priceBeforeTax": "{{price}} before tax",
+    "bookAnother": "Book another appointment",
+    "payment": "Estimated total {{total}} (tax included) · Payment is made in the shop on the day of your visit.",
+    "paymentBeforeTax": "Estimated total {{total}} (before tax) · Payment is made in the shop on the day of your visit.",
+    "loadFailed": "We couldn't load your appointment. Please try again.",
+    "notFound": {
+      "title": "We couldn't find this appointment",
+      "message": "It may belong to another account. You can book a new appointment."
+    }
   }
 }

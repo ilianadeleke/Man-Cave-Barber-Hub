@@ -1,4 +1,4 @@
-// The "No preference" choice in step 2, sent as ?barberId=any.
+// The "No preference" barber choice, sent as ?barberId=any.
 export const NO_PREFERENCE = 'any';
 
 export interface Slot {
@@ -9,18 +9,46 @@ export interface Slot {
   endTime: string;
 }
 
-export interface SlotsResponse {
+export interface WorkingHours {
+  barberId: string;
+  startTime: string;
+  endTime: string;
+}
+
+export interface DaySlots {
   date: string; // yyyy-mm-dd
-  serviceId: string;
-  serviceName: string;
-  durationMinutes: number;
+  workingHours: WorkingHours[]; // empty: shop closed, past or nobody works
   slots: Slot[];
 }
 
-export interface SlotGroup {
+export interface WeekSlots {
+  serviceId: string;
+  serviceName: string;
+  durationMinutes: number;
+  price: number;
+  stepMinutes: number;
+  days: DaySlots[];
+}
+
+export interface AppointmentRequest {
+  serviceId: string;
+  barberId: string;
+  date: string;
+  startTime: string;
+}
+
+export interface Appointment {
+  appointmentId: string;
+  serviceId: string;
+  serviceName: string;
   barberId: string;
   barberName: string;
-  slots: Slot[];
+  date: string;
+  startTime: string;
+  endTime: string;
+  durationMinutes: number;
+  price: number;
+  status: 'BOOKED';
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -36,21 +64,12 @@ export function addDays(isoDate: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
+export function mondayOf(isoDate: string): string {
+  const day = new Date(`${isoDate}T00:00:00Z`).getUTCDay(); // 0 = Sunday
+  return addDays(isoDate, -((day + 6) % 7));
+}
+
 // A Date for display only: the browser shows it in its own time zone, so the clock time stays as given.
 export function displayDate(isoDate: string, time = '00:00'): Date {
   return new Date(`${isoDate}T${time}:00`);
-}
-
-// One group per barber, by name, keeping each barber's slots in time order.
-export function groupByBarber(slots: Slot[]): SlotGroup[] {
-  const groups = new Map<string, SlotGroup>();
-  for (const slot of slots) {
-    let group = groups.get(slot.barberId);
-    if (!group) {
-      group = { barberId: slot.barberId, barberName: slot.barberName, slots: [] };
-      groups.set(slot.barberId, group);
-    }
-    group.slots.push(slot);
-  }
-  return [...groups.values()].sort((a, b) => a.barberName.localeCompare(b.barberName));
 }

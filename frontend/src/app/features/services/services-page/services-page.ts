@@ -69,7 +69,7 @@ export class ServicesPage implements OnInit {
 
   readonly canBook = computed(() => {
     const state = this.authorization.state();
-    return !state.authenticated || this.authorization.allows('/book');
+    return !state.authenticated || this.authorization.allows('/customer/book');
   });
 
   readonly services = signal<BarberService[]>([]);

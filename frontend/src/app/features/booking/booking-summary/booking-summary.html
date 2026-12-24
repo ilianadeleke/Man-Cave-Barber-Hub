@@ -1,0 +1,110 @@
+<aside class="summary" aria-labelledby="booking-summary-title">
+  <h2 id="booking-summary-title" class="eyebrow text-label">
+    {{ 'booking.summary.title' | translate }}
+  </h2>
+
+  @let summary = view();
+  <div class="service">
+    @if (summary.barberPhoto; as photo) {
+      <img class="avatar" [src]="photo" alt="" />
+    } @else if (summary.barberInitials && !summary.anyBarber) {
+      <span class="avatar initials" aria-hidden="true">{{ summary.barberInitials }}</span>
+    } @else {
+      <span class="avatar icon" aria-hidden="true">✂</span>
+    }
+    <div>
+      <p class="service-name">
+        {{ summary.serviceName ?? ('booking.summary.noService' | translate) }}
+      </p>
+      @if (summary.durationMinutes; as minutes) {
+        <p class="text-small muted">
+          @if (summary.barberName || summary.anyBarber) {
+            {{
+              'booking.summary.withBarber'
+                | translate
+                  : {
+                      barber: summary.barberName ?? ('booking.summary.anyBarber' | translate),
+                      minutes: minutes,
+                    }
+            }}
+          } @else {
+            {{ 'booking.duration' | translate: { minutes: minutes } }}
+          }
+        </p>
+      }
+    </div>
+  </div>
+
+  <dl class="rows">
+    <div>
+      <dt>{{ 'booking.summary.date' | translate }}</dt>
+      <dd>
+        {{
+          summary.date
+            ? (displayDate(summary.date) | localDate: 'fullDate')
+            : ('booking.summary.notChosen' | translate)
+        }}
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'booking.summary.time' | translate }}</dt>
+      <dd>
+        @if (summary.slot && summary.date) {
+          {{ displayDate(summary.date, summary.slot.startTime) | localDate: 'shortTime' }}
+        } @else {
+          {{ 'booking.summary.notChosen' | translate }}
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'booking.summary.where' | translate }}</dt>
+      <dd>{{ 'home.visit.addressLine1' | translate }}</dd>
+    </div>
+  </dl>
+
+  @if (summary.price; as price) {
+    <dl class="rows prices">
+      <div>
+        <dt>{{ 'booking.summary.subtotal' | translate }}</dt>
+        <dd>{{ price.subtotal | localCurrency }}</dd>
+      </div>
+      @if (summary.rates && price.gst !== null && price.qst !== null) {
+        <div>
+          <dt>{{ 'booking.summary.gst' | translate: { rate: rate(summary.rates.gstRate) } }}</dt>
+          <dd>{{ price.gst | localCurrency }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'booking.summary.qst' | translate: { rate: rate(summary.rates.qstRate) } }}</dt>
+          <dd>{{ price.qst | localCurrency }}</dd>
+        </div>
+      }
+    </dl>
+    <p class="total">
+      <span>
+        {{
+          (price.gst === null ? 'booking.summary.totalBeforeTax' : 'booking.summary.total')
+            | translate
+        }}
+      </span>
+      <strong>{{ price.total | localCurrency }}</strong>
+    </p>
+  }
+
+  <p class="note">{{ 'booking.summary.note' | translate }}</p>
+
+  @if (errorKey(); as key) {
+    <p class="error" role="alert">{{ key | translate }}</p>
+  }
+
+  <button
+    type="button"
+    class="btn btn-primary wide"
+    [disabled]="!canConfirm()"
+    (click)="confirmed.emit()"
+  >
+    {{ (saving() ? 'booking.summary.confirming' : 'booking.summary.confirm') | translate }}
+  </button>
+  <button type="button" class="clear" (click)="cleared.emit()">
+    {{ 'booking.summary.clear' | translate }}
+  </button>
+</aside>

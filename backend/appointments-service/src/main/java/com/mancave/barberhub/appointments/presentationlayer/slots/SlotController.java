@@ -29,4 +29,13 @@ public class SlotController {
             @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
         return slotService.findFreeSlots(serviceId, barberId, date, authorization);
     }
+
+    // CUST-04: the booking page loads a week at a time, for every barber who offers the service.
+    @GetMapping("/slots/week")
+    public WeekSlotsResponseDTO getWeek(
+            @RequestParam UUID serviceId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+        return slotService.findWeek(serviceId, from, authorization);
+    }
 }

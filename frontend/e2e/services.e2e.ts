@@ -74,7 +74,7 @@ test('customer browses, filters and searches services, then books one', async ({
   await expect(cards).toContainText('Beard cut');
 
   await page.getByRole('link', { name: 'Book Beard cut' }).click();
-  await expect(page).toHaveURL(/\/book\?serviceId=beard$/);
+  await expect(page).toHaveURL(/\/customer\/book\?serviceId=beard$/);
 });
 
 test('the page still works when the tax rates are not saved yet', async ({ page }) => {

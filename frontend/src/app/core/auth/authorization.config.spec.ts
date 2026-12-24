@@ -23,7 +23,8 @@ describe('centralized authorization policy', () => {
       expect(canAccess('/admin', role)).toBe(role === 'ADMIN');
       expect(canAccess('/admin/employees', role)).toBe(role === 'ADMIN');
       expect(canAccess('/customer', role)).toBe(role === 'CUSTOMER');
-      expect(canAccess('/book', role)).toBe(role === 'CUSTOMER');
+      expect(canAccess('/customer/book', role)).toBe(role === 'CUSTOMER');
+      expect(canAccess('/customer/book/confirmed/:appointmentId', role)).toBe(role === 'CUSTOMER');
       expect(canAccess('/signup/complete', role)).toBe(role === 'CUSTOMER');
       expect(canAccess('/verify-email', role)).toBe(role === 'CUSTOMER');
       expect(canAccess('/barber', role)).toBe(role === 'BARBER');

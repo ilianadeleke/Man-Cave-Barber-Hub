@@ -1,0 +1,24 @@
+<div class="customer">
+  <aside class="sidebar">
+    <nav class="nav" [attr.aria-label]="'customer.nav.label' | translate">
+      <p class="eyebrow text-label">{{ 'customer.nav.section' | translate }}</p>
+      <ul>
+        @for (link of links; track link.path) {
+          <li>
+            <a
+              [routerLink]="link.path"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{ exact: true }"
+              >{{ link.label | translate }}</a
+            >
+          </li>
+        }
+      </ul>
+    </nav>
+  </aside>
+
+  <section class="customer-content">
+    <router-outlet />
+  </section>
+</div>

@@ -26,7 +26,7 @@ export class BarbersPage implements OnInit {
   /** Visitors and customers can book; admins and barbers cannot (same rule as the Services page). */
   readonly canBook = computed(() => {
     const state = this.authorization.state();
-    return !state.authenticated || this.authorization.allows('/book');
+    return !state.authenticated || this.authorization.allows('/customer/book');
   });
 
   ngOnInit(): void {

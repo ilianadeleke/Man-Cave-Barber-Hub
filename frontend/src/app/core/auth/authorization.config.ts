@@ -19,8 +19,9 @@ export const PAGE_ACCESS: Readonly<Record<string, PageAccess>> = Object.freeze({
   '/access-denied': 'PUBLIC',
   '/signup/complete': 'CUSTOMER',
   '/verify-email': 'CUSTOMER',
-  '/book': 'CUSTOMER',
   '/customer': 'CUSTOMER',
+  '/customer/book': 'CUSTOMER',
+  '/customer/book/confirmed/:appointmentId': 'CUSTOMER',
   '/barber': 'BARBER',
   '/barber/availability': 'BARBER',
   '/admin': 'ADMIN',
@@ -69,7 +70,7 @@ export const HEADER_LINKS = [
 export const FOOTER_LINKS = [
   { label: 'nav.services', path: '/services' },
   { label: 'nav.barbers', path: '/barbers' },
-  { label: 'nav.book', path: '/book' },
+  { label: 'nav.book', path: '/customer/book' },
   { label: 'nav.login', path: '/login' },
   { label: 'nav.signup', path: '/signup' },
 ] as const;

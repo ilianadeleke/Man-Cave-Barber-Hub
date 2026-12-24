@@ -37,7 +37,7 @@ Requests without these two fields still work: older clients get no badge and a f
 - **Search.** Looks in names and descriptions inside the selected tab. It ignores case and accents, so "coupe" finds "Coupé".
 - **Prices.** Whole dollars show without cents ("$35"); other prices keep them ("$22.50"). `LocalCurrencyPipe` takes an optional `digitsInfo`, like Angular's currency pipe.
 - **Tax line.** Shows the saved GST and QST rates in the current language's number format. If the rates are not saved or cannot be loaded, it says "Prices before tax."
-- **Book.** Opens `/book?serviceId=…`. Visitors see it (it leads to log in) and so do customers. Signed-in admins and barbers don't, because `/book` is for customers only, like "Book now" in the header.
+- **Book.** Opens `/customer/book?serviceId=…` with the service already chosen (see [Booking an appointment](booking.md)). Visitors see it (it leads to log in) and so do customers. Signed-in admins and barbers don't, because `/customer/book` is for customers only, like "Book now" in the header.
 - **Icons.** Each card shows a line icon for its category. They are decorative (`aria-hidden`); the card already names the service.
 
 ## Translation files and caching

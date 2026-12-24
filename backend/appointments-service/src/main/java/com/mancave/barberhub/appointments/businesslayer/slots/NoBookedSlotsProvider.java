@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-// No bookings exist before CUST-04a, so nothing is taken yet.
+// Booked times stay free until CUST-04b (MCBH-73) blocks them.
 @Component
 public class NoBookedSlotsProvider implements BookedSlotsProvider {
 

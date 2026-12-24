@@ -1,6 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 
-// MCBH-24 CUST-02: visitors see the team, customers pick a barber for a service.
+// MCBH-24 CUST-02: visitors see the team. Choosing a barber while booking is in booking.e2e.ts (CUST-04).
 const haircut = '11111111-1111-4111-8111-111111111111';
 const sam = {
   barberId: 'barber-sam',
@@ -45,59 +45,6 @@ test('a visitor who is not logged in can see the barbers', async ({ page }) => {
     '/services',
   ); // booking starts by choosing a service
   expect(calls[0].searchParams.has('serviceId')).toBe(false); // the public list is not filtered
-});
-
-test('a customer picks a barber for the chosen service', async ({ page }) => {
-  const calls = await mockActiveBarbers(page, [sam, lea]);
-
-  await page.goto(`/book?serviceId=${haircut}&testRole=CUSTOMER`);
-
-  const continueButton = page.getByRole('button', { name: 'Continue' });
-  await expect(page.getByRole('radio')).toHaveCount(3);
-  expect(calls[0].searchParams.get('serviceId')).toBe(haircut);
-  await expect(continueButton).toBeDisabled();
-
-  await page.getByRole('radio', { name: /Sam Fade/ }).check();
-  await continueButton.click();
-
-  await expect(page).toHaveURL(/barberId=barber-sam/);
-  await expect(page).toHaveURL(new RegExp(`serviceId=${haircut}`));
-});
-
-test('a customer can choose No preference with the keyboard', async ({ page }) => {
-  await mockActiveBarbers(page, [sam]);
-  await page.goto(`/book?serviceId=${haircut}&testRole=CUSTOMER`);
-
-  const noPreference = page.getByRole('radio', { name: /No preference/ });
-  await noPreference.focus();
-  await page.keyboard.press('Space');
-  await expect(noPreference).toBeChecked();
-  await page.keyboard.press('ArrowDown'); // arrow keys move inside the radio group
-  await expect(page.getByRole('radio', { name: /Sam Fade/ })).toBeChecked();
-  await page.keyboard.press('ArrowUp');
-  await page.getByRole('button', { name: 'Continue' }).click();
-
-  await expect(page).toHaveURL(/barberId=any/);
-});
-
-test('booking without a service asks the customer to choose one first', async ({ page }) => {
-  const calls = await mockActiveBarbers(page, [sam]);
-  await page.goto('/book?testRole=CUSTOMER');
-
-  await expect(page.getByText('Choose a service first')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'See services' })).toHaveAttribute(
-    'href',
-    '/services',
-  );
-  expect(calls).toHaveLength(0); // no request without a service
-});
-
-test('the customer sees a message when no barber offers the service', async ({ page }) => {
-  await mockActiveBarbers(page, []);
-  await page.goto(`/book?serviceId=${haircut}&testRole=CUSTOMER`);
-
-  await expect(page.getByText('No barber offers this service right now.')).toBeVisible();
-  await expect(page.getByRole('radio', { name: /No preference/ })).toBeVisible();
 });
 
 test('the barbers page shows an error when the server fails', async ({ page }) => {

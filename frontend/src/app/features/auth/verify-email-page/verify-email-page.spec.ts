@@ -33,7 +33,9 @@ describe('VerifyEmailPage', () => {
         { provide: AuthService, useValue: auth },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { queryParamMap: convertToParamMap({ returnUrl: '/book' }) } },
+          useValue: {
+            snapshot: { queryParamMap: convertToParamMap({ returnUrl: '/customer/book' }) },
+          },
         },
       ],
     }).compileComponents();
@@ -63,7 +65,7 @@ describe('VerifyEmailPage', () => {
     await click('button.btn-primary');
 
     expect(auth.getAccessTokenSilently).toHaveBeenCalledWith({ cacheMode: 'off' });
-    expect(navigateByUrl).toHaveBeenCalledWith('/book');
+    expect(navigateByUrl).toHaveBeenCalledWith('/customer/book');
   });
 
   it('says the email is not verified yet', async () => {
@@ -81,6 +83,6 @@ describe('VerifyEmailPage', () => {
 
     await click('button.link-button');
 
-    expect(navigateByUrl).toHaveBeenCalledWith('/book');
+    expect(navigateByUrl).toHaveBeenCalledWith('/customer/book');
   });
 });

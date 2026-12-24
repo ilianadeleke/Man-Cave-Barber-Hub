@@ -4,7 +4,6 @@ import { ServicesPage } from './features/services/services-page/services-page';
 import { BarbersPage } from './features/barbers/barbers-page/barbers-page';
 import { AboutPage } from './features/about/about-page/about-page';
 import { ContactPage } from './features/contact/contact-page/contact-page';
-import { BookingPage } from './features/booking/booking-page/booking-page';
 import { LoginPage } from './features/auth/login-page/login-page';
 import { emailVerifiedGuard } from './core/auth/email-verified.guard';
 import { withPageAccess } from './core/auth/role.guard';
@@ -22,14 +21,7 @@ const pages: Routes = [
   { path: 'about', component: AboutPage, title: 'titles.about' },
   { path: 'contact', component: ContactPage, title: 'titles.contact' },
   { path: 'welcome', canActivate: [postLoginGuard], children: [] },
-  {
-    path: 'book',
-    component: BookingPage,
-    title: 'titles.book',
-    canActivate: [emailVerifiedGuard],
-  },
   { path: 'login', component: LoginPage, title: 'titles.login' },
-  // UI-02: not lazy-loaded, so they still open when the network or a server is down.
   { path: 'server-error', component: ServerErrorPage, title: 'titles.serverError' },
   { path: 'offline', component: OfflinePage, title: 'titles.offline' },
   { path: 'session-expired', component: SessionExpiredPage, title: 'titles.sessionExpired' },
@@ -101,8 +93,30 @@ const pages: Routes = [
   {
     path: 'customer',
     loadComponent: () =>
-      import('./features/customer/customer-dashboard').then((m) => m.CustomerDashboard),
-    title: 'titles.customerDashboard',
+      import('./features/customer/customer-layout/customer-layout').then((m) => m.CustomerLayout),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/customer/customer-dashboard').then((m) => m.CustomerDashboard),
+        title: 'titles.customerDashboard',
+      },
+      {
+        path: 'book',
+        loadComponent: () =>
+          import('./features/booking/booking-page/booking-page').then((m) => m.BookingPage),
+        title: 'titles.book',
+        canActivate: [emailVerifiedGuard],
+      },
+      {
+        path: 'book/confirmed/:appointmentId',
+        loadComponent: () =>
+          import('./features/booking/booking-confirmation/booking-confirmation').then(
+            (m) => m.BookingConfirmation,
+          ),
+        title: 'titles.bookingConfirmed',
+      },
+    ],
   },
   {
     path: 'barber',
