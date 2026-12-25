@@ -85,6 +85,10 @@
       "loading": "Chargement des barbiers…",
       "error": "Impossible de charger les barbiers pour le moment.",
       "bookWith": "Réserver avec {{name}}",
+      "carouselLabel": "Nos barbiers",
+      "previous": "Barbiers précédents",
+      "next": "Barbiers suivants",
+      "slideLabel": "{{index}} sur {{count}}",
       "empty": "Nos barbiers seront bientôt affichés ici.",
       "services": "Services"
     },

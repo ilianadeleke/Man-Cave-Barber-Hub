@@ -64,7 +64,23 @@
   list-style: none;
 }
 
+.slide {
+  --per-view: 4;
+  flex: 0 0 calc((100% - (var(--per-view) - 1) * var(--space-24)) / var(--per-view));
+  scroll-snap-align: start;
+}
+
+@media (max-width: 1024px) {
+  .slide {
+    --per-view: 2;
+  }
+}
+
 @media (max-width: 640px) {
+  .slide {
+    --per-view: 1.15;
+  }
+
   .container {
     padding: 0 var(--space-16);
   }

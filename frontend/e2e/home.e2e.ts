@@ -118,6 +118,29 @@ test('a customer starts a booking from a barber card', async ({ page }) => {
   await expect(page.getByRole('radio', { name: /Marcus Bell/ })).toBeChecked();
 });
 
+test('at most three barbers show at once and the arrows reach the others', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Phones show one card at a time.');
+  const five = ['Ana', 'Ben', 'Cam', 'Dee', 'Eli'].map((firstName) => ({
+    ...barbers[0],
+    barberId: firstName,
+    firstName,
+  }));
+  await page.route('**/api/v1/barbers/active', (route) => route.fulfill({ json: five }));
+  await page.setViewportSize({ width: 1480, height: 900 });
+  await page.goto('/');
+
+  const cards = page.locator('app-home-barbers .card');
+  await cards.first().scrollIntoViewIfNeeded();
+  await expect(cards.nth(2)).toBeInViewport({ ratio: 0.9 });
+  await expect(cards.nth(3)).not.toBeInViewport();
+
+  await page.getByRole('button', { name: 'Next barbers' }).click();
+  await expect(cards.nth(4)).toBeInViewport({ ratio: 0.9 });
+});
+
 test('the carousel arrows move between pages of services', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Phones swipe the carousel; the arrows are hidden.');
   await page.goto('/');

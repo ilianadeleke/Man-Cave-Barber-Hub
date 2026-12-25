@@ -1,7 +1,9 @@
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-16);
+.carousel {
+  --track-justify: safe center;
+}
+
+.carousel .slide {
+  --per-view: 3;
 }
 
 .card {
@@ -65,18 +67,25 @@
 }
 
 .book {
-  width: 100%;
   margin-top: auto;
+  padding: var(--space-8) var(--space-16);
+  color: var(--text-on-dark);
+  font-size: var(--font-size-small);
+}
+
+.book:hover {
+  background: var(--brand-accent);
+  color: var(--text-primary);
 }
 
 @media (max-width: 1024px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .carousel .slide {
+    --per-view: 2;
   }
 }
 
 @media (max-width: 640px) {
-  .grid {
-    grid-template-columns: 1fr;
+  .carousel .slide {
+    --per-view: 1.15;
   }
 }

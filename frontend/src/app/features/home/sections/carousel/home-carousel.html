@@ -1,0 +1,25 @@
+<div class="carousel" role="region" aria-roledescription="carousel" [attr.aria-label]="label()">
+  @if (canScrollPrev() || canScrollNext()) {
+    <button
+      type="button"
+      class="arrow prev"
+      [disabled]="!canScrollPrev()"
+      [attr.aria-label]="previousLabel()"
+      (click)="scroll(-1)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+    </button>
+    <button
+      type="button"
+      class="arrow next"
+      [disabled]="!canScrollNext()"
+      [attr.aria-label]="nextLabel()"
+      (click)="scroll(1)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+    </button>
+  }
+  <ul #track class="track" (scroll)="updateArrows()">
+    <ng-content />
+  </ul>
+</div>

@@ -6,12 +6,13 @@ import { BarberService } from '../../../../core/catalog/catalog.models';
 import { CatalogService } from '../../../../core/catalog/catalog.service';
 import { ActiveBarber, EmployeeApiClient } from '../../../employees/services/employee-api-client';
 import { HomeMediaService } from '../../home-media.service';
+import { HomeCarousel } from '../carousel/home-carousel';
 import { BarberAvatar } from '../../../../shared/components/barber-avatar/barber-avatar';
 
 export const MAX_TAGS = 2;
 
 @Component({
-  imports: [RouterLink, TranslatePipe, BarberAvatar],
+  imports: [RouterLink, TranslatePipe, BarberAvatar, HomeCarousel],
   selector: 'app-home-barbers',
   styleUrls: ['../home-section.css', './home-barbers.css'],
   templateUrl: './home-barbers.html',
