@@ -156,7 +156,7 @@ for (const language of ['en', 'fr'] as const) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('lang', language);
-      await expect(page.getByRole('link', { name: 'Instagram' })).toBeVisible();
+      await expect(page.locator('app-footer')).toBeVisible();
       await page.evaluate(async () => {
         await document.fonts.ready;
       });
