@@ -20,6 +20,15 @@ export interface ShopBillingSettings {
 
 export type ShopBillingSettingsRequest = Omit<ShopBillingSettings, 'updatedAt'>;
 
+type CompletedLater = 'email' | 'gstNumber' | 'qstNumber';
+
+export type StoredBillingSettings = Omit<ShopBillingSettings, CompletedLater> &
+  Record<CompletedLater, string | null>;
+
+export function isComplete(settings: StoredBillingSettings): settings is ShopBillingSettings {
+  return !!settings.email && !!settings.gstNumber && !!settings.qstNumber;
+}
+
 export const PROVINCES = [
   'AB',
   'BC',

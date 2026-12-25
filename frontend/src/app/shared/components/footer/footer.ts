@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FOOTER_LINKS } from '../../../core/auth/authorization.config';
 import { AuthorizationService } from '../../../core/auth/authorization.service';
+import { ShopInfoService } from '../../../core/billing/shop-info.service';
 
 @Component({
   imports: [RouterLink, TranslatePipe],
@@ -12,6 +13,7 @@ import { AuthorizationService } from '../../../core/auth/authorization.service';
 })
 export class Footer {
   readonly year = new Date().getFullYear();
+  readonly shop = inject(ShopInfoService);
   private readonly authorization = inject(AuthorizationService);
   readonly links = computed(() =>
     FOOTER_LINKS.filter(

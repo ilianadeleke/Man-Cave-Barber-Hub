@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -16,6 +18,8 @@ describe('App', () => {
       providers: [
         provideRouter([{ path: '', component: TestPage }]),
         provideTranslateService(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
         { provide: AuthService, useValue: mockAuthorizationUser() },
       ],
     }).compileComponents();

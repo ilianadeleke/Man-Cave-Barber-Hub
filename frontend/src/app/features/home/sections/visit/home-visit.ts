@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ShopInfoService } from '../../../../core/billing/shop-info.service';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import {
   ShopDay,
@@ -19,6 +20,7 @@ export class HomeVisit implements OnInit {
   private readonly shopHours = inject(ShopHoursService);
   private readonly language = inject(LanguageService);
   readonly media = inject(HomeMediaService);
+  readonly shop = inject(ShopInfoService);
 
   readonly bookLink = input<string | null>(null);
 

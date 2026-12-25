@@ -17,6 +17,13 @@
 
   <div class="bottom">
     <p>{{ 'footer.rights' | translate: { year: year } }}</p>
-    <p>{{ 'footer.address' | translate }}</p>
+    @if (shop.info(); as info) {
+      <p class="address">
+        {{ info.street }}, {{ info.city }}
+        @if (shop.phone(); as phone) {
+          · {{ phone.key | translate: phone.params }}
+        }
+      </p>
+    }
   </div>
 </footer>

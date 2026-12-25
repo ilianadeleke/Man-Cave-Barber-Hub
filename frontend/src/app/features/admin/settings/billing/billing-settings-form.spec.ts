@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import localeEnCa from '@angular/common/locales/en-CA';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
+import { ShopInfoService } from '../../../../core/billing/shop-info.service';
 import { BillingSettingsForm } from './billing-settings-form';
 import { ShopBillingSettings } from './billing-settings.models';
 
@@ -76,6 +77,17 @@ describe('BillingSettingsForm', () => {
     expect(fixture.nativeElement.querySelector('app-invoice-preview')).toBeNull();
   });
 
+  it('fills in the seeded address and waits for the tax numbers before the preview', async () => {
+    http.expectOne(URL).flush({ ...saved, email: null, gstNumber: null, qstNumber: null });
+    await fixture.whenStable();
+
+    const { street, gstNumber } = fixture.componentInstance.form.controls;
+    expect(street.value).toBe('123 Rue Saint-Denis');
+    expect(gstNumber.value).toBe('');
+    expect(text()).toContain('billing.firstTime');
+    expect(fixture.nativeElement.querySelector('app-invoice-preview')).toBeNull();
+  });
+
   it('refuses an invalid GST number and a tax rate above 100 without calling the API', async () => {
     http.expectOne(URL).flush(saved);
     await fixture.whenStable();
@@ -127,6 +139,7 @@ describe('BillingSettingsForm', () => {
     await fixture.whenStable();
 
     expect(text()).toContain('billing.saved');
+    expect(TestBed.inject(ShopInfoService).info()?.street).toBe('123 Rue Saint-Denis');
     expect(fixture.nativeElement.querySelector('app-invoice-preview')).not.toBeNull();
     expect(fixture.componentInstance.form.dirty).toBe(false);
   });
