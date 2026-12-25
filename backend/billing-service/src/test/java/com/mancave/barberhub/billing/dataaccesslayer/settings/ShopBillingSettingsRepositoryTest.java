@@ -39,6 +39,20 @@ class ShopBillingSettingsRepositoryTest {
     }
 
     @Test
+    void startsWithTheShopAddress_andNoTaxNumbers() {
+        ShopBillingSettings seeded = repository.findById(ShopBillingSettings.SINGLETON_ID).orElseThrow();
+
+        assertThat(seeded.getStreet()).isEqualTo("3678 Ch. de Chambly");
+        assertThat(seeded.getCity()).isEqualTo("Longueuil");
+        assertThat(seeded.getPostalCode()).isEqualTo("J4L 1N8");
+        assertThat(seeded.getPhone()).isEqualTo("+15146042040");
+        assertThat(seeded.getQstRate()).isEqualByComparingTo("9.975");
+        assertThat(seeded.getEmail()).isNull();
+        assertThat(seeded.getGstNumber()).isNull();
+        assertThat(seeded.getQstNumber()).isNull();
+    }
+
+    @Test
     void savesAndReadsTheSingleRow() {
         repository.saveAndFlush(settings(new BigDecimal("9.975")));
 
