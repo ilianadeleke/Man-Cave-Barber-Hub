@@ -84,6 +84,7 @@
       "seeAll": "Voir toute l’équipe",
       "loading": "Chargement des barbiers…",
       "error": "Impossible de charger les barbiers pour le moment.",
+      "bookWith": "Réserver avec {{name}}",
       "empty": "Nos barbiers seront bientôt affichés ici.",
       "services": "Services"
     },

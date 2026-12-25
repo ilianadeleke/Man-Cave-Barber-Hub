@@ -47,6 +47,14 @@
                 }
               </ul>
             }
+            @if (bookLink(); as link) {
+              <a
+                class="btn btn-primary book"
+                [routerLink]="link"
+                [queryParams]="bookParams(barber)"
+                >{{ 'home.barbers.bookWith' | translate: { name: barber.firstName } }}</a
+              >
+            }
           </li>
         }
       </ul>

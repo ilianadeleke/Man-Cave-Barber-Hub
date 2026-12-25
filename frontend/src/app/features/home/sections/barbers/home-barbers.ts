@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, forkJoin, of } from 'rxjs';
@@ -20,6 +20,8 @@ export class HomeBarbers implements OnInit {
   private readonly api = inject(EmployeeApiClient);
   private readonly catalog = inject(CatalogService);
   readonly media = inject(HomeMediaService);
+
+  readonly bookLink = input<string | null>(null);
 
   readonly barbers = signal<ActiveBarber[]>([]);
   private readonly services = signal<BarberService[]>([]);
@@ -55,6 +57,10 @@ export class HomeBarbers implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  bookParams(barber: ActiveBarber): Record<string, string> | null {
+    return this.bookLink() === '/customer/book' ? { barberId: barber.barberId } : null;
   }
 
   tags(barber: ActiveBarber): string[] {

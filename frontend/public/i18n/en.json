@@ -84,6 +84,7 @@
       "seeAll": "Meet the whole team",
       "loading": "Loading the barbers…",
       "error": "We couldn't load the barbers right now.",
+      "bookWith": "Book with {{name}}",
       "empty": "Our barbers will be listed here soon.",
       "services": "Services"
     },

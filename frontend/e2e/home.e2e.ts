@@ -108,6 +108,16 @@ test('a customer books a service straight from the carousel', async ({ page }) =
   await expect(page).toHaveURL(/\/customer\/book\?serviceId=kids$/);
 });
 
+test('a customer starts a booking from a barber card', async ({ page }) => {
+  await page.goto('/?testRole=CUSTOMER');
+
+  await page.getByRole('link', { name: 'Book with Marcus' }).click();
+  await expect(page).toHaveURL(/\/customer\/book\?barberId=marcus$/);
+
+  await page.getByRole('radio', { name: /Beard cut/ }).check();
+  await expect(page.getByRole('radio', { name: /Marcus Bell/ })).toBeChecked();
+});
+
 test('the carousel arrows move between pages of services', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Phones swipe the carousel; the arrows are hidden.');
   await page.goto('/');

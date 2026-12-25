@@ -55,12 +55,18 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-8);
+  margin-bottom: var(--space-8);
 }
 
 .tag {
   padding: 0 var(--space-8);
   border: 1px solid var(--border-on-dark);
   border-radius: var(--radius-lg);
+}
+
+.book {
+  width: 100%;
+  margin-top: auto;
 }
 
 @media (max-width: 1024px) {
