@@ -51,6 +51,7 @@ describe('Header', () => {
     expect(links).not.toContain('/admin');
     expect(links).not.toContain('/barber');
     expect(fixture.nativeElement.textContent).toContain('Hi, Alex');
+    expect(fixture.nativeElement.querySelector('.greeting').title).toContain('Alex');
     expect(links).not.toContain('/signup');
   });
 
