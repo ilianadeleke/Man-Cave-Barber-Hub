@@ -337,6 +337,26 @@ test('the customer moves between weeks and clears the selection', async ({ page 
   await expect(page).toHaveURL(/\/customer\/book$/);
 });
 
+test('when the invoice can’t be emailed, the booking is still confirmed and the customer is told', async ({
+  page,
+}) => {
+  await mockBookingApis(page);
+  await page.route('**/api/v1/invoices/appointments/*', (route) =>
+    route.fulfill({
+      json: { invoiceNumber: 'INV-1049', email: 'alex@example.com', emailSent: false },
+    }),
+  );
+  await page.goto('/customer/book?serviceId=haircut&barberId=barber-sam&testRole=CUSTOMER');
+  await time(page, /^11:00\sa\.m\.$/).check();
+  await page.getByRole('button', { name: 'Confirm booking' }).click();
+
+  await expect(page.getByText('Booking confirmed', { exact: true })).toBeVisible();
+  const notice = page.getByRole('status');
+  await expect(notice).toContainText("We couldn't email your confirmation invoice.");
+  await expect(notice).toContainText('Your booking is still confirmed.');
+  await expect(notice).not.toContainText('INV-1049');
+});
+
 test('the booking and confirmation pages are in French', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('mcbh.language', 'fr'));
   await mockBookingApis(page);
@@ -358,6 +378,9 @@ test('the booking and confirmation pages are in French', async ({ page }) => {
   await expect(card.getByRole('heading', { level: 2 })).toHaveText('Haircut avec Sam Fade');
   await expect(card).toContainText('11 h 00 · 30 min');
   await expect(card).toContainText(/35,00\s\$ avant taxes/);
+  await expect(page.getByRole('status')).toContainText(
+    'Facture de confirmation INV-1049 envoyée à alex@example.com',
+  );
   await expect(page.getByText(/Total estimé 40,24\s\$ \(taxes incluses\)/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Prendre un autre rendez-vous' })).toBeVisible();
 });
