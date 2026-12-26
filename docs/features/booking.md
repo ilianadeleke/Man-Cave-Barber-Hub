@@ -32,11 +32,12 @@ After Confirm, the customer lands on `/customer/book/confirmed/:appointmentId` (
 
 - "Booking confirmed", "You're all set, <first name>." and "See you <date> at <time>".
 - A card with the barber's photo (or initials), "<service> with <barber>", the date, time and duration, the price **before tax as it was booked**, the address and **Book another appointment**.
+- A message that the confirmation invoice was emailed, with its number and the address it went to, or that it couldn't be sent. See [Confirmation invoice](confirmation-invoice.md).
 - "Estimated total <total> (tax included) · Payment is made in the shop on the day of your visit."
 
 The page reads the appointment from the API, so a refresh or the same link later shows it again. It shows another customer's appointment as "We couldn't find this appointment". The first name comes from the customer's profile; without it the title is just "You're all set." The banner colour is set the same way as on the booking page, with `--confirmation-hero-image` in `booking-confirmation.css`.
 
-Parts of the Figma frame that need features we don't have yet are left out: Reschedule, the add-on offer (beard trim), the confirmation invoice email, the text reminder, loyalty points, and the barber's title and years.
+Parts of the Figma frame that need features we don't have yet are left out: Reschedule, the add-on offer (beard trim), the text reminder, loyalty points, and the barber's title and years.
 
 ## API
 
@@ -60,7 +61,6 @@ Slots start every **30 minutes** (`SlotService.STEP_MINUTES`) and last as long a
 ## Known limits
 
 - **CUST-04b (MCBH-73)** is next: a booked time still shows as free and can be booked again, also by another customer. That ticket blocks booked times, refuses two bookings of the same barber at the same time in the database, and tells the customer when their time was just taken.
-- No confirmation email yet (in the Milestone 2 criteria, not in this ticket).
 - Customers can't see, change or cancel their appointments yet; "My account" opens the existing customer dashboard.
 - barbers-service still uses `NoUpcomingAppointmentsLookup` and `NoAppointmentConflictChecker` (always 0). They should ask appointments-service in a follow-up.
 - Locally, the appointment endpoints need either `SECURITY_ENABLED=true` or an `X-User-Sub` header, because the customer comes from the token.

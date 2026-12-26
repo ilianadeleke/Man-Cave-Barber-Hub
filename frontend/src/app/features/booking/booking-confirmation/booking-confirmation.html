@@ -113,13 +113,36 @@
       }}</a>
     </section>
 
-    <p class="card payment">
-      {{
-        (appointment.total.gst === null
-          ? 'bookingConfirmation.paymentBeforeTax'
-          : 'bookingConfirmation.payment'
-        ) | translate: { total: (appointment.total.total | localCurrency) }
-      }}
-    </p>
+    <section class="card payment">
+      <div role="status">
+        @if (invoiceNotice(); as notice) {
+          <p class="notice" [class.not-sent]="notice.status === 'notSent'">
+            <span aria-hidden="true">{{ notice.status === 'sent' ? '✉' : '!' }}</span>
+            <strong>
+              @if (notice.status === 'sent') {
+                {{
+                  'bookingConfirmation.invoice.sent'
+                    | translate
+                      : { number: notice.invoice.invoiceNumber, email: notice.invoice.email }
+                }}
+              } @else {
+                {{ 'bookingConfirmation.invoice.notSent' | translate }}
+              }
+            </strong>
+          </p>
+          @if (notice.status === 'notSent') {
+            <p class="help">{{ 'bookingConfirmation.invoice.notSentHelp' | translate }}</p>
+          }
+        }
+      </div>
+      <p>
+        {{
+          (appointment.total.gst === null
+            ? 'bookingConfirmation.paymentBeforeTax'
+            : 'bookingConfirmation.payment'
+          ) | translate: { total: (appointment.total.total | localCurrency) }
+        }}
+      </p>
+    </section>
   }
 </div>

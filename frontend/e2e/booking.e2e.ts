@@ -122,6 +122,11 @@ async function mockBookingApis(page: Page, failFirstConfirm = false): Promise<Ca
   await page.route('**/api/v1/invoices/tax-rates', (route) =>
     route.fulfill({ json: { gstRate: 5, qstRate: 9.975 } }),
   );
+  await page.route('**/api/v1/invoices/appointments/*', (route) =>
+    route.fulfill({
+      json: { invoiceNumber: 'INV-1049', email: 'alex@example.com', emailSent: true },
+    }),
+  );
   await page.route('**/api/v1/barbers/active*', (route) => route.fulfill({ json: [sam, lea] }));
   await page.route('**/api/v1/customers/me', (route) =>
     route.fulfill({ json: { firstName: 'Alex', lastName: 'Martin', email: 'alex@example.com' } }),
@@ -249,6 +254,9 @@ async function expectConfirmation(page: Page) {
   await expect(card).toContainText(/11:00\sa\.m\. · 30 min/);
   await expect(card).toContainText('$25.00 before tax');
   await expect(card).toContainText('3678 Ch. de Chambly, Longueuil, QC J4L 1N8');
+  await expect(page.getByRole('status')).toContainText(
+    'Confirmation invoice INV-1049 sent to alex@example.com',
+  );
   // 25.00 + GST 1.25 + QST 2.49
   await expect(page.getByText(/Estimated total \$28\.74 \(tax included\)/)).toBeVisible();
 }
