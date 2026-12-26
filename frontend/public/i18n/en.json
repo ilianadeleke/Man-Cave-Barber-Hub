@@ -412,7 +412,7 @@
       "gstNumber": "For example 123456789RT0001",
       "qstNumber": "For example 1234567890TQ0001",
       "rates": "Quebec rates: GST 5%, QST 9.975%.",
-      "invoicePrefix": "Invoices will be numbered like INV-1049."
+      "invoicePrefix": "Invoices will be numbered like INV-1000."
     },
     "provinces": {
       "AB": "Alberta",

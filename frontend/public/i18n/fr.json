@@ -412,7 +412,7 @@
       "gstNumber": "Par exemple 123456789RT0001",
       "qstNumber": "Par exemple 1234567890TQ0001",
       "rates": "Taux du Québec : TPS 5 %, TVQ 9,975 %.",
-      "invoicePrefix": "Les factures seront numérotées comme INV-1049."
+      "invoicePrefix": "Les factures seront numérotées comme INV-1000."
     },
     "provinces": {
       "AB": "Alberta",

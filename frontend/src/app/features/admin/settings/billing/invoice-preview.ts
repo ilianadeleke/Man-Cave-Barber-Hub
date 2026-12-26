@@ -9,7 +9,7 @@ import { calculateInvoice, invoiceNumber } from './invoice-math';
 
 /** Sample service used for the preview: a $35.00 haircut (Figma "Invoice PDF INV-1049"). */
 export const SAMPLE_PRICE = 35;
-export const SAMPLE_SEQUENCE = 1049;
+export const SAMPLE_SEQUENCE = 1000;
 
 /** A sample invoice built from the saved billing information. */
 @Component({
