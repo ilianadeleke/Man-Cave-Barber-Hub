@@ -162,6 +162,21 @@ class SecurityConfigTest {
     }
 
     @Test
+    void shopInfo_withoutToken_isAllowed() {
+        webTestClient.get().uri("/api/v1/invoices/shop-info")
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
+    @Test
+    void shopInfo_cannotBeChanged() {
+        webTestClient.mutateWith(user("ADMIN", true))
+                .put().uri("/api/v1/invoices/shop-info")
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
+    @Test
     void listServices_withoutToken_isAllowed() {
         webTestClient.get().uri("/api/v1/services")
                 .exchange()

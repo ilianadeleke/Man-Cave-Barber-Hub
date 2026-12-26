@@ -66,28 +66,34 @@ test('admin uploads, replaces and removes a picture; public cards reflect the re
   await setup(page);
   const edit = () => page.getByRole('button', { name: 'Edit Marco Test' }).click();
   const dialog = page.getByRole('dialog', { name: 'Edit barber' });
+  const listPhoto = page.getByRole('table').getByRole('img', { name: 'Photo of Marco Test' });
   await edit();
   await dialog.locator('input[type=file]').setInputFiles(png);
   await expect(dialog.getByRole('img', { name: 'Photo of Marco Test' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('img', { name: 'Photo of Marco Test' })).toHaveAttribute('src', /version=1/);
+  await expect(dialog).toBeHidden();
+  await expect(listPhoto).toHaveAttribute('src', /version=1/);
 
   await edit();
   await dialog.locator('input[type=file]').setInputFiles(png);
   await dialog.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('img', { name: 'Photo of Marco Test' })).toHaveAttribute('src', /version=2/);
+  await expect(dialog).toBeHidden();
+  await expect(listPhoto).toHaveAttribute('src', /version=2/);
   await page.reload();
-  await expect(page.getByRole('img', { name: 'Photo of Marco Test' })).toHaveAttribute('src', /version=2/);
+  await expect(listPhoto).toHaveAttribute('src', /version=2/);
 
   await page.goto('/barbers');
   await expect(page.getByRole('img', { name: 'Photo of Marco Test' })).toBeVisible();
-  await page.goto(`/book?serviceId=${serviceId}&testRole=CUSTOMER`);
-  await expect(page.getByRole('img', { name: 'Photo of Marco Test' })).toBeVisible();
+  await page.goto(`/customer/book?serviceId=${serviceId}&testRole=CUSTOMER`);
+  await expect(
+    page.locator('.choice.barber').filter({ hasText: 'Marco Test' }).locator('img.avatar'),
+  ).toHaveAttribute('src', /version=2/);
 
   await page.goto('/admin/employees?testRole=ADMIN');
   await edit();
   await dialog.getByRole('button', { name: 'Remove photo', exact: true }).click();
   await dialog.getByRole('button', { name: 'Save changes' }).click();
+  await expect(dialog).toBeHidden();
   await expect(page.locator('app-barber-avatar .placeholder')).toHaveText('MT');
   await page.goto('/barbers');
   await expect(page.locator('app-barber-avatar .placeholder')).toHaveText('MT');

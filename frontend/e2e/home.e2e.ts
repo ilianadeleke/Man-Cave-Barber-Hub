@@ -58,6 +58,18 @@ const schedule = {
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/services', (route) => route.fulfill({ json: services }));
   await page.route('**/api/v1/shop-hours', (route) => route.fulfill({ json: schedule }));
+  await page.route('**/api/v1/invoices/shop-info', (route) =>
+    route.fulfill({
+      json: {
+        businessName: 'Man Cave Barber Studio',
+        phone: '+15146042040',
+        street: '3678 Ch. de Chambly',
+        city: 'Longueuil',
+        province: 'QC',
+        postalCode: 'J4L 1N8',
+      },
+    }),
+  );
   await page.route('**/api/v1/barbers/active', (route) => route.fulfill({ json: barbers }));
 });
 
@@ -168,6 +180,34 @@ test('the rest of the page still works when the services fail to load', async ({
   await page.getByRole('button', { name: 'Try again' }).click();
 
   await expect(page.locator('app-home-services .card')).toHaveCount(6);
+});
+
+test('the home page shows the address saved in the settings', async ({ page }) => {
+  await page.route('**/api/v1/invoices/shop-info', (route) =>
+    route.fulfill({
+      json: {
+        businessName: 'Man Cave Barber Studio',
+        phone: '+14385550199',
+        street: '10 Rue Principale',
+        city: 'Brossard',
+        province: 'QC',
+        postalCode: 'J4W 1A1',
+      },
+    }),
+  );
+  await page.goto('/');
+
+  await expect(page.getByRole('heading', { name: 'Come see us in Brossard' })).toBeVisible();
+  await expect(page.locator('address')).toContainText('Brossard, QC J4W 1A1');
+  await expect(page.locator('app-footer')).toContainText('10 Rue Principale, Brossard');
+  await expect(page.locator('app-footer')).toContainText('(438) 555-0199');
+  await expect(page.getByRole('link', { name: /Open in Google Maps/ })).toHaveAttribute(
+    'href',
+    /10%20Rue%20Principale/,
+  );
+
+  await page.getByRole('button', { name: 'Passer au français' }).click();
+  await expect(page.locator('address')).toContainText('Brossard (Québec) J4W 1A1');
 });
 
 test('the home page switches to French', async ({ page }) => {

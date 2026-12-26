@@ -12,7 +12,7 @@ This page explains how the public `/services` page works, the API it uses, and t
 | `GET /api/v1/services?category=HAIRCUT` | Anyone | The same list for one category. An unknown category returns 422. |
 | `GET /api/v1/services/{serviceId}` | Anyone | One active service. 404 when it is unknown or hidden. |
 | `GET /api/v1/services/all` | Admin | Every service, hidden ones included (admin page). |
-| `GET /api/v1/invoices/tax-rates` | Anyone | `{ gstRate, qstRate }` in percent, or 204 before the admin saves the billing settings. |
+| `GET /api/v1/invoices/tax-rates` | Anyone | `{ gstRate, qstRate }` in percent, or 204 when there are no billing settings. Flyway seeds them, so the Quebec rates are there from the start. |
 
 - catalog-service sorts in Java: the repository returns active services by name, and a stable sort by category keeps that name order inside each category.
 - The tax rates come from the billing settings the admin saves in **Settings > Billing**. The endpoint returns only the two rates; the rest of the billing settings stays admin only. It lives under `/api/v1/invoices`, so the gateway's existing billing route covers it.

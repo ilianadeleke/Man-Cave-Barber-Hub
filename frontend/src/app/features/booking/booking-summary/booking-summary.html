@@ -56,10 +56,12 @@
         }
       </dd>
     </div>
-    <div>
-      <dt>{{ 'booking.summary.where' | translate }}</dt>
-      <dd>{{ 'home.visit.addressLine1' | translate }}</dd>
-    </div>
+    @if (shop.info(); as info) {
+      <div>
+        <dt>{{ 'booking.summary.where' | translate }}</dt>
+        <dd>{{ info.street }}</dd>
+      </div>
+    }
   </dl>
 
   @if (summary.price; as price) {

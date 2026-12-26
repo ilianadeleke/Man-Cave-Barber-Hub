@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
+import { ShopInfoService } from '../../../../core/billing/shop-info.service';
 import { applyApiFieldErrors, fieldError, readApiError } from '../../../../core/auth/form-errors';
 import { AppValidators } from '../../../../core/validation/app-validators';
 import { FormInput } from '../../../../shared/components/form-input/form-input';
@@ -13,9 +14,10 @@ import {
   POSTAL_CODE_PATTERN,
   PROVINCES,
   QST_NUMBER_PATTERN,
-  ShopBillingSettings,
   ShopBillingSettingsRequest,
+  StoredBillingSettings,
   formatPhone,
+  isComplete,
   maxDecimals,
   phoneNumber,
 } from './billing-settings.models';
@@ -32,6 +34,7 @@ import { InvoicePreview } from './invoice-preview';
 export class BillingSettingsForm implements OnInit {
   private fb = inject(NonNullableFormBuilder);
   private billingService = inject(BillingSettingsService);
+  private shopInfo = inject(ShopInfoService);
 
   readonly provinces = PROVINCES;
 
@@ -66,7 +69,11 @@ export class BillingSettingsForm implements OnInit {
   readonly savedMessage = signal(false);
   readonly formError = signal<string | null>(null);
   /** What the backend has; the preview shows this, not the unsaved form. */
-  readonly settings = signal<ShopBillingSettings | null>(null);
+  readonly settings = signal<StoredBillingSettings | null>(null);
+  readonly incomplete = computed(() => {
+    const settings = this.settings();
+    return !!settings && !isComplete(settings);
+  });
 
   // Components are OnPush by default: this signal makes the template follow the form's state.
   private readonly formState = toSignal(this.form.events);
@@ -110,6 +117,7 @@ export class BillingSettingsForm implements OnInit {
       .subscribe({
         next: (settings) => {
           this.show(settings);
+          this.shopInfo.set(settings);
           this.savedMessage.set(true);
         },
         error: (error: unknown) => {
@@ -120,12 +128,15 @@ export class BillingSettingsForm implements OnInit {
       });
   }
 
-  private show(settings: ShopBillingSettings): void {
+  private show(settings: StoredBillingSettings): void {
     this.settings.set(settings);
     const { updatedAt, ...values } = settings;
     this.form.reset({
       ...values,
+      email: values.email ?? '',
       phone: formatPhone(values.phone),
+      gstNumber: values.gstNumber ?? '',
+      qstNumber: values.qstNumber ?? '',
       invoiceNote: values.invoiceNote ?? '',
     });
   }
