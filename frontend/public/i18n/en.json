@@ -931,6 +931,11 @@
     "bookAnother": "Book another appointment",
     "payment": "Estimated total {{total}} (tax included) · Payment is made in the shop on the day of your visit.",
     "paymentBeforeTax": "Estimated total {{total}} (before tax) · Payment is made in the shop on the day of your visit.",
+    "invoice": {
+      "sent": "Confirmation invoice {{number}} sent to {{email}}",
+      "notSent": "We couldn't email your confirmation invoice.",
+      "notSentHelp": "Your booking is still confirmed. Ask the shop to send the invoice again."
+    },
     "loadFailed": "We couldn't load your appointment. Please try again.",
     "notFound": {
       "title": "We couldn't find this appointment",

@@ -7,11 +7,16 @@ import com.mancave.barberhub.appointments.domainclientlayer.BarbersClient;
 import com.mancave.barberhub.appointments.domainclientlayer.BarbersClient.Availability;
 import com.mancave.barberhub.appointments.domainclientlayer.BarbersClient.Barber;
 import com.mancave.barberhub.appointments.domainclientlayer.BarbersClient.WorkingDay;
+import com.mancave.barberhub.appointments.domainclientlayer.BillingClient;
+import com.mancave.barberhub.appointments.domainclientlayer.BillingClient.InvoiceRequest;
 import com.mancave.barberhub.appointments.domainclientlayer.CatalogClient;
 import com.mancave.barberhub.appointments.domainclientlayer.CatalogClient.CatalogService;
+import com.mancave.barberhub.appointments.domainclientlayer.CustomersClient;
+import com.mancave.barberhub.appointments.domainclientlayer.CustomersClient.Profile;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -22,6 +27,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.web.client.ResourceAccessException;
 
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
@@ -30,10 +36,14 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -57,6 +67,8 @@ class AppointmentControllerIntegrationTest {
     @MockBean private JwtDecoder jwtDecoder;
     @MockBean private CatalogClient catalog;
     @MockBean private BarbersClient barbers;
+    @MockBean private CustomersClient customers;
+    @MockBean private BillingClient billing;
 
     @BeforeEach
     void setUp() {
@@ -79,7 +91,8 @@ class AppointmentControllerIntegrationTest {
 
     private void customerToken(String token, String sub) {
         when(jwtDecoder.decode(token)).thenReturn(Jwt.withTokenValue(token).header("alg", "RS256").subject(sub)
-                .claim("https://mancave-barberhub/roles", List.of("CUSTOMER")).build());
+                .claim("https://mancave-barberhub/roles", List.of("CUSTOMER"))
+                .claim("https://mancave-barberhub/email", "alex@example.com").build());
     }
 
     private static String body(String startTime) {
@@ -116,6 +129,29 @@ class AppointmentControllerIntegrationTest {
     }
 
     @Test
+    void confirm_asksForAnInvoiceWithTheEmailInTheToken() throws Exception {
+        when(customers.findProfile("auth0|customer"))
+                .thenReturn(Optional.of(new Profile("Alex", "Martin", "old@example.com")));
+
+        String id = bookedId();
+
+        ArgumentCaptor<InvoiceRequest> request = ArgumentCaptor.forClass(InvoiceRequest.class);
+        verify(billing).createInvoice(request.capture());
+        assertThat(request.getValue()).isEqualTo(new InvoiceRequest(UUID.fromString(id), "auth0|customer",
+                "Alex Martin", "alex@example.com", NEXT_MONDAY, LocalTime.of(10, 30), 30, "Sam Fade", "Haircut",
+                new BigDecimal("35.00")));
+    }
+
+    @Test
+    void whenBillingIsDown_theAppointmentIsStillBooked() throws Exception {
+        doThrow(new ResourceAccessException("down")).when(billing).createInvoice(any());
+
+        book("customer-token", body("10:30")).andExpect(status().isCreated());
+
+        assertThat(appointments.count()).isOne();
+    }
+
+    @Test
     void aLaterPriceChangeDoesNotChangeTheAppointment() throws Exception {
         book("customer-token", body("10:30")).andExpect(status().isCreated());
 
@@ -141,6 +177,7 @@ class AppointmentControllerIntegrationTest {
                     .andExpect(jsonPath("$.message").value("This time isn't available. Pick another time."));
         }
         assertThat(appointments.count()).isZero();
+        verify(billing, never()).createInvoice(any());
     }
 
     @Test

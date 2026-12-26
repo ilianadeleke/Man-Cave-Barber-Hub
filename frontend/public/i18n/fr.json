@@ -930,6 +930,11 @@
     "bookAnother": "Prendre un autre rendez-vous",
     "payment": "Total estimé {{total}} (taxes incluses) · Le paiement se fait au salon le jour de votre visite.",
     "paymentBeforeTax": "Total estimé {{total}} (avant taxes) · Le paiement se fait au salon le jour de votre visite.",
+    "invoice": {
+      "sent": "Facture de confirmation {{number}} envoyée à {{email}}",
+      "notSent": "Nous n’avons pas pu vous envoyer votre facture de confirmation par courriel.",
+      "notSentHelp": "Votre rendez-vous est quand même confirmé. Demandez au salon de vous renvoyer la facture."
+    },
     "loadFailed": "Nous n’avons pas pu charger votre rendez-vous. Veuillez réessayer.",
     "notFound": {
       "title": "Nous n’avons pas trouvé ce rendez-vous",

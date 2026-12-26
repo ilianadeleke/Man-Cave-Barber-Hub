@@ -80,6 +80,7 @@ const mockHttp: HttpInterceptorFn = (request, next) => {
         '/api/v1/barbers',
         '/api/v1/barbers/active',
       ].includes(url.pathname)) ||
+      (request.method === 'GET' && url.pathname.startsWith('/api/v1/invoices/appointments/')) ||
       (request.method === 'POST' && url.pathname === '/api/v1/barbers'))
   ) {
     return next(request);

@@ -91,6 +91,7 @@ Keep this list sorted by folder, one line per doc.
 **Features**
 - [Services page (CUST-01)](features/services-page.md): public services page, catalog API, badges and prices.
 - [Booking an appointment (CUST-03 / CUST-04a)](features/booking.md): the one-page booking at `/customer/book`, the confirmation page, free times and the price snapshot.
+- [Confirmation invoice (BILL-01)](features/confirmation-invoice.md): the invoice created at booking, its PDF, the Resend email and local setup.
 - [Shop hours API (SHOP-05)](features/shop-hours-api.md): weekly hours and closed dates.
 - [Employee management (SHOP-06)](features/employee-management-api.md): editing and deactivating employees.
 - [SHOP-02 service communication](features/shop02-integration.md): creating barber accounts across barbers-service, customers-service and Auth0.
@@ -99,6 +100,7 @@ Keep this list sorted by folder, one line per doc.
 **Architecture**
 - [C4 L2: SHOP-02 container view](architecture/c4/shop02-container.md)
 - [C4 L2: BARB-02 container view](architecture/c4/barb02-container.md)
+- [C4 L2: BILL-01 container view](architecture/c4/bill01-container.md)
 
 **Operations**
 - [Link an existing barber account](operations/legacy-barber-account-linking.md): operator procedure for legacy or seeded barbers.
