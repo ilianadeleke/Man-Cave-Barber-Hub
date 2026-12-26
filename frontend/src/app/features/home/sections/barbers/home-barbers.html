@@ -27,9 +27,21 @@
     } @else if (barbers().length === 0) {
       <p class="status">{{ 'home.barbers.empty' | translate }}</p>
     } @else {
-      <ul class="plain-list grid">
-        @for (barber of barbers(); track barber.barberId) {
-          <li class="card">
+      <app-home-carousel
+        class="carousel"
+        [label]="'home.barbers.carouselLabel' | translate"
+        [previousLabel]="'home.barbers.previous' | translate"
+        [nextLabel]="'home.barbers.next' | translate"
+        [count]="barbers().length"
+      >
+        @for (barber of barbers(); track barber.barberId; let i = $index) {
+          <li
+            class="card slide"
+            aria-roledescription="slide"
+            [attr.aria-label]="
+              'home.barbers.slideLabel' | translate: { index: i + 1, count: barbers().length }
+            "
+          >
             <app-barber-avatar
               class="avatar text-h2"
               [url]="barber.profilePhotoUrl"
@@ -47,9 +59,14 @@
                 }
               </ul>
             }
+            @if (bookLink(); as link) {
+              <a class="btn book" [routerLink]="link" [queryParams]="bookParams(barber)">{{
+                'home.barbers.bookWith' | translate: { name: barber.firstName }
+              }}</a>
+            }
           </li>
         }
-      </ul>
+      </app-home-carousel>
     }
   </div>
 </section>

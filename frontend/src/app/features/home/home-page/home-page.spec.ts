@@ -180,11 +180,26 @@ describe('HomePage', () => {
     );
   });
 
+  it('lets customers book with a barber picked on a card', async () => {
+    await open({ role: 'CUSTOMER' });
+
+    expect(page.querySelector('app-home-barbers .book')?.getAttribute('href')).toBe(
+      '/customer/book?barberId=b1',
+    );
+  });
+
+  it('sends visitors to the login page from a barber card', async () => {
+    await open();
+
+    expect(page.querySelector('app-home-barbers .book')?.getAttribute('href')).toBe('/login');
+  });
+
   it('hides Book now for barbers and admins', async () => {
     await open({ role: 'ADMIN' });
 
     expect(heroBook()).toBeNull();
     expect(page.querySelector('app-home-services .book')).toBeNull();
+    expect(page.querySelector('app-home-barbers .book')).toBeNull();
   });
 
   it('groups the opening hours from the shop schedule', async () => {
