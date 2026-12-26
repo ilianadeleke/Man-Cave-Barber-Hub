@@ -18,5 +18,6 @@ export class AdminLayout {
     { label: 'admin.nav.dashboard', path: '/admin' },
     { label: 'admin.nav.services', path: '/admin/services' },
     { label: 'admin.nav.employees', path: '/admin/employees' },
+    { label: 'admin.nav.rewards', path: '/admin/rewards' },
   ];
 }

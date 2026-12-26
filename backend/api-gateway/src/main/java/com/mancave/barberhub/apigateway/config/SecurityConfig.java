@@ -80,6 +80,7 @@ public class SecurityConfig {
                     .pathMatchers(HttpMethod.GET, "/api/v1/services/all").hasRole(ADMIN)
                     .pathMatchers(HttpMethod.GET, "/api/v1/services", "/api/v1/services/*").permitAll()
                     .pathMatchers("/api/v1/services", "/api/v1/services/**").hasRole(ADMIN)
+                    .pathMatchers("/api/v1/rewards", "/api/v1/rewards/**").hasRole(ADMIN)
 
                 .anyExchange().denyAll())
             .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));

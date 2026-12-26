@@ -60,6 +60,12 @@ const pages: Routes = [
           ),
         title: 'titles.employees',
       },
+      {
+        path: 'rewards',
+        loadComponent: () =>
+          import('./features/admin/rewards-page/rewards-page').then((m) => m.RewardsPage),
+        title: 'titles.adminRewards',
+      },
     ],
   },
   {

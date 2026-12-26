@@ -1,0 +1,218 @@
+<section class="page">
+  <div class="page-inner">
+    <app-section-heading
+      [title]="'admin.rewards.title' | translate"
+      [subtitle]="'admin.rewards.subtitle' | translate"
+    />
+
+    <!-- How customers earn points -->
+    <app-card class="rule-card">
+      <h2 class="section-title" id="earning-title">
+        {{ 'admin.rewards.earning.title' | translate }}
+      </h2>
+
+      @if (ruleLoading()) {
+        <app-loading-state [label]="'common.loading' | translate" [count]="1" />
+      } @else if (ruleLoadError(); as errorKey) {
+        <p class="form-error" role="alert">{{ errorKey | translate }}</p>
+      } @else {
+        <form
+          class="form rule-form"
+          [formGroup]="ruleForm"
+          (ngSubmit)="saveRule()"
+          aria-labelledby="earning-title"
+          novalidate
+        >
+          <fieldset class="methods">
+            <legend>{{ 'admin.rewards.earning.method' | translate }}</legend>
+            @for (method of methods; track method) {
+              <label class="method">
+                <input type="radio" formControlName="method" [value]="method" />
+                {{ 'admin.rewards.earning.methods.' + method | translate }}
+              </label>
+            }
+          </fieldset>
+
+          <app-form-input
+            formControlName="points"
+            type="number"
+            [label]="
+              ruleForm.controls.method.value === 'DOLLAR'
+                ? 'admin.rewards.earning.pointsPerDollar'
+                : 'admin.rewards.earning.pointsPerVisit'
+            "
+            inputId="earning-points"
+            inputmode="numeric"
+            [min]="pointsMin"
+            [max]="pointsMax"
+            step="1"
+            hint="admin.rewards.earning.pointsHint"
+          />
+
+          <p class="notice">{{ 'admin.rewards.earning.notice' | translate }}</p>
+
+          @if (ruleError(); as errorKey) {
+            <p class="form-error" role="alert">{{ errorKey | translate }}</p>
+          }
+          <p class="saved" role="status">
+            @if (ruleSaved()) {
+              {{ 'admin.rewards.earning.saved' | translate }}
+            }
+          </p>
+
+          <div class="actions-row">
+            <button type="submit" class="btn btn-primary" [disabled]="ruleSaving()">
+              {{ (ruleSaving() ? 'common.saving' : 'admin.rewards.earning.save') | translate }}
+            </button>
+          </div>
+        </form>
+      }
+    </app-card>
+
+    <!-- Rewards customers can spend their points on -->
+    <div class="rewards-heading">
+      <h2 class="section-title">{{ 'admin.rewards.list.title' | translate }}</h2>
+      <button type="button" class="btn btn-primary add" (click)="openAdd()">
+        {{ 'admin.rewards.add' | translate }}
+      </button>
+    </div>
+
+    @if (loading()) {
+      <app-loading-state [label]="'common.loading' | translate" [count]="1" />
+    } @else if (loadError(); as errorKey) {
+      <p class="form-error" role="alert">{{ errorKey | translate }}</p>
+    } @else if (rewards().length === 0) {
+      <app-empty-state [title]="'admin.rewards.empty' | translate" />
+    } @else {
+      <app-card padding="none">
+        <div class="table-scroll">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'admin.rewards.columns.reward' | translate }}</th>
+                <th scope="col">{{ 'admin.rewards.columns.pointsCost' | translate }}</th>
+                <th scope="col">{{ 'admin.rewards.columns.status' | translate }}</th>
+                <th scope="col" class="actions">
+                  {{ 'admin.rewards.columns.actions' | translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (reward of rewards(); track reward.rewardId) {
+                <tr>
+                  <td>
+                    <p class="service-name">{{ reward.name }}</p>
+                    @if (reward.description) {
+                      <p class="service-description">{{ reward.description }}</p>
+                    }
+                  </td>
+                  <td>{{ 'admin.rewards.points' | translate: { count: reward.pointsCost } }}</td>
+                  <td>
+                    <span class="badge" [class.badge-hidden]="!reward.active">
+                      {{
+                        (reward.active ? 'admin.rewards.status.on' : 'admin.rewards.status.off')
+                          | translate
+                      }}
+                    </span>
+                    @if (rowError(); as error) {
+                      @if (error.rewardId === reward.rewardId) {
+                        <p class="form-error" role="alert">{{ error.key | translate }}</p>
+                      }
+                    }
+                  </td>
+                  <td class="actions">
+                    <button
+                      type="button"
+                      class="action toggle"
+                      [disabled]="togglingId() === reward.rewardId"
+                      [attr.aria-label]="
+                        (reward.active ? 'admin.rewards.turnOffLabel' : 'admin.rewards.turnOnLabel')
+                          | translate: { name: reward.name }
+                      "
+                      (click)="toggle(reward)"
+                    >
+                      {{
+                        (reward.active ? 'admin.rewards.turnOff' : 'admin.rewards.turnOn')
+                          | translate
+                      }}
+                    </button>
+                    <button
+                      type="button"
+                      class="action edit"
+                      [attr.aria-label]="
+                        'admin.rewards.editLabel' | translate: { name: reward.name }
+                      "
+                      (click)="openEdit(reward)"
+                    >
+                      {{ 'admin.rewards.edit' | translate }}
+                    </button>
+                    <button
+                      type="button"
+                      class="action delete"
+                      [attr.aria-label]="
+                        'admin.rewards.removeLabel' | translate: { name: reward.name }
+                      "
+                      (click)="askRemove(reward)"
+                    >
+                      {{ 'admin.rewards.remove' | translate }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </app-card>
+    }
+  </div>
+</section>
+
+@if (formDialog(); as dialog) {
+  <app-reward-form-dialog
+    [reward]="dialog.reward"
+    (saved)="onSaved($event)"
+    (cancelled)="closeForm()"
+  />
+}
+
+@if (toRemove(); as reward) {
+  <div class="backdrop">
+    <div
+      appDialogFocus
+      class="dialog dialog-sm"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="remove-title"
+      aria-describedby="remove-text"
+      (keydown.escape)="cancelRemove()"
+    >
+      <h2 id="remove-title" class="dialog-title">
+        {{ 'admin.rewards.removeDialog.title' | translate: { name: reward.name } }}
+      </h2>
+      <p id="remove-text" class="dialog-text">
+        {{ 'admin.rewards.removeDialog.text' | translate }}
+      </p>
+      @if (removeError(); as errorKey) {
+        <p class="form-error" role="alert">{{ errorKey | translate }}</p>
+      }
+      <div class="dialog-actions">
+        <button
+          #cancelRemoveButton
+          type="button"
+          class="btn btn-secondary"
+          (click)="cancelRemove()"
+        >
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger confirm"
+          [disabled]="removing()"
+          (click)="confirmRemove()"
+        >
+          {{ 'admin.rewards.removeDialog.confirm' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
