@@ -94,6 +94,7 @@ Keep this list sorted by folder, one line per doc.
 - [Shop hours API (SHOP-05)](features/shop-hours-api.md): weekly hours and closed dates.
 - [Employee management (SHOP-06)](features/employee-management-api.md): editing and deactivating employees.
 - [SHOP-02 service communication](features/shop02-integration.md): creating barber accounts across barbers-service, customers-service and Auth0.
+- [Reward settings (REWARD-02)](features/reward-settings-api.md): how points are earned, and adding, turning off or removing rewards.
 
 **Architecture**
 - [C4 L2: SHOP-02 container view](architecture/c4/shop02-container.md)

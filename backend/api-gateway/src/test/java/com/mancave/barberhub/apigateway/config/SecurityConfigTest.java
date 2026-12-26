@@ -204,6 +204,36 @@ class SecurityConfigTest {
                 .exchange()
                 .expectStatus().isForbidden();
     }
+    @Test
+    void rewardSettings_withoutToken_isUnauthorized() {
+        webTestClient.get().uri("/api/v1/rewards/earning-rule")
+                .exchange()
+                .expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void rewardSettings_asCustomer_isForbidden() {
+        webTestClient.mutateWith(user("CUSTOMER", true))
+                .get().uri("/api/v1/rewards/all")
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
+    @Test
+    void addReward_asBarber_isForbidden() {
+        webTestClient.mutateWith(user("BARBER", true))
+                .post().uri("/api/v1/rewards")
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
+    @Test
+    void saveEarningRule_asAdmin_isAllowed() {
+        webTestClient.mutateWith(user("ADMIN", true))
+                .put().uri("/api/v1/rewards/earning-rule")
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
 
     @Test
     void addService_asBarber_isForbidden() {
@@ -435,10 +465,10 @@ class SecurityConfigTest {
     @Test
     void pathWithoutARoleRule_isRefusedForEveryRole() {
         for (String role : new String[]{"CUSTOMER", "BARBER", "ADMIN"}) {
-            webTestClient.mutateWith(user(role, true)).get().uri("/api/v1/rewards")
+            webTestClient.mutateWith(user(role, true)).get().uri("/api/v1/reviews")
                     .exchange().expectStatus().isForbidden();
         }
-        webTestClient.get().uri("/api/v1/rewards").exchange().expectStatus().isUnauthorized();
+        webTestClient.get().uri("/api/v1/reviews").exchange().expectStatus().isUnauthorized();
     }
 
 

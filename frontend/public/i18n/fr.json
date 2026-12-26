@@ -16,6 +16,7 @@
     "barberDashboard": "Tableau de bord",
     "settings": "Paramètres",
     "adminServices": "Services et tarifs",
+    "adminRewards": "Récompenses",
     "employees": "Employés",
     "notFound": "Page introuvable",
     "serverError": "Erreur du serveur",
@@ -162,7 +163,8 @@
       "dashboard": "Tableau de bord",
       "services": "Services et tarifs",
       "settings": "Paramètres",
-      "employees": "Employés"
+      "employees": "Employés",
+      "rewards": "Récompenses"
     },
     "services": {
       "title": "Services et tarifs",
@@ -234,6 +236,65 @@
         "title": "Supprimer « {{name}} » ?",
         "text": "Il sera retiré de la page de réservation. Les rendez-vous et factures passés le conservent.",
         "confirm": "Supprimer"
+      }
+    },
+    "rewards": {
+      "title": "Récompenses",
+      "subtitle": "Choisissez comment les clients gagnent des points et ce qu'ils peuvent obtenir avec.",
+      "earning": {
+        "title": "Comment les clients gagnent des points",
+        "method": "Les clients gagnent des points",
+        "methods": {
+          "VISIT": "Par visite",
+          "DOLLAR": "Par dollar dépensé"
+        },
+        "pointsPerVisit": "Points par visite",
+        "pointsPerDollar": "Points par dollar dépensé",
+        "pointsHint": "Un nombre entier de 1 à 1 000. Par dollar, seuls les dollars entiers comptent.",
+        "notice": "Les changements s'appliquent seulement aux nouvelles visites. Les points déjà gagnés ne changent pas.",
+        "save": "Enregistrer la règle des points",
+        "saved": "Règle des points enregistrée. Elle s'applique aux nouvelles visites à partir de maintenant."
+      },
+      "list": {
+        "title": "Récompenses offertes aux clients"
+      },
+      "add": "Ajouter une récompense",
+      "empty": "Aucune récompense pour l'instant. Ajoutez-en une pour que les clients puissent utiliser leurs points.",
+      "columns": {
+        "reward": "Récompense",
+        "pointsCost": "Coût en points",
+        "status": "Statut",
+        "actions": "Actions"
+      },
+      "points": "{{count}} points",
+      "status": {
+        "on": "Activée",
+        "off": "Désactivée"
+      },
+      "turnOn": "Activer",
+      "turnOff": "Désactiver",
+      "turnOnLabel": "Activer {{name}}",
+      "turnOffLabel": "Désactiver {{name}}",
+      "edit": "Modifier",
+      "editLabel": "Modifier {{name}}",
+      "remove": "Supprimer",
+      "removeLabel": "Supprimer {{name}}",
+      "removeDialog": {
+        "title": "Supprimer {{name}}?",
+        "text": "La récompense sera supprimée définitivement. Pour la cacher aux clients un moment, désactivez-la plutôt.",
+        "confirm": "Supprimer la récompense"
+      },
+      "form": {
+        "addTitle": "Ajouter une récompense",
+        "editTitle": "Modifier la récompense",
+        "name": "Nom de la récompense",
+        "namePlaceholder": "Taille de barbe gratuite",
+        "description": "Description",
+        "descriptionPlaceholder": "À votre prochaine visite",
+        "pointsCost": "Coût en points",
+        "status": "Statut",
+        "add": "Ajouter la récompense",
+        "save": "Enregistrer les modifications"
       }
     }
   },

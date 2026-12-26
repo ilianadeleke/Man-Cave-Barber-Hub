@@ -1,0 +1,75 @@
+<div class="backdrop">
+  <div
+    appDialogFocus
+    class="dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="reward-form-title"
+    (keydown.escape)="cancelled.emit()"
+  >
+    <h2 id="reward-form-title" class="dialog-title">
+      {{ (reward() ? 'admin.rewards.form.editTitle' : 'admin.rewards.form.addTitle') | translate }}
+    </h2>
+
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <p class="hint">{{ 'validation.requiredLegend' | translate }}</p>
+
+      <app-form-input
+        #nameInput
+        formControlName="name"
+        label="admin.rewards.form.name"
+        inputId="reward-name"
+        placeholder="admin.rewards.form.namePlaceholder"
+      />
+
+      <app-form-input
+        formControlName="description"
+        label="admin.rewards.form.description"
+        inputId="reward-description"
+        placeholder="admin.rewards.form.descriptionPlaceholder"
+      />
+
+      <div class="row">
+        <app-form-input
+          formControlName="pointsCost"
+          type="number"
+          label="admin.rewards.form.pointsCost"
+          inputId="reward-points-cost"
+          inputmode="numeric"
+          [min]="pointsMin"
+          [max]="pointsMax"
+          step="1"
+          placeholder="100"
+        />
+
+        <div class="field">
+          <label for="reward-status">{{ 'admin.rewards.form.status' | translate }}</label>
+          <select id="reward-status" formControlName="active">
+            <option [ngValue]="true">{{ 'admin.rewards.status.on' | translate }}</option>
+            <option [ngValue]="false">{{ 'admin.rewards.status.off' | translate }}</option>
+          </select>
+        </div>
+      </div>
+
+      @if (formError(); as errorKey) {
+        <p class="form-error" role="alert">{{ errorKey | translate }}</p>
+      }
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" (click)="cancelled.emit()">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          {{
+            (submitting()
+              ? 'common.saving'
+              : reward()
+                ? 'admin.rewards.form.save'
+                : 'admin.rewards.form.add'
+            ) | translate
+          }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

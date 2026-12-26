@@ -85,13 +85,20 @@ describe('routes', () => {
     expect(canAccess('/admin/services', null)).toBe(false);
   });
 
-  it('has the admin dashboard, settings, services and employees pages', () => {
+  it('has the admin dashboard, settings, services, employees and rewards pages', () => {
     expect(route('admin').children!.map((child) => child.path)).toEqual([
       '',
       'settings',
       'services',
       'employees',
+      'rewards',
     ]);
+  });
+
+  it('restricts the admin rewards page to administrators', () => {
+    expect(canAccess('/admin/rewards', 'ADMIN')).toBe(true);
+    expect(canAccess('/admin/rewards', 'CUSTOMER')).toBe(false);
+    expect(canAccess('/admin/rewards', 'BARBER')).toBe(false);
   });
 
   it('restricts the admin settings page to administrators', () => {

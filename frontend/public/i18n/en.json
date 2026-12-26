@@ -16,6 +16,7 @@
     "barberDashboard": "Dashboard",
     "settings": "Settings",
     "adminServices": "Services and pricing",
+    "adminRewards": "Rewards",
     "employees": "Employees",
     "notFound": "Page not found",
     "serverError": "Server error",
@@ -162,7 +163,9 @@
       "dashboard": "Dashboard",
       "services": "Services and Pricing",
       "settings": "Settings",
-      "employees": "Employees"
+      "employees": "Employees",
+      "rewards": "Rewards"
+
     },
     "services": {
       "title": "Services and Pricing",
@@ -234,6 +237,65 @@
         "title": "Delete “{{name}}”?",
         "text": "It will be removed from the booking page. Past appointments and invoices keep it.",
         "confirm": "Delete"
+      }
+    },
+    "rewards": {
+      "title": "Rewards",
+      "subtitle": "Set how customers earn points and what they can spend them on.",
+      "earning": {
+        "title": "How customers earn points",
+        "method": "Customers earn points",
+        "methods": {
+          "VISIT": "Per visit",
+          "DOLLAR": "Per dollar spent"
+        },
+        "pointsPerVisit": "Points per visit",
+        "pointsPerDollar": "Points per dollar spent",
+        "pointsHint": "A whole number from 1 to 1,000. Per dollar, only whole dollars count.",
+        "notice": "Changes apply to new visits only. Points customers already earned stay the same.",
+        "save": "Save points rule",
+        "saved": "Points rule saved. It applies to new visits from now on."
+      },
+      "list": {
+        "title": "Rewards customers can get"
+      },
+      "add": "Add reward",
+      "empty": "No rewards yet. Add one so customers have something to spend their points on.",
+      "columns": {
+        "reward": "Reward",
+        "pointsCost": "Points cost",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "points": "{{count}} points",
+      "status": {
+        "on": "On",
+        "off": "Off"
+      },
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "turnOnLabel": "Turn on {{name}}",
+      "turnOffLabel": "Turn off {{name}}",
+      "edit": "Edit",
+      "editLabel": "Edit {{name}}",
+      "remove": "Remove",
+      "removeLabel": "Remove {{name}}",
+      "removeDialog": {
+        "title": "Remove {{name}}?",
+        "text": "The reward is deleted for good. To hide it from customers for a while, turn it off instead.",
+        "confirm": "Remove reward"
+      },
+      "form": {
+        "addTitle": "Add a reward",
+        "editTitle": "Edit reward",
+        "name": "Reward name",
+        "namePlaceholder": "Free beard trim",
+        "description": "Description",
+        "descriptionPlaceholder": "On your next visit",
+        "pointsCost": "Points cost",
+        "status": "Status",
+        "add": "Add reward",
+        "save": "Save changes"
       }
     }
   },
