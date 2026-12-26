@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, forkJoin, of } from 'rxjs';
@@ -6,12 +6,13 @@ import { BarberService } from '../../../../core/catalog/catalog.models';
 import { CatalogService } from '../../../../core/catalog/catalog.service';
 import { ActiveBarber, EmployeeApiClient } from '../../../employees/services/employee-api-client';
 import { HomeMediaService } from '../../home-media.service';
+import { HomeCarousel } from '../carousel/home-carousel';
 import { BarberAvatar } from '../../../../shared/components/barber-avatar/barber-avatar';
 
 export const MAX_TAGS = 2;
 
 @Component({
-  imports: [RouterLink, TranslatePipe, BarberAvatar],
+  imports: [RouterLink, TranslatePipe, BarberAvatar, HomeCarousel],
   selector: 'app-home-barbers',
   styleUrls: ['../home-section.css', './home-barbers.css'],
   templateUrl: './home-barbers.html',
@@ -20,6 +21,8 @@ export class HomeBarbers implements OnInit {
   private readonly api = inject(EmployeeApiClient);
   private readonly catalog = inject(CatalogService);
   readonly media = inject(HomeMediaService);
+
+  readonly bookLink = input<string | null>(null);
 
   readonly barbers = signal<ActiveBarber[]>([]);
   private readonly services = signal<BarberService[]>([]);
@@ -55,6 +58,10 @@ export class HomeBarbers implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  bookParams(barber: ActiveBarber): Record<string, string> | null {
+    return this.bookLink() === '/customer/book' ? { barberId: barber.barberId } : null;
   }
 
   tags(barber: ActiveBarber): string[] {

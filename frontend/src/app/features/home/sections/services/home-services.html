@@ -28,95 +28,71 @@
     } @else if (ordered().length === 0) {
       <app-empty-state [title]="'home.services.empty' | translate" />
     } @else {
-      <div
-        class="carousel"
-        role="region"
-        aria-roledescription="carousel"
-        [attr.aria-label]="'home.services.carouselLabel' | translate"
+      <app-home-carousel
+        [label]="'home.services.carouselLabel' | translate"
+        [previousLabel]="'home.services.previous' | translate"
+        [nextLabel]="'home.services.next' | translate"
+        [count]="ordered().length"
       >
-        @if (canScrollPrev() || canScrollNext()) {
-          <button
-            type="button"
-            class="arrow prev"
-            [disabled]="!canScrollPrev()"
-            [attr.aria-label]="'home.services.previous' | translate"
-            (click)="scroll(-1)"
+        @for (service of ordered(); track service.serviceId; let i = $index) {
+          <li
+            class="card slide"
+            aria-roledescription="slide"
+            [attr.aria-label]="
+              'home.services.slideLabel' | translate: { index: i + 1, count: ordered().length }
+            "
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
-          </button>
-          <button
-            type="button"
-            class="arrow next"
-            [disabled]="!canScrollNext()"
-            [attr.aria-label]="'home.services.next' | translate"
-            (click)="scroll(1)"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-          </button>
-        }
-        <ul #track class="plain-list track" (scroll)="updateArrows()">
-          @for (service of ordered(); track service.serviceId; let i = $index) {
-            <li
-              class="card"
-              aria-roledescription="slide"
-              [attr.aria-label]="
-                'home.services.slideLabel' | translate: { index: i + 1, count: ordered().length }
+            <div
+              class="media"
+              [style.background-image]="
+                media.background(media.media().services[service.serviceId] ?? null)
               "
             >
-              <div
-                class="media"
-                [style.background-image]="
-                  media.background(media.media().services[service.serviceId] ?? null)
-                "
-              >
-                @if (!media.media().services[service.serviceId]) {
-                  <app-service-icon class="icon" [category]="service.category" />
+              @if (!media.media().services[service.serviceId]) {
+                <app-service-icon class="icon" [category]="service.category" />
+              }
+            </div>
+            <div class="body">
+              <div class="heading">
+                <h3 class="name">{{ service.name }}</h3>
+                @if (service.badge) {
+                  <span class="badge text-label">{{ service.badge }}</span>
                 }
               </div>
-              <div class="body">
-                <div class="heading">
-                  <h3 class="name">{{ service.name }}</h3>
-                  @if (service.badge) {
-                    <span class="badge text-label">{{ service.badge }}</span>
-                  }
-                </div>
-                <p class="duration text-small text-secondary">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="12" r="8" />
-                    <path d="M12 8v4l3 2" />
-                  </svg>
-                  {{ 'home.services.minutes' | translate: { count: service.durationMinutes } }}
-                </p>
-                <p class="price">
-                  @if (service.priceFrom) {
-                    {{
-                      'home.services.priceFrom'
-                        | translate
-                          : { price: (service.price | localCurrency: priceDigits(service.price)) }
-                    }}
-                  } @else {
-                    {{ service.price | localCurrency: priceDigits(service.price) }}
-                  }
-                  <span class="text-label text-secondary">{{
-                    'home.services.plusTax' | translate
-                  }}</span>
-                </p>
-                @if (bookLink(); as link) {
-                  <a
-                    class="btn btn-primary book"
-                    [routerLink]="link"
-                    [queryParams]="bookParams(service)"
-                    [attr.aria-label]="
-                      'home.services.bookLabel' | translate: { name: service.name }
-                    "
-                    >{{ 'home.services.book' | translate }}</a
-                  >
+              <p class="duration text-small text-secondary">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8" />
+                  <path d="M12 8v4l3 2" />
+                </svg>
+                {{ 'home.services.minutes' | translate: { count: service.durationMinutes } }}
+              </p>
+              <p class="price">
+                @if (service.priceFrom) {
+                  {{
+                    'home.services.priceFrom'
+                      | translate
+                        : { price: (service.price | localCurrency: priceDigits(service.price)) }
+                  }}
+                } @else {
+                  {{ service.price | localCurrency: priceDigits(service.price) }}
                 }
-              </div>
-            </li>
-          }
-        </ul>
-      </div>
+                <span class="text-label text-secondary">{{
+                  'home.services.plusTax' | translate
+                }}</span>
+              </p>
+              @if (bookLink(); as link) {
+                <a
+                  class="btn btn-primary book"
+                  [routerLink]="link"
+                  [queryParams]="bookParams(service)"
+                  [attr.aria-label]="'home.services.bookLabel' | translate: { name: service.name }"
+                  >{{ 'home.services.book' | translate }}</a
+                >
+              }
+            </div>
+          </li>
+        }
+      </app-home-carousel>
     }
   </div>
 </section>
