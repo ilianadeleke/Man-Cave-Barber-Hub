@@ -47,6 +47,7 @@ class ShopBillingSettingsRepositoryTest {
         assertThat(seeded.getPostalCode()).isEqualTo("J4L 1N8");
         assertThat(seeded.getPhone()).isEqualTo("+15146042040");
         assertThat(seeded.getQstRate()).isEqualByComparingTo("9.975");
+        assertThat(seeded.getInvoicePrefix()).isEqualTo("INV-");
         assertThat(seeded.getEmail()).isNull();
         assertThat(seeded.getGstNumber()).isNull();
         assertThat(seeded.getQstNumber()).isNull();

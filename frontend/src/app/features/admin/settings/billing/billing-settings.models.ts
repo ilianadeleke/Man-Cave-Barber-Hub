@@ -58,7 +58,7 @@ export const DEFAULT_BILLING_VALUES = {
   province: 'QC',
   gstRate: 5,
   qstRate: 9.975,
-  invoicePrefix: 'INV',
+  invoicePrefix: 'INV-',
 };
 
 /** Refuses numbers with more than `max` decimals (e.g. 9.9751 when max is 3). */
