@@ -1,7 +1,7 @@
-<header class="header">
-  <a class="brand" routerLink="/">MAN CAVE BARBER HUB</a>
+<header #header class="header" [class.stacked]="stacked()">
+  <a #brand class="brand" routerLink="/">MAN CAVE BARBER HUB</a>
 
-  <nav class="nav" aria-label="Main">
+  <nav #nav class="nav" aria-label="Main">
     @for (link of navLinks(); track link.path) {
       <a
         class="nav-link"
@@ -13,13 +13,15 @@
     }
   </nav>
 
-  <div class="actions">
+  <div #actions class="actions">
     <app-language-switcher />
 
     @if (authorization.state().loading) {
       <!-- Wait for Auth0 before showing account actions. -->
     } @else if (isLoggedIn()) {
-      <span class="greeting">{{ 'header.greeting' | translate: { name: userName() } }}</span>
+      <span class="greeting" [title]="userName()">{{
+        'header.greeting' | translate: { name: shortName() }
+      }}</span>
       <button type="button" class="btn btn-secondary" (click)="logout()">
         {{ 'header.logout' | translate }}
       </button>

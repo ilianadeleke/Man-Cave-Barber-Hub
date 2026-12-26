@@ -36,6 +36,9 @@ describe('Header', () => {
     const links = await setup(null);
     expect(links).toContain('/login');
     expect(links).toContain('/services');
+    expect(links).toContain('/barbers');
+    expect(links).not.toContain('/about');
+    expect(links).not.toContain('/contact');
     expect(links).not.toContain('/customer/book');
     expect(links).not.toContain('/admin');
     expect(links).toContain('/signup');
@@ -48,6 +51,7 @@ describe('Header', () => {
     expect(links).not.toContain('/admin');
     expect(links).not.toContain('/barber');
     expect(fixture.nativeElement.textContent).toContain('Hi, Alex');
+    expect(fixture.nativeElement.querySelector('.greeting').title).toContain('Alex');
     expect(links).not.toContain('/signup');
   });
 
