@@ -7,13 +7,13 @@
     "contact": "Nous joindre",
     "book": "Prendre rendez-vous",
     "login": "Connexion",
-    "admin": "Tableau de bord administrateur",
+    "admin": "Tableau de bord",
     "signup": "Créer un compte",
     "completeProfile": "Compléter votre profil",
     "forgotPassword": "Réinitialiser votre mot de passe",
     "verifyEmail": "Vérifier votre courriel",
-    "customerDashboard": "Tableau de bord client",
-    "barberDashboard": "Tableau de bord barbier",
+    "customerDashboard": "Tableau de bord",
+    "barberDashboard": "Tableau de bord",
     "settings": "Paramètres",
     "adminServices": "Services et tarifs",
     "employees": "Employés",
@@ -34,9 +34,9 @@
     "book": "Réserver",
     "login": "Connexion",
     "signup": "S'inscrire",
-    "customerDashboard": "Tableau de bord client",
-    "barberDashboard": "Tableau de bord barbier",
-    "adminDashboard": "Tableau de bord administrateur"
+    "customerDashboard": "Tableau de bord",
+    "barberDashboard": "Tableau de bord",
+    "adminDashboard": "Tableau de bord"
   },
   "a11y": {
     "skipToContent": "Aller au contenu"
@@ -148,7 +148,7 @@
     "switchToLabel": "Switch to English"
   },
   "admin": {
-    "title": "Tableau de bord administrateur",
+    "title": "Tableau de bord",
     "nav": {
       "label": "Menu administrateur",
       "section": "Admin",
@@ -363,8 +363,8 @@
     "dismiss": "Fermer ce message"
   },
   "authorization": {
-    "customerDashboard": "Tableau de bord client",
-    "barberDashboard": "Tableau de bord barbier"
+    "customerDashboard": "Tableau de bord",
+    "barberDashboard": "Tableau de bord"
   },
   "settings": {
     "title": "Paramètres",
