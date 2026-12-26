@@ -211,6 +211,15 @@ The existing barber photo URL field is retained; no database migration is requir
 from appointments-service (`APPOINTMENTS_SERVICE_URL`). The booked-appointment check is `AppointmentConflictChecker`;
 replace `NoAppointmentConflictChecker` when CUST-04 lands.
 
+### Confirmation invoice (MCBH-38)
+
+| Endpoint | Who | What it does |
+|---|---|---|
+| `GET /api/v1/invoices/appointments/{appointmentId}` | `CUSTOMER` | the invoice number, the address it was emailed to and whether the email was sent; 404 for anyone else's |
+| `POST /internal/invoices` | appointments-service only (shared key, not routed by the gateway) | creates the invoice of a booked appointment and emails it |
+
+Setup and rules: [`docs/features/confirmation-invoice.md`](../docs/features/confirmation-invoice.md).
+
 ### Booking an appointment (MCBH-25 / CUST-04a)
 
 | Endpoint | Who | What it does |

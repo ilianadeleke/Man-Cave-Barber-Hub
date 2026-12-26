@@ -3,3 +3,14 @@ spring:
     url: jdbc:h2:mem:billing;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
     username: sa
     password:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: billing
+  flyway:
+    schemas: billing
+    default-schema: billing
+  messages:
+    fallback-to-system-locale: false

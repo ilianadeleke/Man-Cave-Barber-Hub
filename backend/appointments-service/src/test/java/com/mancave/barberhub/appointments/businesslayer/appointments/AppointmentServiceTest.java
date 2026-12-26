@@ -45,11 +45,12 @@ class AppointmentServiceTest {
 
     @Mock private SlotService slotService;
     @Mock private AppointmentRepository appointments;
+    @Mock private InvoiceRequester invoices;
     private AppointmentService service;
 
     @BeforeEach
     void setUp() {
-        service = new AppointmentService(slotService, appointments, Clock.fixed(NOW, ZoneOffset.UTC));
+        service = new AppointmentService(slotService, appointments, invoices, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     private Appointment booked(String customerSub) {
@@ -64,7 +65,7 @@ class AppointmentServiceTest {
                 new SlotDTO(SAM, "Sam Fade", LocalTime.of(10, 30), LocalTime.of(11, 0))));
         when(appointments.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        AppointmentResponseDTO response = service.book("auth0|customer", REQUEST, "Bearer t");
+        AppointmentResponseDTO response = service.book("auth0|customer", "alex@example.com", REQUEST, "Bearer t");
 
         ArgumentCaptor<Appointment> saved = ArgumentCaptor.forClass(Appointment.class);
         verify(appointments).save(saved.capture());
@@ -77,6 +78,7 @@ class AppointmentServiceTest {
         assertThat(appointment.getEndTime()).isEqualTo(LocalTime.of(11, 0));
         assertThat(appointment.getCreatedAt()).isEqualTo(NOW);
         assertThat(response.appointmentId()).isEqualTo(appointment.getAppointmentId());
+        verify(invoices).request(appointment, "alex@example.com");
     }
 
     @Test
@@ -84,9 +86,10 @@ class AppointmentServiceTest {
         when(slotService.requireFreeSlot(any(), any(), any(), any(), any()))
                 .thenThrow(new InvalidInputException("error.appointments.slotUnavailable"));
 
-        assertThatThrownBy(() -> service.book("auth0|customer", REQUEST, "Bearer t"))
+        assertThatThrownBy(() -> service.book("auth0|customer", "alex@example.com", REQUEST, "Bearer t"))
                 .isInstanceOf(InvalidInputException.class);
         verify(appointments, never()).save(any());
+        verify(invoices, never()).request(any(), any());
     }
 
     @Test

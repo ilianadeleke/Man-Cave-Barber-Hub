@@ -9,6 +9,8 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 public final class CurrentCustomer {
 
     public static final String USER_SUB_HEADER = "X-User-Sub";
+    public static final String USER_EMAIL_HEADER = "X-User-Email";
+    private static final String EMAIL_CLAIM = "https://mancave-barberhub/email";
 
     private CurrentCustomer() {
     }
@@ -21,5 +23,11 @@ public final class CurrentCustomer {
             return userSubHeader.trim();
         }
         throw new UnauthorizedException("error.unauthorized");
+    }
+
+    public static String email(Authentication authentication, String userEmailHeader) {
+        return authentication instanceof JwtAuthenticationToken jwt
+                ? jwt.getToken().getClaimAsString(EMAIL_CLAIM)
+                : userEmailHeader;
     }
 }

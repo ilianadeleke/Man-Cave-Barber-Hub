@@ -93,6 +93,33 @@
   padding: var(--space-16) var(--space-24);
   color: var(--text-secondary);
 }
+.payment p {
+  margin: 0;
+}
+.payment .notice {
+  display: flex;
+  gap: var(--space-8);
+  margin-bottom: var(--space-4);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  animation: notice-in 0.4s ease-out;
+}
+.payment .notice span {
+  color: var(--status-success);
+}
+.payment .not-sent span {
+  color: var(--status-error);
+  font-weight: 700;
+}
+.payment .help {
+  margin-bottom: var(--space-8);
+}
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-12));
+  }
+}
 
 .form-error {
   margin: 0;
