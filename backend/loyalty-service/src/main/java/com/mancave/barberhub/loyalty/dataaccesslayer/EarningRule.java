@@ -21,6 +21,7 @@ public class EarningRule {
     public static final int SINGLETON_ID = 1;
     public static final int MIN_POINTS = 1;
     public static final int MAX_POINTS = 1000;
+    private static final BigDecimal MAX_EARNED_PER_VISIT = BigDecimal.valueOf(Integer.MAX_VALUE);
 
     @Id
     @Column(name = "id", nullable = false, updatable = false)
@@ -70,6 +71,6 @@ public class EarningRule {
         if (amountSpent == null || amountSpent.signum() <= 0) {
             return 0;
         }
-        return amountSpent.setScale(0, RoundingMode.FLOOR).intValueExact() * points;
-    }
+        BigDecimal earned = amountSpent.setScale(0, RoundingMode.FLOOR).multiply(BigDecimal.valueOf(points));
+        return earned.min(MAX_EARNED_PER_VISIT).intValueExact();    }
 }

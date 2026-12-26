@@ -49,6 +49,15 @@ class EarningRuleTest {
     }
 
     @Test
+    void pointsFor_perDollar_withAHugeAmount_isCappedInsteadOfOverflowing() {
+        EarningRule rule = EarningRule.create(EarningMethod.DOLLAR, 1000, NOW, null);
+
+        assertThat(rule.pointsFor(new BigDecimal("999999.99"))).isEqualTo(999_999_000);
+        assertThat(rule.pointsFor(new BigDecimal("5000000.00"))).isEqualTo(Integer.MAX_VALUE);
+        assertThat(rule.pointsFor(new BigDecimal("1E+30"))).isEqualTo(Integer.MAX_VALUE);
+    }
+
+    @Test
     void change_withoutMethod_isRefused() {
         assertThatThrownBy(() -> EarningRule.create(null, 10, NOW, null))
                 .isInstanceOf(InvalidInputException.class)

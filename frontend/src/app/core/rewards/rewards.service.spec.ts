@@ -38,6 +38,7 @@ describe('RewardsService', () => {
     const result = firstValueFrom(service.getEarningRule());
     const req = http.expectOne('/api/v1/rewards/earning-rule');
     expect(req.request.method).toBe('GET');
+    expect(req.request.context.get(SILENT_ERRORS)).toBe(true);
     req.flush({ method: 'VISIT', points: 10, updatedAt: '2026-12-25T15:00:00Z' });
     expect((await result).points).toBe(10);
   });
@@ -56,6 +57,7 @@ describe('RewardsService', () => {
     const result = firstValueFrom(service.getAllRewards());
     const req = http.expectOne('/api/v1/rewards/all');
     expect(req.request.method).toBe('GET');
+    expect(req.request.context.get(SILENT_ERRORS)).toBe(true);
     req.flush([shave]);
     expect(await result).toEqual([shave]);
   });

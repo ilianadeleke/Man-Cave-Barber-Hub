@@ -12,18 +12,18 @@ export class RewardsService {
   private baseUrl = `${environment.apiUrl}/rewards`;
 
   getEarningRule(): Observable<EarningRule> {
-    return this.http.get<EarningRule>(`${this.baseUrl}/earning-rule`);
-  }
-
-  // Form save: the page shows the error next to the form, so no global toast.
-  saveEarningRule(request: EarningRuleRequest): Observable<EarningRule> {
-    return this.http.put<EarningRule>(`${this.baseUrl}/earning-rule`, request, {
+    return this.http.get<EarningRule>(`${this.baseUrl}/earning-rule`, {
       context: silentErrors(),
     });
   }
 
   getAllRewards(): Observable<Reward[]> {
-    return this.http.get<Reward[]>(`${this.baseUrl}/all`);
+    return this.http.get<Reward[]>(`${this.baseUrl}/all`, { context: silentErrors() });
+  }
+  saveEarningRule(request: EarningRuleRequest): Observable<EarningRule> {
+    return this.http.put<EarningRule>(`${this.baseUrl}/earning-rule`, request, {
+      context: silentErrors(),
+    });
   }
 
   addReward(request: RewardRequest): Observable<Reward> {
