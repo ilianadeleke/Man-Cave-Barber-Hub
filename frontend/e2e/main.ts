@@ -73,6 +73,7 @@ const mockHttp: HttpInterceptorFn = (request, next) => {
     url.origin === location.origin &&
     ((request.method === 'GET' &&
       [
+        '/api/v1/invoices/shop-info',
         '/api/v1/services',
         '/api/v1/services/all',
         '/api/v1/invoices/tax-rates',

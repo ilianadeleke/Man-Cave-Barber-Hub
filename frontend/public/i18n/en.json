@@ -49,8 +49,12 @@
   },
   "footer": {
     "tagline": "Man Cave Barber Studio",
-    "rights": "© {{year}} Man Cave Barber Studio. All rights reserved.",
-    "address": "3678 Ch. de Chambly, Longueuil · (514) 604-2040"
+    "rights": "© {{year}} Man Cave Barber Studio. All rights reserved."
+  },
+  "shop": {
+    "cityLine": "{{city}}, {{code}} {{postalCode}}",
+    "phone": "({{area}}) {{exchange}}-{{line}}",
+    "phoneOther": "{{number}}"
   },
   "home": {
     "bookNow": "Book now",
@@ -101,13 +105,12 @@
     },
     "visit": {
       "eyebrow": "Visit us",
-      "title": "Come see us in Saint-Hubert",
+      "title": "Come see us",
+      "titleWithCity": "Come see us in {{city}}",
       "address": "Address",
-      "addressLine1": "3678 Ch. de Chambly",
-      "addressLine2": "Longueuil, QC J4L 1N8",
+      "addressLoading": "Loading the address…",
+      "addressUnavailable": "The address is unavailable right now.",
       "phone": "Phone",
-      "phoneDisplay": "(514) 604-2040",
-      "phoneLink": "+15146042040",
       "hours": "Hours",
       "hoursLoading": "Loading opening hours…",
       "hoursUnavailable": "Opening hours are unavailable right now. Give us a call.",
@@ -133,8 +136,7 @@
       },
       "rewards": "Reward points: coming soon",
       "openMap": "Open in Google Maps",
-      "newTab": "(opens in a new tab)",
-      "mapUrl": "https://www.google.com/maps/search/?api=1&query=3678+Ch.+de+Chambly,+Longueuil,+QC+J4L+1N8"
+      "newTab": "(opens in a new tab)"
     },
     "samples": {
       "services": {
@@ -468,10 +470,11 @@
       "invoiceNote": "Note at the bottom of invoices (optional)"
     },
     "hints": {
+      "address": "The website shows this address and phone number on the home page, in the footer and on the booking pages.",
       "gstNumber": "For example 123456789RT0001",
       "qstNumber": "For example 1234567890TQ0001",
       "rates": "Quebec rates: GST 5%, QST 9.975%.",
-      "invoicePrefix": "Invoices will be numbered like INV-1049."
+      "invoicePrefix": "Invoices will be numbered like INV-1000."
     },
     "provinces": {
       "AB": "Alberta",
@@ -504,6 +507,7 @@
     "saved": "Billing information saved.",
     "unsaved": "You have unsaved changes. The preview shows the saved information.",
     "firstTime": "No billing information yet. Fill in the form and save it to see an invoice preview.",
+    "incomplete": "Add the billing email and the tax numbers, then save, to complete your invoices.",
     "preview": {
       "title": "Invoice preview",
       "caption": "A sample invoice for a $35.00 haircut, using the saved information.",
@@ -515,7 +519,8 @@
       "qst": "QST ({{rate}}%)",
       "total": "Total",
       "gstNumber": "GST no. {{number}}",
-      "qstNumber": "QST no. {{number}}"
+      "qstNumber": "QST no. {{number}}",
+      "missing": "(missing)"
     }
   },
   "images": {

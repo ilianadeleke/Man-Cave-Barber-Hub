@@ -20,6 +20,15 @@ export interface ShopBillingSettings {
 
 export type ShopBillingSettingsRequest = Omit<ShopBillingSettings, 'updatedAt'>;
 
+type CompletedLater = 'email' | 'gstNumber' | 'qstNumber';
+
+export type StoredBillingSettings = Omit<ShopBillingSettings, CompletedLater> &
+  Record<CompletedLater, string | null>;
+
+export function isComplete(settings: StoredBillingSettings): boolean {
+  return !!settings.email && !!settings.gstNumber && !!settings.qstNumber;
+}
+
 export const PROVINCES = [
   'AB',
   'BC',
@@ -49,7 +58,7 @@ export const DEFAULT_BILLING_VALUES = {
   province: 'QC',
   gstRate: 5,
   qstRate: 9.975,
-  invoicePrefix: 'INV',
+  invoicePrefix: 'INV-',
 };
 
 /** Refuses numbers with more than `max` decimals (e.g. 9.9751 when max is 3). */

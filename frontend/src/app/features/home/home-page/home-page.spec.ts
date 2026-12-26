@@ -5,6 +5,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { Observable, of, throwError } from 'rxjs';
 import { UserRole } from '../../../core/auth/authorization.config';
 import { mockAuthorizationUser } from '../../../core/auth/authorization-test-support';
+import { ShopInfo, ShopInfoService } from '../../../core/billing/shop-info.service';
 import { BarberService } from '../../../core/catalog/catalog.models';
 import { CatalogService } from '../../../core/catalog/catalog.service';
 import {
@@ -38,6 +39,15 @@ const SERVICES = [
   service('Kids cut', { category: 'KIDS', price: 22.5, badge: 'New' }),
 ];
 
+const SHOP: ShopInfo = {
+  businessName: 'Man Cave Barber Studio',
+  phone: '+15146042040',
+  street: '3678 Ch. de Chambly',
+  city: 'Longueuil',
+  province: 'QC',
+  postalCode: 'J4L 1N8',
+};
+
 const weekday = (dayOfWeek: number) => ({
   dayOfWeek,
   openTime: '10:00:00',
@@ -69,6 +79,7 @@ describe('HomePage', () => {
       services$?: Observable<BarberService[]>;
       schedule$?: Observable<ShopSchedule>;
       role?: UserRole | null;
+      shop?: ShopInfo;
     } = {},
   ) {
     catalog = { getActiveServices: vi.fn().mockReturnValue(options.services$ ?? of(SERVICES)) };
@@ -101,6 +112,7 @@ describe('HomePage', () => {
       ],
     }).compileComponents();
 
+    if (options.shop) TestBed.inject(ShopInfoService).set(options.shop);
     fixture = TestBed.createComponent(HomePage);
     page = fixture.nativeElement;
     await fixture.whenStable();
@@ -216,13 +228,23 @@ describe('HomePage', () => {
   });
 
   it('still shows the address and phone when the hours fail to load', async () => {
-    await open({ schedule$: throwError(() => new Error('down')) });
+    await open({ schedule$: throwError(() => new Error('down')), shop: SHOP });
 
     expect(page.querySelector('.hours')).toBeNull();
     expect(page.querySelector('app-home-visit')?.textContent).toContain(
       'home.visit.hoursUnavailable',
     );
-    expect(page.querySelector('.phone')?.getAttribute('href')).toBe('tel:home.visit.phoneLink');
+    expect(page.querySelector('address')?.textContent).toContain('3678 Ch. de Chambly');
+    expect(page.querySelector('.phone')?.getAttribute('href')).toBe('tel:+15146042040');
+  });
+
+  it('hides the address, phone and map link until the shop information is there', async () => {
+    await open();
+
+    expect(page.querySelector('address')).toBeNull();
+    expect(page.querySelector('.phone')).toBeNull();
+    expect(page.querySelector('.map a')).toBeNull();
+    expect(page.textContent).toContain('home.visit.addressLoading');
   });
 
   it('says when there is no service to show yet', async () => {

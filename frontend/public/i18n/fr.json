@@ -49,8 +49,12 @@
   },
   "footer": {
     "tagline": "Man Cave Barber Studio",
-    "rights": "© {{year}} Man Cave Barber Studio. Tous droits réservés.",
-    "address": "3678, ch. de Chambly, Longueuil · 514 604-2040"
+    "rights": "© {{year}} Man Cave Barber Studio. Tous droits réservés."
+  },
+  "shop": {
+    "cityLine": "{{city}} ({{province}}) {{postalCode}}",
+    "phone": "{{area}} {{exchange}}-{{line}}",
+    "phoneOther": "{{number}}"
   },
   "home": {
     "bookNow": "Réserver",
@@ -101,13 +105,12 @@
     },
     "visit": {
       "eyebrow": "Nous visiter",
-      "title": "Venez nous voir à Saint-Hubert",
+      "title": "Venez nous voir",
+      "titleWithCity": "Venez nous voir à {{city}}",
       "address": "Adresse",
-      "addressLine1": "3678, ch. de Chambly",
-      "addressLine2": "Longueuil (Québec) J4L 1N8",
+      "addressLoading": "Chargement de l’adresse…",
+      "addressUnavailable": "L’adresse n’est pas disponible pour le moment.",
       "phone": "Téléphone",
-      "phoneDisplay": "514 604-2040",
-      "phoneLink": "+15146042040",
       "hours": "Heures d’ouverture",
       "hoursLoading": "Chargement des heures d’ouverture…",
       "hoursUnavailable": "Les heures d’ouverture ne sont pas disponibles pour le moment. Appelez-nous.",
@@ -133,8 +136,7 @@
       },
       "rewards": "Points de fidélité : bientôt disponibles",
       "openMap": "Ouvrir dans Google Maps",
-      "newTab": "(s’ouvre dans un nouvel onglet)",
-      "mapUrl": "https://www.google.com/maps/search/?api=1&query=3678+Ch.+de+Chambly,+Longueuil,+QC+J4L+1N8"
+      "newTab": "(s’ouvre dans un nouvel onglet)"
     },
     "samples": {
       "services": {
@@ -467,10 +469,11 @@
       "invoiceNote": "Note au bas des factures (facultatif)"
     },
     "hints": {
+      "address": "Le site affiche cette adresse et ce numéro de téléphone sur la page d’accueil, dans le pied de page et sur les pages de réservation.",
       "gstNumber": "Par exemple 123456789RT0001",
       "qstNumber": "Par exemple 1234567890TQ0001",
       "rates": "Taux du Québec : TPS 5 %, TVQ 9,975 %.",
-      "invoicePrefix": "Les factures seront numérotées comme INV-1049."
+      "invoicePrefix": "Les factures seront numérotées comme INV-1000."
     },
     "provinces": {
       "AB": "Alberta",
@@ -503,6 +506,7 @@
     "saved": "Informations de facturation enregistrées.",
     "unsaved": "Vous avez des modifications non enregistrées. L’aperçu montre les informations enregistrées.",
     "firstTime": "Aucune information de facturation pour l’instant. Remplissez le formulaire et enregistrez-le pour voir un aperçu de facture.",
+    "incomplete": "Ajoutez le courriel de facturation et les numéros de taxe, puis enregistrez, pour compléter vos factures.",
     "preview": {
       "title": "Aperçu de la facture",
       "caption": "Une facture type pour une coupe à 35,00 $, avec les informations enregistrées.",
@@ -514,7 +518,8 @@
       "qst": "TVQ ({{rate}} %)",
       "total": "Total",
       "gstNumber": "No de TPS {{number}}",
-      "qstNumber": "No de TVQ {{number}}"
+      "qstNumber": "No de TVQ {{number}}",
+      "missing": "(manquant)"
     }
   },
   "images": {

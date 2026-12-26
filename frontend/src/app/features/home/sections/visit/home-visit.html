@@ -7,26 +7,50 @@
   <div class="container layout">
     <div>
       <p class="eyebrow text-label">{{ 'home.visit.eyebrow' | translate }}</p>
-      <h2 id="home-visit-title" class="text-h2 heading">{{ 'home.visit.title' | translate }}</h2>
+      <h2 id="home-visit-title" class="text-h2 heading">
+        @if (shop.info(); as info) {
+          {{ 'home.visit.titleWithCity' | translate: { city: info.city } }}
+        } @else {
+          {{ 'home.visit.title' | translate }}
+        }
+      </h2>
 
       <dl class="details">
         <div>
           <dt class="eyebrow text-label">{{ 'home.visit.address' | translate }}</dt>
           <dd>
-            <address>
-              {{ 'home.visit.addressLine1' | translate }}<br />
-              {{ 'home.visit.addressLine2' | translate }}
-            </address>
+            @if (shop.info(); as info) {
+              <address>
+                {{ info.street }}<br />
+                {{
+                  'shop.cityLine'
+                    | translate
+                      : {
+                          city: info.city,
+                          code: info.province,
+                          province: ('billing.provinces.' + info.province | translate),
+                          postalCode: info.postalCode,
+                        }
+                }}
+              </address>
+            } @else {
+              {{
+                (shop.loading() ? 'home.visit.addressLoading' : 'home.visit.addressUnavailable')
+                  | translate
+              }}
+            }
           </dd>
         </div>
-        <div>
-          <dt class="eyebrow text-label">{{ 'home.visit.phone' | translate }}</dt>
-          <dd>
-            <a class="phone" [href]="'tel:' + ('home.visit.phoneLink' | translate)">{{
-              'home.visit.phoneDisplay' | translate
-            }}</a>
-          </dd>
-        </div>
+        @if (shop.phone(); as phone) {
+          <div>
+            <dt class="eyebrow text-label">{{ 'home.visit.phone' | translate }}</dt>
+            <dd>
+              <a class="phone" [href]="'tel:' + shop.info()?.phone">{{
+                phone.key | translate: phone.params
+              }}</a>
+            </dd>
+          </div>
+        }
         <div>
           <dt class="eyebrow text-label">{{ 'home.visit.hours' | translate }}</dt>
           <dd class="text-small">
@@ -84,14 +108,12 @@
         <circle cx="12" cy="9.5" r="2.5" />
       </svg>
       <p class="map-name">{{ 'footer.tagline' | translate }}</p>
-      <a
-        class="btn btn-secondary"
-        [href]="'home.visit.mapUrl' | translate"
-        target="_blank"
-        rel="noopener noreferrer"
-        >{{ 'home.visit.openMap' | translate
-        }}<span class="visually-hidden"> {{ 'home.visit.newTab' | translate }}</span></a
-      >
+      @if (shop.mapUrl(); as url) {
+        <a class="btn btn-secondary" [href]="url" target="_blank" rel="noopener noreferrer"
+          >{{ 'home.visit.openMap' | translate
+          }}<span class="visually-hidden"> {{ 'home.visit.newTab' | translate }}</span></a
+        >
+      }
     </div>
   </div>
 </section>

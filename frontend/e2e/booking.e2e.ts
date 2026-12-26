@@ -107,6 +107,18 @@ async function mockBookingApis(page: Page, failFirstConfirm = false): Promise<Ca
   const saved = new Map<string, object>();
   await page.clock.setFixedTime(new Date('2027-01-04T08:00:00-05:00'));
   await page.route('**/api/v1/services', (route) => route.fulfill({ json: [haircut, beard] }));
+  await page.route('**/api/v1/invoices/shop-info', (route) =>
+    route.fulfill({
+      json: {
+        businessName: 'Man Cave Barber Studio',
+        phone: '+15146042040',
+        street: '3678 Ch. de Chambly',
+        city: 'Longueuil',
+        province: 'QC',
+        postalCode: 'J4L 1N8',
+      },
+    }),
+  );
   await page.route('**/api/v1/invoices/tax-rates', (route) =>
     route.fulfill({ json: { gstRate: 5, qstRate: 9.975 } }),
   );
