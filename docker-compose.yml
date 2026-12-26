@@ -86,6 +86,9 @@ services:
       AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-https://api.mancave-barberhub}
       BARBERS_SERVICE_URL: http://barbers-service:7002
       CATALOG_SERVICE_URL: http://catalog-service:7003
+      CUSTOMERS_SERVICE_URL: http://customers-service:7001
+      BILLING_SERVICE_URL: http://billing-service:7005
+      SHOP02_INTERNAL_KEY: ${SHOP02_INTERNAL_KEY:-}
     depends_on: *depends-on-db
     healthcheck:
       <<: *spring-healthcheck
@@ -94,7 +97,12 @@ services:
   billing-service:
     build: ./backend/billing-service
     ports: ["127.0.0.1:7005:7005"]
-    environment: *service-db
+    environment:
+      <<: *service-db
+      SHOP02_INTERNAL_KEY: ${SHOP02_INTERNAL_KEY:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-onboarding@resend.dev}
+      APP_URL: ${APP_URL:-http://localhost:4200}
     depends_on: *depends-on-db
     healthcheck:
       <<: *spring-healthcheck

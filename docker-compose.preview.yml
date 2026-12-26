@@ -30,7 +30,9 @@ services:
     environment: *preview-db
   billing-service:
     <<: *java-service
-    environment: *preview-db
+    environment:
+      <<: *preview-db
+      APP_URL: https://${PREVIEW_HOST:?PREVIEW_HOST must be set in .env}
   loyalty-service:
     <<: *java-service
     environment: *preview-db
