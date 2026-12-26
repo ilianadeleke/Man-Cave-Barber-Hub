@@ -26,6 +26,20 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
+  it('starts with a Skip to content link that moves focus to the main content', async () => {
+    const fixture = TestBed.createComponent(App);
+    document.body.appendChild(fixture.nativeElement);
+    await fixture.whenStable();
+
+    const focusable = fixture.nativeElement.querySelector('a, button') as HTMLAnchorElement;
+    expect(focusable.classList).toContain('skip-link');
+    expect(focusable.getAttribute('href')).toBe('#main-content');
+
+    focusable.click();
+    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('main#main-content'));
+    fixture.nativeElement.remove();
+  });
+
   it('no longer shows an inline access message (UI-02 uses the Access denied page)', async () => {
     const fixture = TestBed.createComponent(App);
     await TestBed.inject(Router).navigateByUrl('/?accessDenied=1');

@@ -25,6 +25,7 @@ Check each item, or write **N/A** after it if your change doesn't touch that are
 **Accessibility (A11Y)**
 - [ ] I ran Lighthouse (Accessibility) on every page I added or changed, with no new issues. Score: ___ (90 or more)
 - [ ] I pressed Tab through those pages: I can reach every link, button and field, and I always see the focus ring
+- [ ] Overlays I added close with Esc, keep Tab inside, and give focus back to the button that opened them ([keyboard-access.md](../docs/cross-cutting/keyboard-access.md))
 - [ ] Icon-only buttons and meaningful images have translated alternative text; decorative icons have `aria-hidden="true"`
 
 **Localization (I18N-01)**
