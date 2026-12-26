@@ -58,6 +58,18 @@ const schedule = {
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/services', (route) => route.fulfill({ json: services }));
   await page.route('**/api/v1/shop-hours', (route) => route.fulfill({ json: schedule }));
+  await page.route('**/api/v1/invoices/shop-info', (route) =>
+    route.fulfill({
+      json: {
+        businessName: 'Man Cave Barber Studio',
+        phone: '+15146042040',
+        street: '3678 Ch. de Chambly',
+        city: 'Longueuil',
+        province: 'QC',
+        postalCode: 'J4L 1N8',
+      },
+    }),
+  );
   await page.route('**/api/v1/barbers/active', (route) => route.fulfill({ json: barbers }));
 });
 
@@ -108,6 +120,39 @@ test('a customer books a service straight from the carousel', async ({ page }) =
   await expect(page).toHaveURL(/\/customer\/book\?serviceId=kids$/);
 });
 
+test('a customer starts a booking from a barber card', async ({ page }) => {
+  await page.goto('/?testRole=CUSTOMER');
+
+  await page.getByRole('link', { name: 'Book with Marcus' }).click();
+  await expect(page).toHaveURL(/\/customer\/book\?barberId=marcus$/);
+
+  await page.getByRole('radio', { name: /Beard cut/ }).check();
+  await expect(page.getByRole('radio', { name: /Marcus Bell/ })).toBeChecked();
+});
+
+test('at most three barbers show at once and the arrows reach the others', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Phones show one card at a time.');
+  const five = ['Ana', 'Ben', 'Cam', 'Dee', 'Eli'].map((firstName) => ({
+    ...barbers[0],
+    barberId: firstName,
+    firstName,
+  }));
+  await page.route('**/api/v1/barbers/active', (route) => route.fulfill({ json: five }));
+  await page.setViewportSize({ width: 1480, height: 900 });
+  await page.goto('/');
+
+  const cards = page.locator('app-home-barbers .card');
+  await cards.first().scrollIntoViewIfNeeded();
+  await expect(cards.nth(2)).toBeInViewport({ ratio: 0.9 });
+  await expect(cards.nth(3)).not.toBeInViewport();
+
+  await page.getByRole('button', { name: 'Next barbers' }).click();
+  await expect(cards.nth(4)).toBeInViewport({ ratio: 0.9 });
+});
+
 test('the carousel arrows move between pages of services', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Phones swipe the carousel; the arrows are hidden.');
   await page.goto('/');
@@ -137,6 +182,34 @@ test('the rest of the page still works when the services fail to load', async ({
   await expect(page.locator('app-home-services .card')).toHaveCount(6);
 });
 
+test('the home page shows the address saved in the settings', async ({ page }) => {
+  await page.route('**/api/v1/invoices/shop-info', (route) =>
+    route.fulfill({
+      json: {
+        businessName: 'Man Cave Barber Studio',
+        phone: '+14385550199',
+        street: '10 Rue Principale',
+        city: 'Brossard',
+        province: 'QC',
+        postalCode: 'J4W 1A1',
+      },
+    }),
+  );
+  await page.goto('/');
+
+  await expect(page.getByRole('heading', { name: 'Come see us in Brossard' })).toBeVisible();
+  await expect(page.locator('address')).toContainText('Brossard, QC J4W 1A1');
+  await expect(page.locator('app-footer')).toContainText('10 Rue Principale, Brossard');
+  await expect(page.locator('app-footer')).toContainText('(438) 555-0199');
+  await expect(page.getByRole('link', { name: /Open in Google Maps/ })).toHaveAttribute(
+    'href',
+    /10%20Rue%20Principale/,
+  );
+
+  await page.getByRole('button', { name: 'Passer au français' }).click();
+  await expect(page.locator('address')).toContainText('Brossard (Québec) J4W 1A1');
+});
+
 test('the home page switches to French', async ({ page }) => {
   await page.goto('/');
 
@@ -156,7 +229,7 @@ for (const language of ['en', 'fr'] as const) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('lang', language);
-      await expect(page.getByRole('link', { name: 'Instagram' })).toBeVisible();
+      await expect(page.locator('app-footer')).toBeVisible();
       await page.evaluate(async () => {
         await document.fonts.ready;
       });

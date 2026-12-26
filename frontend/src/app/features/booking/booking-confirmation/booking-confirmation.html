@@ -88,12 +88,24 @@
             }}
           </dd>
         </div>
-        <div>
-          <dt class="text-label">{{ 'booking.summary.where' | translate }}</dt>
-          <dd>
-            {{ 'home.visit.addressLine1' | translate }}, {{ 'home.visit.addressLine2' | translate }}
-          </dd>
-        </div>
+        @if (shop.info(); as info) {
+          <div>
+            <dt class="text-label">{{ 'booking.summary.where' | translate }}</dt>
+            <dd>
+              {{ info.street }},
+              {{
+                'shop.cityLine'
+                  | translate
+                    : {
+                        city: info.city,
+                        code: info.province,
+                        province: ('billing.provinces.' + info.province | translate),
+                        postalCode: info.postalCode,
+                      }
+              }}
+            </dd>
+          </div>
+        }
       </dl>
 
       <a class="btn btn-secondary" routerLink="/customer/book">{{

@@ -11,17 +11,19 @@
         <a [routerLink]="link.path">{{ link.label | translate }}</a>
       }
     </nav>
-
-    <div class="social">
-      <a class="social-icon" href="#" aria-label="Instagram">IG</a>
-      <a class="social-icon" href="#" aria-label="TikTok">TT</a>
-    </div>
   </div>
 
   <hr class="divider" />
 
   <div class="bottom">
     <p>{{ 'footer.rights' | translate: { year: year } }}</p>
-    <p>{{ 'footer.address' | translate }}</p>
+    @if (shop.info(); as info) {
+      <p class="address">
+        {{ info.street }}, {{ info.city }}
+        @if (shop.phone(); as phone) {
+          · {{ phone.key | translate: phone.params }}
+        }
+      </p>
+    }
   </div>
 </footer>

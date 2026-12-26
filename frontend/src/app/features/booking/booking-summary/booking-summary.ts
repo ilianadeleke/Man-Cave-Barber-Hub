@@ -1,6 +1,7 @@
 import { formatNumber } from '@angular/common';
 import { Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ShopInfoService } from '../../../core/billing/shop-info.service';
 import { TaxRates } from '../../../core/billing/tax-rates.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { LocalCurrencyPipe } from '../../../shared/pipes/local-currency.pipe';
@@ -33,6 +34,7 @@ export type ConfirmState =
 })
 export class BookingSummary {
   private readonly language = inject(LanguageService);
+  protected readonly shop = inject(ShopInfoService);
 
   readonly view = input.required<SummaryView>();
   readonly state = input.required<ConfirmState>();

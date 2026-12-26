@@ -127,8 +127,9 @@ The `CUSTOMER` role and the email claims are added to the access token by the Au
 The gateway refuses every path that has no role rule in `config/SecurityConfig.java` (401 without a token,
 403 with one), so a new endpoint needs its rule before it can be called. Public on purpose:
 `POST /api/v1/customers/signup`, `GET /api/v1/services`, `GET /api/v1/services/{id}`, `GET /api/v1/barbers/active`,
-`GET /api/v1/shop-hours`, plus `GET /api/v1/invoices/tax-rates`, `POST /api/v1/client-errors` and `/actuator/health`.
-None of them return contact or commission data.
+`GET /api/v1/shop-hours`, plus `GET /api/v1/invoices/tax-rates`,
+`GET /api/v1/invoices/shop-info`, `POST /api/v1/client-errors` and `/actuator/health`.
+None of them return personal contact or commission data. `shop-info` returns only the shop's own name, address and phone.
 
 customers-service and barbers-service check the role again and always take the user from the token, never from
 an ID in the URL or the body: a customer only reaches their own data through `/me`, a barber only their own

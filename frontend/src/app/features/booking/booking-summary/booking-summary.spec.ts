@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
+import { ShopInfoService } from '../../../core/billing/shop-info.service';
 import { BookingSummary, ConfirmState, SummaryView } from './booking-summary';
 
 const empty: SummaryView = {
@@ -36,6 +37,14 @@ describe('BookingSummary', () => {
     canConfirm = true,
   ) {
     TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+    TestBed.inject(ShopInfoService).set({
+      businessName: 'Man Cave Barber Studio',
+      phone: '+15146042040',
+      street: '3678 Ch. de Chambly',
+      city: 'Longueuil',
+      province: 'QC',
+      postalCode: 'J4L 1N8',
+    });
     fixture = TestBed.createComponent(BookingSummary);
     fixture.componentRef.setInput('view', view);
     fixture.componentRef.setInput('state', state);
@@ -60,6 +69,7 @@ describe('BookingSummary', () => {
     expect(text).toContain('Haircut');
     expect(text).toContain('booking.summary.withBarber');
     expect(text).toContain('booking.summary.where');
+    expect(text).toContain('3678 Ch. de Chambly');
     expect(text).toContain('booking.summary.gst');
     expect(text).toContain('booking.summary.qst');
     expect(text).toContain('booking.summary.total');

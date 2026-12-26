@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, combineLatest, map, of, startWith, switchMap } from 'rxjs';
 import { AccountService } from '../../../core/auth/account.service';
+import { ShopInfoService } from '../../../core/billing/shop-info.service';
 import { TaxRatesService } from '../../../core/billing/tax-rates.service';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { LoadingState } from '../../../shared/components/loading-state/loading-state';
@@ -34,6 +35,7 @@ export class BookingConfirmation {
   private readonly barbersApi = inject(EmployeeApiClient);
   private readonly taxRatesApi = inject(TaxRatesService);
   private readonly route = inject(ActivatedRoute);
+  protected readonly shop = inject(ShopInfoService);
 
   private readonly attempt = signal(0);
 
