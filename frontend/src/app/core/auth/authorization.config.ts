@@ -61,8 +61,7 @@ export function readRole(user: unknown): UserRole | null {
 export const HEADER_LINKS = [
   { label: 'nav.home', path: '/' },
   { label: 'nav.services', path: '/services' },
-  { label: 'nav.about', path: '/about' },
-  { label: 'nav.contact', path: '/contact' },
+  { label: 'nav.barbers', path: '/barbers' },
   { label: 'nav.customerDashboard', path: '/customer' },
   { label: 'nav.barberDashboard', path: '/barber' },
   { label: 'nav.adminDashboard', path: '/admin' },

@@ -11,9 +11,9 @@
     "forgotPassword": "Reset your password",
     "completeProfile": "Complete your profile",
     "verifyEmail": "Verify your email",
-    "admin": "Admin dashboard",
-    "customerDashboard": "Customer dashboard",
-    "barberDashboard": "Barber dashboard",
+    "admin": "Dashboard",
+    "customerDashboard": "Dashboard",
+    "barberDashboard": "Dashboard",
     "settings": "Settings",
     "adminServices": "Services and pricing",
     "adminRewards": "Rewards",
@@ -35,9 +35,9 @@
     "book": "Book",
     "login": "Log in",
     "signup": "Sign up",
-    "customerDashboard": "Customer dashboard",
-    "barberDashboard": "Barber dashboard",
-    "adminDashboard": "Admin dashboard"
+    "customerDashboard": "Dashboard",
+    "barberDashboard": "Dashboard",
+    "adminDashboard": "Dashboard"
   },
   "a11y": {
     "skipToContent": "Skip to content"
@@ -149,7 +149,7 @@
     "switchToLabel": "Passer au français"
   },
   "admin": {
-    "title": "Admin dashboard",
+    "title": "Dashboard",
     "nav": {
       "label": "Admin menu",
       "section": "Admin",
@@ -425,8 +425,8 @@
     "dismiss": "Dismiss this message"
   },
   "authorization": {
-    "customerDashboard": "Customer dashboard",
-    "barberDashboard": "Barber dashboard"
+    "customerDashboard": "Dashboard",
+    "barberDashboard": "Dashboard"
   },
   "settings": {
     "title": "Settings",
