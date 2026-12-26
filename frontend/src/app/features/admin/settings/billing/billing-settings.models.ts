@@ -25,7 +25,7 @@ type CompletedLater = 'email' | 'gstNumber' | 'qstNumber';
 export type StoredBillingSettings = Omit<ShopBillingSettings, CompletedLater> &
   Record<CompletedLater, string | null>;
 
-export function isComplete(settings: StoredBillingSettings): settings is ShopBillingSettings {
+export function isComplete(settings: StoredBillingSettings): boolean {
   return !!settings.email && !!settings.gstNumber && !!settings.qstNumber;
 }
 

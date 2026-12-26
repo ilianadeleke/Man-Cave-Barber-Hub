@@ -444,7 +444,8 @@
     "save": "Enregistrer les informations de facturation",
     "saved": "Informations de facturation enregistrées.",
     "unsaved": "Vous avez des modifications non enregistrées. L’aperçu montre les informations enregistrées.",
-    "firstTime": "Complétez les informations manquantes et enregistrez-les pour voir un aperçu de facture.",
+    "firstTime": "Aucune information de facturation pour l’instant. Remplissez le formulaire et enregistrez-le pour voir un aperçu de facture.",
+    "incomplete": "Ajoutez le courriel de facturation et les numéros de taxe, puis enregistrez, pour compléter vos factures.",
     "preview": {
       "title": "Aperçu de la facture",
       "caption": "Une facture type pour une coupe à 35,00 $, avec les informations enregistrées.",
@@ -456,7 +457,8 @@
       "qst": "TVQ ({{rate}} %)",
       "total": "Total",
       "gstNumber": "No de TPS {{number}}",
-      "qstNumber": "No de TVQ {{number}}"
+      "qstNumber": "No de TVQ {{number}}",
+      "missing": "(manquant)"
     }
   },
   "images": {

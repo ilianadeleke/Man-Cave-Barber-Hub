@@ -12,7 +12,12 @@
         <p class="business">{{ s.businessName }}</p>
         <p>{{ s.street }}</p>
         <p>{{ s.city }} ({{ s.province }}) {{ s.postalCode }}</p>
-        <p>{{ phone() }} · {{ s.email }}</p>
+        <p>
+          {{ phone() }}
+          @if (s.email) {
+            · {{ s.email }}
+          }
+        </p>
       </div>
       <div class="meta">
         <p class="number">{{ 'billing.preview.invoice' | translate: { number: number() } }}</p>
@@ -46,8 +51,9 @@
     </table>
 
     <footer class="invoice-foot">
-      <p>{{ 'billing.preview.gstNumber' | translate: { number: s.gstNumber } }}</p>
-      <p>{{ 'billing.preview.qstNumber' | translate: { number: s.qstNumber } }}</p>
+      @let missing = 'billing.preview.missing' | translate;
+      <p>{{ 'billing.preview.gstNumber' | translate: { number: s.gstNumber || missing } }}</p>
+      <p>{{ 'billing.preview.qstNumber' | translate: { number: s.qstNumber || missing } }}</p>
       @if (s.invoiceNote) {
         <p class="note">{{ s.invoiceNote }}</p>
       }

@@ -172,6 +172,9 @@
         @if (dirty()) {
           <p class="unsaved" role="status">{{ 'billing.unsaved' | translate }}</p>
         }
+        @if (incomplete()) {
+          <p class="unsaved">{{ 'billing.incomplete' | translate }}</p>
+        }
         <app-invoice-preview [settings]="saved" />
       } @else {
         <p class="empty">{{ 'billing.firstTime' | translate }}</p>

@@ -14,7 +14,6 @@ import {
   POSTAL_CODE_PATTERN,
   PROVINCES,
   QST_NUMBER_PATTERN,
-  ShopBillingSettings,
   ShopBillingSettingsRequest,
   StoredBillingSettings,
   formatPhone,
@@ -70,7 +69,11 @@ export class BillingSettingsForm implements OnInit {
   readonly savedMessage = signal(false);
   readonly formError = signal<string | null>(null);
   /** What the backend has; the preview shows this, not the unsaved form. */
-  readonly settings = signal<ShopBillingSettings | null>(null);
+  readonly settings = signal<StoredBillingSettings | null>(null);
+  readonly incomplete = computed(() => {
+    const settings = this.settings();
+    return !!settings && !isComplete(settings);
+  });
 
   // Components are OnPush by default: this signal makes the template follow the form's state.
   private readonly formState = toSignal(this.form.events);
@@ -126,7 +129,7 @@ export class BillingSettingsForm implements OnInit {
   }
 
   private show(settings: StoredBillingSettings): void {
-    this.settings.set(isComplete(settings) ? settings : null);
+    this.settings.set(settings);
     const { updatedAt, ...values } = settings;
     this.form.reset({
       ...values,

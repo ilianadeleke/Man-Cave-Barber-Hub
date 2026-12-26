@@ -444,7 +444,8 @@
     "save": "Save billing information",
     "saved": "Billing information saved.",
     "unsaved": "You have unsaved changes. The preview shows the saved information.",
-    "firstTime": "Complete the missing information and save it to see an invoice preview.",
+    "firstTime": "No billing information yet. Fill in the form and save it to see an invoice preview.",
+    "incomplete": "Add the billing email and the tax numbers, then save, to complete your invoices.",
     "preview": {
       "title": "Invoice preview",
       "caption": "A sample invoice for a $35.00 haircut, using the saved information.",
@@ -456,7 +457,8 @@
       "qst": "QST ({{rate}}%)",
       "total": "Total",
       "gstNumber": "GST no. {{number}}",
-      "qstNumber": "QST no. {{number}}"
+      "qstNumber": "QST no. {{number}}",
+      "missing": "(missing)"
     }
   },
   "images": {

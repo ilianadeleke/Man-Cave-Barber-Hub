@@ -60,6 +60,7 @@ describe('BillingSettingsForm', () => {
 
     expect(fixture.componentInstance.form.controls.gstNumber.value).toBe('123456789RT0001');
     const preview = fixture.nativeElement.querySelector('app-invoice-preview').textContent;
+    expect(text()).not.toContain('billing.incomplete');
     expect(preview).toContain('Man Cave Barber Shop');
     expect(preview).toContain('1.75'); // GST 5% of $35
     expect(preview).toContain('3.49'); // QST 9.975% of $35
@@ -77,15 +78,18 @@ describe('BillingSettingsForm', () => {
     expect(fixture.nativeElement.querySelector('app-invoice-preview')).toBeNull();
   });
 
-  it('fills in the seeded address and waits for the tax numbers before the preview', async () => {
+  it('shows the seeded information in the form and on the invoice, without the tax numbers', async () => {
     http.expectOne(URL).flush({ ...saved, email: null, gstNumber: null, qstNumber: null });
     await fixture.whenStable();
 
     const { street, gstNumber } = fixture.componentInstance.form.controls;
     expect(street.value).toBe('123 Rue Saint-Denis');
     expect(gstNumber.value).toBe('');
-    expect(text()).toContain('billing.firstTime');
-    expect(fixture.nativeElement.querySelector('app-invoice-preview')).toBeNull();
+    const preview = fixture.nativeElement.querySelector('app-invoice-preview').textContent;
+    expect(preview).toContain('123 Rue Saint-Denis');
+    expect(preview).toContain('514-555-0123');
+    expect(preview).not.toContain('null');
+    expect(text()).toContain('billing.incomplete');
   });
 
   it('refuses an invalid GST number and a tax rate above 100 without calling the API', async () => {
