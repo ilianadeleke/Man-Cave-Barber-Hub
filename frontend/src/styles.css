@@ -235,7 +235,6 @@ body {
 
 /* Preserve native controls and enlarge their hit areas on narrow screens. */
 @media (max-width: 48rem) {
-
   /* Paint across fractional device pixels without extending the scrollable layout. */
   app-header header,
   app-footer footer,
