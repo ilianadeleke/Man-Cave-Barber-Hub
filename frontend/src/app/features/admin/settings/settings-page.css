@@ -84,3 +84,9 @@ summary:focus-visible {
 .section + .section {
   margin-top: var(--space-16);
 }
+
+@media (max-width: 48rem) {
+  .section-body {
+    padding: 0 var(--space-12) var(--space-12);
+  }
+}

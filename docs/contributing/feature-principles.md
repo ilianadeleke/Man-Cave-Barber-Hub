@@ -27,6 +27,7 @@ so you can check your PR against all of them before asking for a review.
 | [I18N-01](#i18n-01-english-and-french) | English and French | In place | [frontend/I18N.md](../../frontend/I18N.md) |
 | [AUTHZ-01/02](#authz-0102-access-rules) | Access rules | In place | [backend/README.md, Access rules](../../backend/README.md#access-rules-mcbh-27) |
 | [A11Y-01](#a11y-01-keyboard-only-use) | Keyboard-only use | In place | [keyboard-access.md](../cross-cutting/keyboard-access.md) |
+| [A11Y-04](#a11y-04-mobile-layout-and-navigation) | Mobile layout and navigation | In place | [mobile-layout.md](../cross-cutting/mobile-layout.md) |
 | [A11Y](#a11y-accessibility) | Accessibility (other stories) | Partly defined | [frontend/STYLES.md](../../frontend/STYLES.md) (focus, form fields) |
 | [Planned](#planned-principles) | Audit log, personal data, security headers, mobile… | Not defined yet | |
 
@@ -84,6 +85,14 @@ Story: MCBH-31. Everything in the app works with the keyboard alone.
 - [ ] When the button you pressed disappears (a step changes, a row is removed), focus moves to what comes next instead of back to the top of the page.
 - [ ] You did the page's main task with the keyboard only, and wrote what you checked in the PR.
 
+### A11Y-04: Mobile layout and navigation
+
+- [ ] Pages fit 360–430 CSS pixels without page-level horizontal scrolling. Wide tables scroll within their own container.
+- [ ] Touch targets are at least 44 px tall; use native inputs with the correct type/inputmode and shared controls.
+- [ ] Check changed screens and the mobile menu at iPhone and Android sizes in Chrome DevTools, in both languages. Attach screenshots to UI PRs.
+
+See [mobile-layout.md](../cross-cutting/mobile-layout.md) for examples and testing.
+
 ### A11Y: Accessibility
 
 Epic: MCBH-11 (target: WCAG 2.1 AA). Only part of this is defined yet; the stories below will add to it.
@@ -101,7 +110,7 @@ To be added here when each story is merged (owner: the story's assignee):
 | A11Y-02 | MCBH-43 | Screen readers: labels, heading order, messages read out, page language |
 | A11Y-03a | MCBH-44 | Contrast 4.5:1, never colour alone, 200% zoom |
 | A11Y-03b | MCBH-75 | Larger text and high-contrast theme: every page still works with them on |
-| A11Y-04 / A11Y-05 | MCBH-68 / MCBH-69 | Phones from 360 px to 430 px, 44 px tap targets, right phone keyboard |
+| A11Y-05 | MCBH-69 | Mobile booking flow, confirmation, time slots and errors |
 
 ---
 

@@ -56,10 +56,15 @@ a.active {
 
 @media (max-width: 47.5rem) {
   .customer {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .nav {
     position: static;
+    padding: var(--space-16);
+  }
+
+  .customer-content {
+    padding: var(--space-16);
   }
 }

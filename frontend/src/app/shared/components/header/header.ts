@@ -20,6 +20,7 @@ export const NAV_CLEARANCE = 40;
 @Component({
   imports: [RouterLink, RouterLinkActive, TranslatePipe, LanguageSwitcher],
   selector: 'app-header',
+  host: { '(keydown.escape)': 'closeMenu()' },
   styleUrl: './header.css',
   templateUrl: './header.html',
 })
@@ -33,6 +34,8 @@ export class Header {
   readonly userName = computed(() => this.authorization.state().name);
   readonly shortName = computed(() => this.userName().split('@')[0]);
   readonly stacked = signal(false);
+  readonly menuOpen = signal(false);
+  private readonly menuToggle = viewChild.required<ElementRef<HTMLButtonElement>>('menuToggle');
   private readonly header = viewChild.required<ElementRef<HTMLElement>>('header');
   private readonly brand = viewChild.required<ElementRef<HTMLElement>>('brand');
   private readonly nav = viewChild.required<ElementRef<HTMLElement>>('nav');
@@ -72,6 +75,17 @@ export class Header {
           : item.offsetWidth),
       gaps,
     );
+  }
+
+  toggleMenu(): void {
+    this.menuOpen.update((open) => !open);
+  }
+
+  closeMenu(): void {
+    if (!this.menuOpen()) return;
+    this.menuOpen.set(false);
+    const toggle = this.menuToggle().nativeElement;
+    if (toggle.getClientRects().length) toggle.focus();
   }
 
   logout(): void {

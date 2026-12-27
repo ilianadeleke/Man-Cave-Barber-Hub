@@ -31,9 +31,13 @@ const cases = [
 ] as const;
 
 for (const c of cases) {
-  test(`${c.role} can open own dashboard and sees only its role links`, async ({ page }) => {
+  test(`${c.role} can open own dashboard and sees only its role links`, async ({
+    page,
+    isMobile,
+  }) => {
     await page.goto(`${c.own}?testRole=${c.role}`);
     await expect(page.getByRole('heading', { name: c.title, exact: true })).toBeVisible();
+    if (isMobile) await page.locator('app-header .menu-toggle').click();
     await expect(page.locator(`app-header a[href="${c.own}"]`)).toBeVisible();
     for (const other of cases.filter((x) => x.role !== c.role)) {
       await expect(page.locator(`app-header a[href="${other.own}"]`)).toHaveCount(0);

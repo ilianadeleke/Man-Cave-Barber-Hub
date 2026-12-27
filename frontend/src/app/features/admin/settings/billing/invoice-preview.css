@@ -85,3 +85,17 @@ td {
   margin-top: var(--space-12);
   font-style: italic;
 }
+
+@media (max-width: 48rem) {
+  .invoice {
+    padding: var(--space-16);
+  }
+
+  .invoice-head {
+    flex-wrap: wrap;
+  }
+
+  .meta {
+    text-align: left;
+  }
+}

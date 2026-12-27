@@ -1,11 +1,30 @@
 <header #header class="header" [class.stacked]="stacked()">
-  <a #brand class="brand" routerLink="/">MAN CAVE BARBER HUB</a>
+  <a #brand class="brand" routerLink="/" (click)="closeMenu()">MAN CAVE BARBER HUB</a>
 
-  <nav #nav class="nav" aria-label="Main">
+  <button
+    #menuToggle
+    type="button"
+    class="menu-toggle btn"
+    aria-controls="main-navigation"
+    [attr.aria-expanded]="menuOpen()"
+    (click)="toggleMenu()"
+  >
+    <span aria-hidden="true">☰</span>
+    {{ 'header.menu' | translate }}
+  </button>
+
+  <nav
+    #nav
+    id="main-navigation"
+    class="nav"
+    [class.menu-open]="menuOpen()"
+    [attr.aria-label]="'header.mainNavigation' | translate"
+  >
     @for (link of navLinks(); track link.path) {
       <a
         class="nav-link"
         [routerLink]="link.path"
+        (click)="closeMenu()"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
         >{{ link.label | translate }}</a
@@ -26,11 +45,17 @@
         {{ 'header.logout' | translate }}
       </button>
     } @else {
-      <a class="signup-link" routerLink="/signup">{{ 'nav.signup' | translate }}</a>
-      <a class="btn btn-secondary" routerLink="/login">{{ 'nav.login' | translate }}</a>
+      <a class="signup-link" routerLink="/signup" (click)="closeMenu()">{{
+        'nav.signup' | translate
+      }}</a>
+      <a class="btn btn-secondary" routerLink="/login" (click)="closeMenu()">{{
+        'nav.login' | translate
+      }}</a>
     }
     @if (authorization.allows('/customer/book')) {
-      <a class="btn btn-primary" routerLink="/customer/book">{{ 'header.bookNow' | translate }}</a>
+      <a class="btn btn-primary" routerLink="/customer/book" (click)="closeMenu()">{{
+        'header.bookNow' | translate
+      }}</a>
     }
   </div>
 </header>

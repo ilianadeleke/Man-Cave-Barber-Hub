@@ -87,6 +87,7 @@ Keep this list sorted by folder, one line per doc.
 - [Error handling (SEC-02)](cross-cutting/error-handling.md): error body, request IDs, toasts and error pages, the 4 rules.
 - [Form validation and input cleaning (SEC-01)](cross-cutting/form-validation.md): `<app-form-input>`, shared validators, server-side rules, XSS and SQL injection.
 - [Keyboard-only access (A11Y-01)](cross-cutting/keyboard-access.md): skip link, `appDialogFocus` for overlays, keeping focus when part of the page changes, how to test.
+- [Mobile layout and navigation (A11Y-04)](cross-cutting/mobile-layout.md): mobile menu, responsive layouts, touch targets, tables and phone keyboards.
 
 **Features**
 - [Services page (CUST-01)](features/services-page.md): public services page, catalog API, badges and prices.

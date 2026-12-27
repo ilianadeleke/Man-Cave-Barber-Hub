@@ -29,6 +29,7 @@
   --space-48: 48px;
 
   /* ---------- Layout ---------- */
+  --touch-target: 44px;
   --layout-max-width: 1280px;
   --content-max-width: 1120px; /* centred page column */
   --card-min-width: 240px; /* smallest card width in an auto-fill grid */
@@ -230,4 +231,42 @@ body {
 }
 .switch:checked::before {
   transform: translateX(1rem);
+}
+
+/* Preserve native controls and enlarge their hit areas on narrow screens. */
+@media (max-width: 48rem) {
+
+  /* Paint across fractional device pixels without extending the scrollable layout. */
+  app-header header,
+  app-footer footer,
+  app-home-page .section.dark {
+    box-shadow:
+      1px 0 var(--bg-header),
+      -1px 0 var(--bg-header);
+  }
+  body {
+    overflow-wrap: anywhere;
+  }
+
+  :where(
+    button,
+    a,
+    select,
+    textarea,
+    summary,
+    .btn,
+    label:has(input[type='checkbox'], input[type='radio']),
+    input:not([type='checkbox'], [type='radio'], [type='hidden'], .visually-hidden)
+  ) {
+    min-height: var(--touch-target);
+  }
+
+  :where(a) {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  :where(button, select, input, textarea) {
+    max-width: 100%;
+  }
 }
