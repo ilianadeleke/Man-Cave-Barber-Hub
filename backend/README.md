@@ -216,6 +216,8 @@ replace `NoAppointmentConflictChecker` when CUST-04 lands.
 | Endpoint | Who | What it does |
 |---|---|---|
 | `GET /api/v1/invoices/appointments/{appointmentId}` | `CUSTOMER` | the invoice number, the address it was emailed to and the email status (`PENDING`, `SENT` or `FAILED`); 404 for anyone else's |
+| `GET /api/v1/invoices?search=&date=` | `ADMIN` | the 50 newest invoices that match a customer name or invoice number and an appointment date (`yyyy-mm-dd`); both filters are optional |
+| `POST /api/v1/invoices/{invoiceId}/resend` | `ADMIN` | emails the invoice again to `{email}`. 200 with the updated invoice, 409 while the first email is still being sent, 502 if the email couldn't be sent |
 | `POST /internal/invoices` | appointments-service only (shared key, not routed by the gateway) | creates the invoice of a booked appointment and emails it |
 
 Setup and rules: [`docs/features/confirmation-invoice.md`](../docs/features/confirmation-invoice.md).

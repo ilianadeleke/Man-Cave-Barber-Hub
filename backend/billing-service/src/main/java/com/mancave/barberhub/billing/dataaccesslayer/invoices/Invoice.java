@@ -80,6 +80,11 @@ public class Invoice {
         emailSentAt = sentAt;
     }
 
+    public void markEmailResent(String recipient, Instant sentAt) {
+        customerEmail = recipient;
+        markEmailSent(sentAt);
+    }
+
     public void markEmailFailed() {
         emailStatus = EmailStatus.FAILED;
     }

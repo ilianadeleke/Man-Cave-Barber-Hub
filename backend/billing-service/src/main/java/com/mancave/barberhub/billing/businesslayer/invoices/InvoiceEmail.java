@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -31,12 +32,21 @@ public class InvoiceEmail {
     }
 
     public EmailMessage compose(Invoice invoice, byte[] pdf) {
+        return compose(invoice, invoice.getCustomerEmail(), "invoice-" + invoice.getInvoiceId(), pdf);
+    }
+
+    public EmailMessage composeResend(Invoice invoice, String recipient, byte[] pdf) {
+        return compose(invoice, recipient,
+                "invoice-" + invoice.getInvoiceId() + "-resend-" + UUID.randomUUID(), pdf);
+    }
+
+    private EmailMessage compose(Invoice invoice, String recipient, String idempotencyKey, byte[] pdf) {
         Map<String, String> values = values(invoice);
         return new EmailMessage(
-                "invoice-" + invoice.getInvoiceId(),
+                idempotencyKey,
                 invoice.getShopName(),
                 invoice.getShopEmail(),
-                invoice.getCustomerEmail(),
+                recipient,
                 text.get(invoice, "email.subject", invoice.getInvoiceNumber()),
                 fill(htmlTemplate, values, true),
                 fill(textTemplate, values, false),

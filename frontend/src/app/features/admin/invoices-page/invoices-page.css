@@ -1,0 +1,66 @@
+.page-inner {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-16);
+  margin-bottom: var(--space-24);
+}
+
+.search {
+  flex: 1 1 16rem;
+  max-width: 24rem;
+}
+
+.filter-actions {
+  display: flex;
+  gap: var(--space-12);
+}
+
+.table tbody th {
+  background: none;
+  font-size: var(--font-size-small);
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+
+.table tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+.line {
+  margin: 0;
+}
+
+.detail,
+.more {
+  font-size: var(--font-size-small);
+  color: var(--text-secondary);
+}
+
+.badge-failed {
+  background: color-mix(in srgb, var(--status-error) 10%, var(--bg-surface));
+  color: color-mix(in srgb, var(--status-error) 85%, var(--text-primary));
+}
+
+.result {
+  max-width: 16rem;
+  margin: var(--space-8) 0 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--status-success);
+}
+
+.result-failed {
+  color: var(--status-error);
+}
+
+.action[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
