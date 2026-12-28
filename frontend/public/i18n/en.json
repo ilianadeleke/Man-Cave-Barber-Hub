@@ -43,6 +43,8 @@
     "skipToContent": "Skip to content"
   },
   "header": {
+    "menu": "Menu",
+    "mainNavigation": "Main navigation",
     "bookNow": "Book now",
     "logout": "Log out",
     "greeting": "Hi, {{name}}"

@@ -72,15 +72,20 @@ a.active {
 
 @media (max-width: 760px) {
   .admin {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .nav {
     position: static;
+    padding: var(--space-16);
     min-height: 0;
   }
 
   .settings-link {
     margin-top: var(--space-16);
+  }
+
+  .admin-content {
+    padding: var(--space-16);
   }
 }

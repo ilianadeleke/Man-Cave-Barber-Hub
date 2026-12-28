@@ -21,7 +21,13 @@ describe('Header', () => {
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('en', {
       nav: { login: 'Log in' },
-      header: { bookNow: 'Book now', logout: 'Log out', greeting: 'Hi, {{name}}' },
+      header: {
+        menu: 'Menu',
+        mainNavigation: 'Main navigation',
+        bookNow: 'Book now',
+        logout: 'Log out',
+        greeting: 'Hi, {{name}}',
+      },
     });
     translate.use('en');
     fixture = TestBed.createComponent(Header);
@@ -70,5 +76,41 @@ describe('Header', () => {
     expect(links).not.toContain('/barber');
     expect(links).not.toContain('/customer');
     expect(fixture.nativeElement.textContent).toContain('Log out');
+  });
+
+  it('opens and closes the mobile menu with the correct expanded state', async () => {
+    await setup(null);
+    const toggle = fixture.nativeElement.querySelector('.menu-toggle') as HTMLButtonElement;
+    const nav = fixture.nativeElement.querySelector('#main-navigation') as HTMLElement;
+    const actions = fixture.nativeElement.querySelector('#header-account-actions') as HTMLElement;
+    expect(toggle.getAttribute('aria-controls')).toBe(`${nav.id} ${actions.id}`);
+    expect(toggle.getAttribute('aria-label')).toBe('Menu');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(nav.classList.contains('menu-open')).toBe(true);
+    expect(actions.classList.contains('menu-open')).toBe(true);
+    expect(toggle.textContent).toContain('✕');
+    nav.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(nav.classList.contains('menu-open')).toBe(false);
+    expect(actions.classList.contains('menu-open')).toBe(false);
+    expect(toggle.textContent).toContain('☰');
+  });
+
+  it('closes the mobile menu when clicking outside the header', async () => {
+    await setup(null);
+    const toggle = fixture.nativeElement.querySelector('.menu-toggle') as HTMLButtonElement;
+    toggle.click();
+    fixture.detectChanges();
+    fixture.nativeElement
+      .querySelector('.actions')
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(fixture.componentInstance.menuOpen()).toBe(true);
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 });

@@ -200,6 +200,8 @@
 .dialog {
   width: 100%;
   max-width: 26.5rem;
+  max-height: calc(100dvh - var(--space-32));
+  overflow-y: auto;
   padding: var(--space-24);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
@@ -250,6 +252,18 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-8);
     padding: var(--space-8) 0;
+  }
+
+  .hours,
+  .break-chip,
+  .time-off-item,
+  .dialog-actions {
+    flex-wrap: wrap;
+  }
+
+  .toast-region {
+    left: var(--space-16);
+    right: var(--space-16);
   }
 
   .day-off {

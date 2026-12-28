@@ -5,3 +5,10 @@
 .tagline {
   margin: var(--space-24) 0 var(--space-32);
 }
+
+@media (max-width: 48rem) {
+  .hero .title {
+    font-size: clamp(2rem, 12vw, var(--font-size-display));
+    line-height: 1;
+  }
+}

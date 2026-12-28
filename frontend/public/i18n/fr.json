@@ -43,6 +43,8 @@
     "skipToContent": "Aller au contenu"
   },
   "header": {
+    "menu": "Menu",
+    "mainNavigation": "Navigation principale",
     "bookNow": "Réserver",
     "logout": "Déconnexion",
     "greeting": "Bonjour, {{name}}"

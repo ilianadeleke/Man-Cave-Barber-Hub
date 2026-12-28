@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test';
 
 for (const language of ['en', 'fr'] as const) {
-  test(`signed-in profile completion fits the viewport (${language})`, async ({ page, isMobile }) => {
+  test(`signed-in profile completion fits the viewport (${language})`, async ({
+    page,
+    isMobile,
+  }) => {
     await page.addInitScript((lang) => localStorage.setItem('mcbh.language', lang), language);
     await page.goto('/signup/complete?testRole=CUSTOMER&testProfile=missing');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -11,6 +14,7 @@ for (const language of ['en', 'fr'] as const) {
     await expect(page.locator('#profile-email')).toHaveValue(
       'long.customer.email.for.responsive.testing@example.com',
     );
+    if (isMobile) await page.locator('header .menu-toggle').click();
     await expect(page.locator('header .greeting')).toContainText('long.customer.email');
     await expect(page.locator('header .actions a[href="/customer/book"]')).toBeVisible();
     await expect(page.locator('header .actions button').last()).toBeVisible();
