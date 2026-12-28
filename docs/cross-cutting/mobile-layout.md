@@ -5,9 +5,9 @@ MCBH-68 establishes the base mobile layout for every feature. Booking-specific i
 ## Rules
 
 - Pages fit widths from 360 to 430 CSS px without horizontal scrolling on the document. Use flexible grids (`minmax(0, 1fr)`), wrapping flex rows and the shared spacing tokens. Do not hide document overflow to mask a layout problem.
-- The shared header collapses the primary navigation at 48rem. The native Menu button exposes `aria-expanded` and `aria-controls`; closed links are not keyboard stops. Escape closes the menu and restores focus. Role-based navigation, language switching and account actions remain available.
+- The shared header collapses the primary navigation and account actions at 48rem. The icon-only Menu button, brand and language switch stay in one row. The native Menu button has a translated accessible name and exposes `aria-expanded` and `aria-controls`; closed links and actions are not keyboard stops. Escape closes the menu and restores focus. Tapping outside or navigating also closes it. Role-based links and account actions are preserved.
 - Use `--touch-target` (44px) and shared buttons/form fields. On narrow screens, buttons, links, text inputs, selects, summaries and radio/checkbox labels have a minimum target height. The checkbox/radio graphic can remain smaller when its surrounding label is the target.
-- Wide admin tables use the shared `.table-scroll` container; only the table scrolls horizontally. A stacked card layout is also acceptable. Keep table headings and row actions available.
+- Wide admin tables use the shared `.table-scroll` container; only the table scrolls horizontally. A stacked card layout is also acceptable. Keep table headings and row actions available. Use `overflow-wrap: break-word` instead of reducing headings to mid-word fragments to fit.
 - Use `app-form-input` with `type="email"`, `type="tel"` or `type="number"`. Use `inputmode="numeric"` for whole numbers and `inputmode="decimal"` for fractional amounts. Do not change validation or stored values just to select a keyboard.
 - Keep all new labels in EN and FR. Preserve [keyboard access](keyboard-access.md), focus rings and native dialog behavior.
 

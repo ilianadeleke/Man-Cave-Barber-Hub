@@ -60,8 +60,9 @@ for (const c of cases) {
   });
 }
 
-test('Guest can open public home and cannot see privileged links', async ({ page }) => {
+test('Guest can open public home and cannot see privileged links', async ({ page, isMobile }) => {
   await page.goto('/');
+  if (isMobile) await page.locator('app-header .menu-toggle').click();
   await expect(page.locator('app-header a[href="/login"]')).toBeVisible();
   for (const path of ['/admin', '/customer', '/barber', '/customer/book']) {
     await expect(page.locator(`app-header a[href="${path}"]`)).toHaveCount(0);

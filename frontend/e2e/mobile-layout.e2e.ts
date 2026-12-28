@@ -213,7 +213,11 @@ for (const lang of ['en', 'fr']) {
       await expect(menu).toHaveAccessibleName('Menu');
       await expect(menu).toHaveAttribute('aria-expanded', 'false');
       await expect(nav).not.toBeVisible();
+      const actions = page.locator('#header-account-actions');
+      await expect(actions).not.toBeVisible();
       await menu.click();
+      await expect(actions).toBeVisible();
+      await expect(menu).toHaveText('✕');
       await expect(nav).toBeVisible();
       await expect(menu).toHaveAttribute('aria-expanded', 'true');
       await expect(nav.locator('a[href="/admin"]')).toBeVisible();
@@ -223,6 +227,11 @@ for (const lang of ['en', 'fr']) {
       await page.keyboard.press('Escape');
       await expect(menu).toBeFocused();
       await expect(nav).not.toBeVisible();
+      await expect(actions).not.toBeVisible();
+      await expect(menu).toHaveText('☰');
+      await menu.click();
+      await page.locator('main h1').click();
+      await expect(nav).not.toBeVisible();
       await menu.click();
       await menu.click();
       await expect(nav).not.toBeVisible();
@@ -230,6 +239,57 @@ for (const lang of ['en', 'fr']) {
       await nav.locator('a[href="/services"]').click();
       await expect(page).toHaveURL(/\/services$/);
       await expect(menu).toHaveAttribute('aria-expanded', 'false');
+      await menu.click();
+      await page.goBack();
+      await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    test('keeps a compact header and reveals guest and customer actions only when open', async ({
+      page,
+    }) => {
+      const header = page.locator('app-header');
+      const menu = header.locator('.menu-toggle');
+      const language = header.locator('app-language-switcher button');
+      const actions = header.locator('#header-account-actions');
+
+      for (const role of ['', 'CUSTOMER', 'BARBER', 'ADMIN']) {
+        await page.goto('/?testRole=' + role);
+        await expect(language).toBeVisible();
+        await expect(actions).not.toBeVisible();
+        for (const width of [360, 390, 430]) {
+          await page.setViewportSize({ width, height: 844 });
+          await expect
+            .poll(() =>
+              header.evaluate((el) => {
+                const controls = [
+                  ...el.querySelectorAll('.menu-toggle, .brand, app-language-switcher button'),
+                ];
+                const centers = controls.map((control) => {
+                  const rect = control.getBoundingClientRect();
+                  return rect.top + rect.height / 2;
+                });
+                return Math.max(...centers) - Math.min(...centers);
+              }),
+            )
+            .toBeLessThan(1);
+        }
+        await menu.click();
+        await expect(language).toBeVisible();
+        await expect(actions).toBeVisible();
+        if (role) {
+          await expect(actions.locator('button')).toHaveText(
+            lang === 'en' ? 'Log out' : 'Déconnexion',
+          );
+          await expect(actions.locator('a[href="/customer/book"]')).toHaveCount(
+            role === 'CUSTOMER' ? 1 : 0,
+          );
+          await expect(actions.locator('a[href="/login"]')).toHaveCount(0);
+        } else {
+          await expect(actions.locator('a[href="/login"]')).toBeVisible();
+          await expect(actions.locator('a[href="/signup"]')).toBeVisible();
+        }
+        await fits(page, role + ' open menu');
+      }
     });
 
     test('admin pages, table scrollers and dialogs fit', async ({ page }) => {
@@ -243,6 +303,7 @@ for (const lang of ['en', 'fr']) {
         await expect(table.locator('tbody tr').first()).toBeVisible();
         await fits(page, path);
         await page.setViewportSize({ width: 360, height: 844 });
+        await expect(table.locator('th').first()).toHaveCSS('overflow-wrap', 'break-word');
         expect(
           await table.evaluate((el) => {
             el.scrollLeft = el.scrollWidth;
