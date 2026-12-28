@@ -26,7 +26,13 @@ type ConfirmationState =
   | { status: 'failed' }
   | { status: 'loaded'; appointment: Appointment };
 
-type InvoiceNotice = { status: 'sent'; invoice: InvoiceDelivery } | { status: 'notSent' };
+type InvoiceNotice =
+  { status: 'sending' | 'sent'; invoice: InvoiceDelivery } | { status: 'notSent' };
+
+function invoiceNotice(invoice: InvoiceDelivery): InvoiceNotice {
+  if (invoice.emailStatus === 'FAILED') return { status: 'notSent' };
+  return { status: invoice.emailStatus === 'SENT' ? 'sent' : 'sending', invoice };
+}
 
 // CUST-04a: shown after Confirm. It reads the appointment again, so a refresh or a shared link works.
 @Component({
@@ -90,10 +96,8 @@ export class BookingConfirmation {
     toObservable(this.state).pipe(
       switchMap((state) =>
         state.status === 'loaded'
-          ? this.invoicesApi.forAppointment(state.appointment.appointmentId).pipe(
-              map((invoice): InvoiceNotice =>
-                invoice.emailSent ? { status: 'sent', invoice } : { status: 'notSent' },
-              ),
+          ? this.invoicesApi.watch(state.appointment.appointmentId).pipe(
+              map(invoiceNotice),
               catchError((error: unknown) =>
                 of<InvoiceNotice | null>(
                   error instanceof HttpErrorResponse && error.status === 404

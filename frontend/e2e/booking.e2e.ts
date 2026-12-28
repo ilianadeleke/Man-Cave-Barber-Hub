@@ -124,7 +124,7 @@ async function mockBookingApis(page: Page, failFirstConfirm = false): Promise<Ca
   );
   await page.route('**/api/v1/invoices/appointments/*', (route) =>
     route.fulfill({
-      json: { invoiceNumber: 'INV-1049', email: 'alex@example.com', emailSent: true },
+      json: { invoiceNumber: 'INV-1049', email: 'alex@example.com', emailStatus: 'SENT' },
     }),
   );
   await page.route('**/api/v1/barbers/active*', (route) => route.fulfill({ json: [sam, lea] }));
@@ -343,7 +343,7 @@ test('when the invoice can’t be emailed, the booking is still confirmed and th
   await mockBookingApis(page);
   await page.route('**/api/v1/invoices/appointments/*', (route) =>
     route.fulfill({
-      json: { invoiceNumber: 'INV-1049', email: 'alex@example.com', emailSent: false },
+      json: { invoiceNumber: 'INV-1049', email: 'alex@example.com', emailStatus: 'FAILED' },
     }),
   );
   await page.goto('/customer/book?serviceId=haircut&barberId=barber-sam&testRole=CUSTOMER');
@@ -355,6 +355,22 @@ test('when the invoice can’t be emailed, the booking is still confirmed and th
   await expect(notice).toContainText("We couldn't email your confirmation invoice.");
   await expect(notice).toContainText('Your booking is still confirmed.');
   await expect(notice).not.toContainText('INV-1049');
+});
+
+test('the invoice message changes from sending to sent without a refresh', async ({ page }) => {
+  await mockBookingApis(page);
+  let emailStatus = 'PENDING';
+  await page.route('**/api/v1/invoices/appointments/*', (route) =>
+    route.fulfill({ json: { invoiceNumber: 'INV-1049', email: 'alex@example.com', emailStatus } }),
+  );
+  await page.goto('/customer/book?serviceId=haircut&barberId=barber-sam&testRole=CUSTOMER');
+  await time(page, /^11:00\sa\.m\.$/).check();
+  await page.getByRole('button', { name: 'Confirm booking' }).click();
+
+  const notice = page.getByRole('status');
+  await expect(notice).toContainText('Sending confirmation invoice INV-1049 to alex@example.com');
+  emailStatus = 'SENT';
+  await expect(notice).toContainText('Confirmation invoice INV-1049 sent to alex@example.com');
 });
 
 test('the booking and confirmation pages are in French', async ({ page }) => {

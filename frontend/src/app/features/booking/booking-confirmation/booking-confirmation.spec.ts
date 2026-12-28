@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
-import { Observable, of, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 import { AccountService } from '../../../core/auth/account.service';
 import {
   InvoiceDelivery,
@@ -34,7 +34,7 @@ const appointment: Appointment = {
 const delivery: InvoiceDelivery = {
   invoiceNumber: 'INV-1049',
   email: 'alex@example.com',
-  emailSent: true,
+  emailStatus: 'SENT',
 };
 
 interface Setup {
@@ -85,7 +85,7 @@ describe('BookingConfirmation', () => {
         },
         {
           provide: InvoiceDeliveryService,
-          useValue: { forAppointment: setup.invoice ?? (() => of(delivery)) },
+          useValue: { watch: setup.invoice ?? (() => of(delivery)) },
         },
         {
           provide: TaxRatesService,
@@ -105,7 +105,11 @@ describe('BookingConfirmation', () => {
         priceBeforeTax: '{{price}} before tax',
         payment: 'Total {{total}} with tax',
         paymentBeforeTax: 'Total {{total}} before tax',
-        invoice: { sent: 'Invoice {{number}} sent to {{email}}', notSent: 'Not emailed' },
+        invoice: {
+          sending: 'Sending {{number}} to {{email}}',
+          sent: 'Invoice {{number}} sent to {{email}}',
+          notSent: 'Not emailed',
+        },
       },
     });
     translate.use('en');
@@ -136,8 +140,20 @@ describe('BookingConfirmation', () => {
     );
   });
 
+  it('says the invoice is being sent, then that it was sent', async () => {
+    const invoice = new BehaviorSubject<InvoiceDelivery>({ ...delivery, emailStatus: 'PENDING' });
+    const el = await open({ invoice: () => invoice });
+    const notice = el.querySelector('[role="status"]');
+    expect(notice?.textContent).toContain('Sending INV-1049 to alex@example.com');
+
+    invoice.next(delivery);
+    await harness.fixture.whenStable();
+
+    expect(notice?.textContent).toContain('Invoice INV-1049 sent to alex@example.com');
+  });
+
   it.each([
-    ['the email failed', () => of({ ...delivery, emailSent: false })],
+    ['the email failed', () => of<InvoiceDelivery>({ ...delivery, emailStatus: 'FAILED' })],
     ['there is no invoice', () => throwError(() => new HttpErrorResponse({ status: 404 }))],
   ])('says the invoice was not emailed when %s', async (_reason, invoice) => {
     const el = await open({ invoice });

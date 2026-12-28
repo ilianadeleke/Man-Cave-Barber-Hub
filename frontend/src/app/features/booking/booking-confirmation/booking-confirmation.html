@@ -117,11 +117,11 @@
       <div role="status">
         @if (invoiceNotice(); as notice) {
           <p class="notice" [class.not-sent]="notice.status === 'notSent'">
-            <span aria-hidden="true">{{ notice.status === 'sent' ? '✉' : '!' }}</span>
+            <span aria-hidden="true">{{ notice.status === 'notSent' ? '!' : '✉' }}</span>
             <strong>
-              @if (notice.status === 'sent') {
+              @if (notice.status !== 'notSent') {
                 {{
-                  'bookingConfirmation.invoice.sent'
+                  'bookingConfirmation.invoice.' + notice.status
                     | translate
                       : { number: notice.invoice.invoiceNumber, email: notice.invoice.email }
                 }}

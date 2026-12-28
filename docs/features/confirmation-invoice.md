@@ -10,12 +10,13 @@ This doc covers how the invoice is created and emailed, and how to try it locall
 
 1. appointments-service saves the appointment, then calls `POST /internal/invoices` on billing-service with the shared key. The email comes from the customer's token and the name from customers-service.
 2. billing-service saves the invoice with the next number (`INV-1000`, `INV-1001`…) and a **copy** of the shop's information, tax rates and prices. Later changes in the settings don't change it.
-3. After the save, it builds the PDF and sends it through Resend. The invoice is then marked `SENT` or `FAILED`.
-4. The confirmation page asks `GET /api/v1/invoices/appointments/{appointmentId}` and tells the customer where the invoice was sent, or that it couldn't be sent.
+3. It answers right away with the invoice `PENDING`, so the customer doesn't wait for Resend. In the background (`@Async`), it builds the PDF, sends it through Resend and marks the invoice `SENT` or `FAILED`.
+4. The confirmation page asks `GET /api/v1/invoices/appointments/{appointmentId}` and tells the customer that the invoice is being sent. It asks again every 2 seconds until the invoice was sent or couldn't be sent.
 
 Rules:
 
 - A booking never fails because of the invoice. If billing-service is down or the email is refused, the appointment stays booked.
+- An invoice still `PENDING` after a minute is shown as not sent (the service stopped before it finished). When billing-service stops normally, it first waits up to 20 seconds for emails in progress.
 - One invoice per appointment. Asking twice returns the first one and sends nothing.
 - The invoice itself is not shown in the app. The page only gets the number, the email address and whether it was sent.
 - The email and the PDF are in the language the customer was using (English or French).

@@ -934,6 +934,7 @@
     "payment": "Estimated total {{total}} (tax included) · Payment is made in the shop on the day of your visit.",
     "paymentBeforeTax": "Estimated total {{total}} (before tax) · Payment is made in the shop on the day of your visit.",
     "invoice": {
+      "sending": "Sending confirmation invoice {{number}} to {{email}}…",
       "sent": "Confirmation invoice {{number}} sent to {{email}}",
       "notSent": "We couldn't email your confirmation invoice.",
       "notSentHelp": "Your booking is still confirmed. Ask the shop to send the invoice again."

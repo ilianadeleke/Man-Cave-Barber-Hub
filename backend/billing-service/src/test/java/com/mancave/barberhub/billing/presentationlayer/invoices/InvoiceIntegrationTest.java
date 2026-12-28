@@ -6,6 +6,7 @@ import com.mancave.barberhub.billing.dataaccesslayer.invoices.EmailStatus;
 import com.mancave.barberhub.billing.dataaccesslayer.invoices.Invoice;
 import com.mancave.barberhub.billing.dataaccesslayer.invoices.InvoiceRepository;
 import com.mancave.barberhub.billing.domainclientlayer.ResendClient;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -18,10 +19,15 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -43,7 +49,17 @@ class InvoiceIntegrationTest {
 
     @AfterEach
     void cleanUp() {
+        await(() -> invoices.findAll().stream().noneMatch(i -> i.getEmailStatus() == EmailStatus.PENDING));
         invoices.deleteAll();
+    }
+
+    private Invoice finished(UUID appointmentId) {
+        await(() -> invoices.findByAppointmentId(appointmentId).orElseThrow().getEmailStatus() != EmailStatus.PENDING);
+        return invoices.findByAppointmentId(appointmentId).orElseThrow();
+    }
+
+    private static void await(Callable<Boolean> condition) {
+        Awaitility.await().atMost(Duration.ofSeconds(10)).pollInterval(Duration.ofMillis(20)).until(condition);
     }
 
     private static String body(UUID appointmentId, String email) {
@@ -65,9 +81,9 @@ class InvoiceIntegrationTest {
         UUID appointment = UUID.randomUUID();
 
         create(appointment, "alex@example.com", "fr").andExpect(status().isCreated())
-                .andExpect(jsonPath("$.emailSent").value(true));
+                .andExpect(jsonPath("$.emailStatus").value("PENDING"));
 
-        Invoice invoice = invoices.findByAppointmentId(appointment).orElseThrow();
+        Invoice invoice = finished(appointment);
         assertThat(invoice.getInvoiceNumber()).matches("INV-\\d{4,}");
         assertThat(invoice.getTotal()).isEqualByComparingTo("34.49");
         assertThat(invoice.getLanguage()).isEqualTo("fr");
@@ -79,6 +95,23 @@ class InvoiceIntegrationTest {
         assertThat(message.getValue().to()).isEqualTo("alex@example.com");
         assertThat(message.getValue().subject()).startsWith("Rendez-vous confirmé");
         assertThat(new String(message.getValue().attachment(), 0, 5, StandardCharsets.US_ASCII)).isEqualTo("%PDF-");
+    }
+
+    @Test
+    void create_answersBeforeTheEmailIsSent() throws Exception {
+        CountDownLatch slowResend = new CountDownLatch(1);
+        doAnswer(call -> slowResend.await(10, TimeUnit.SECONDS)).when(resend).send(any());
+        UUID appointment = UUID.randomUUID();
+
+        try {
+            create(appointment, "alex@example.com", "en").andExpect(status().isCreated());
+            mvc.perform(get(DELIVERY + appointment).header("X-User-Sub", "auth0|customer"))
+                    .andExpect(jsonPath("$.emailStatus").value("PENDING"));
+        } finally {
+            slowResend.countDown();
+        }
+
+        assertThat(finished(appointment).getEmailStatus()).isEqualTo(EmailStatus.SENT);
     }
 
     @Test
@@ -95,6 +128,7 @@ class InvoiceIntegrationTest {
         UUID appointment = UUID.randomUUID();
         create(appointment, "alex@example.com", "en");
         create(appointment, "alex@example.com", "en").andExpect(status().isCreated());
+        finished(appointment);
 
         assertThat(invoices.count()).isOne();
         verify(resend, times(1)).send(any());
@@ -105,21 +139,18 @@ class InvoiceIntegrationTest {
         doThrow(new EmailNotSentException("Resend answered 403")).when(resend).send(any());
         UUID appointment = UUID.randomUUID();
 
-        create(appointment, "alex@example.com", "en").andExpect(status().isCreated())
-                .andExpect(jsonPath("$.emailSent").value(false));
+        create(appointment, "alex@example.com", "en").andExpect(status().isCreated());
 
-        assertThat(invoices.findByAppointmentId(appointment).orElseThrow().getEmailStatus())
-                .isEqualTo(EmailStatus.FAILED);
+        assertThat(finished(appointment).getEmailStatus()).isEqualTo(EmailStatus.FAILED);
     }
 
     @Test
     void withoutAnEmailAddress_theInvoiceIsSavedButNotSent() throws Exception {
         UUID appointment = UUID.randomUUID();
 
-        create(appointment, null, "en").andExpect(status().isCreated())
-                .andExpect(jsonPath("$.emailSent").value(false));
+        create(appointment, null, "en").andExpect(status().isCreated());
 
-        assertThat(invoices.findByAppointmentId(appointment)).isPresent();
+        assertThat(finished(appointment).getEmailStatus()).isEqualTo(EmailStatus.FAILED);
         verify(resend, never()).send(any());
     }
 
@@ -138,13 +169,14 @@ class InvoiceIntegrationTest {
     void theCustomerSeesWhereTheirInvoiceWasSent_andNothingElse() throws Exception {
         UUID appointment = UUID.randomUUID();
         create(appointment, "alex@example.com", "en");
+        finished(appointment);
 
         mvc.perform(get(DELIVERY + appointment).header("X-User-Sub", "auth0|customer"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(3))
                 .andExpect(jsonPath("$.invoiceNumber").isNotEmpty())
                 .andExpect(jsonPath("$.email").value("alex@example.com"))
-                .andExpect(jsonPath("$.emailSent").value(true));
+                .andExpect(jsonPath("$.emailStatus").value("SENT"));
     }
 
     @Test

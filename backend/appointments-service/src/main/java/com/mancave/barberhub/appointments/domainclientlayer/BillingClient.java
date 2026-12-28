@@ -26,7 +26,7 @@ public class BillingClient {
         this.key = key;
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(2000);
-        factory.setReadTimeout(15000);
+        factory.setReadTimeout(5000);
         this.client = RestClient.builder().requestFactory(factory).build();
     }
 
