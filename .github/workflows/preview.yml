@@ -13,7 +13,6 @@ env:
   HOST: pr-${{ github.event.pull_request.number }}.${{ vars.PREVIEW_DOMAIN }}
   COMPOSE_FILES: -f docker-compose.yml -f docker-compose.seed.yml -f docker-compose.preview.yml
   SITES_DIR: /opt/previews/caddy/sites
-  # Each copy uses about 2 GB, and the 11 GB VM also runs the demo and production.
   MAX_PREVIEWS: 2
 
 jobs:

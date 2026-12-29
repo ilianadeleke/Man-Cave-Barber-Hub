@@ -1,8 +1,4 @@
-# Production. Used ONLY by .github/workflows/production.yml, on top of docker-compose.yml.
-# - The database is Supabase: no local Postgres container and no demo data.
-# - Nothing is published on the VM: visitors reach the frontend through Caddy (HTTPS), and only the
-#   frontend's Nginx reaches the API gateway.
-# - A value written ${NAME:?...} comes from the GitHub environment "production". The deploy stops if it's missing.
+# Production: uses Supabase, no demo data
 x-java-service: &java-service
   ports: !reset []
   depends_on: !reset null
@@ -13,7 +9,7 @@ x-service-env: &service-env
   DB_URL: ${DB_URL:?DB_URL is missing}
   DB_USER: ${DB_USER:?DB_USER is missing}
   DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is missing}
-  # Supabase's session pooler accepts 15 connections by default: 7 services x 2, plus 1 for the backup.
+  # Supabase allows 15 connections
   SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE: 2
   JAVA_TOOL_OPTIONS: -XX:+UseSerialGC -XX:TieredStopAtLevel=1
 
@@ -40,7 +36,6 @@ services:
       SUPABASE_URL: ${SUPABASE_URL:?SUPABASE_URL is missing}
       SUPABASE_STORAGE_SECRET_KEY: ${SUPABASE_STORAGE_SECRET_KEY:?SUPABASE_STORAGE_SECRET_KEY is missing}
       SUPABASE_STORAGE_BUCKET: ${SUPABASE_STORAGE_BUCKET:?SUPABASE_STORAGE_BUCKET is missing}
-      # Folder of the photos in the bucket. Don't change it once photos have been uploaded.
       SUPABASE_STORAGE_NAMESPACE: production
   catalog-service:
     <<: *java-service
@@ -62,7 +57,7 @@ services:
     <<: *java-service
     build:
       args:
-        # pg_dump refuses a server newer than itself, and Supabase runs Postgres 17.
+        # Supabase runs Postgres 17
         PG_CLIENT: postgresql17-client
     environment: *service-env
 
@@ -80,7 +75,6 @@ services:
   frontend:
     build:
       args:
-        # Not secret: the browser receives these three values.
         AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI:?AUTH0_ISSUER_URI is missing}
         AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:?AUTH0_AUDIENCE is missing}
         AUTH0_SPA_CLIENT_ID: ${AUTH0_SPA_CLIENT_ID:?AUTH0_SPA_CLIENT_ID is missing}
@@ -88,7 +82,6 @@ services:
     mem_limit: 64m
     restart: unless-stopped
     networks: [default, previews]
-    # Nginx looks up the gateway's address once, when it starts, so it restarts with the gateway.
     depends_on: !override
       api-gateway:
         condition: service_healthy

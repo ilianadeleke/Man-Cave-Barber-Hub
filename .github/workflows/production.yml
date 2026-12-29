@@ -1,15 +1,10 @@
 name: Production
 
-# Puts main online at https://<PROD_HOST>. Runs after every merge to main, or by hand:
-# Actions > Production > Run workflow.
-# Settings come from the GitHub environment "production". See "Production" in the README.
-
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-# Never stop a deploy halfway: a newer merge waits for the current one to finish.
 concurrency:
   group: production
   cancel-in-progress: false
@@ -31,7 +26,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The values are passed in memory only: no .env file is written on the VM.
       - name: Build and start (waits until every service is healthy)
         env:
           PROD_HOST: ${{ vars.PROD_HOST }}
@@ -72,10 +66,9 @@ jobs:
           site="https://$PROD_HOST"
           echo "url=$site" >> "$GITHUB_OUTPUT"
 
-          # --resolve: the VM calls its own Caddy directly, in case it can't reach its own public address.
           status() { curl -s -o /dev/null -w '%{http_code}' --max-time 20 --resolve "$PROD_HOST:443:127.0.0.1" "$@" || true; }
 
-          # The first HTTPS certificate can take a minute.
+          # Wait for the HTTPS certificate
           for _ in $(seq 1 24); do
             [ "$(status "$site/")" = 200 ] && break
             sleep 5

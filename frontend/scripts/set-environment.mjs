@@ -1,6 +1,4 @@
-// Writes src/environments/environment.ts with the production Auth0 settings, before `ng build`.
-// Run by the Dockerfile, only when AUTH0_ISSUER_URI is passed as a build argument (docker-compose.prod.yml).
-// Local runs, PR previews and the demo keep the committed file (dev Auth0 tenant).
+// Sets the production Auth0 settings before the build
 import { writeFileSync } from 'node:fs';
 
 const { AUTH0_ISSUER_URI, AUTH0_AUDIENCE, AUTH0_SPA_CLIENT_ID } = process.env;
@@ -16,7 +14,6 @@ const environment = {
   production: true,
   apiUrl: '/api/v1',
   auth0: {
-    // The same tenant the gateway checks tokens against, without https:// and the trailing slash.
     domain: new URL(AUTH0_ISSUER_URI).host,
     clientId: AUTH0_SPA_CLIENT_ID,
     audience: AUTH0_AUDIENCE,
