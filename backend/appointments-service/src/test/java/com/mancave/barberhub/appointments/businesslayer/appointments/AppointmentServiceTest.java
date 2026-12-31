@@ -170,18 +170,33 @@ class AppointmentServiceTest {
     @Test
     void cancel_beforeTheDeadline_cancelsAndSendsTheEmails() {
         Appointment appointment = bookedAt(LocalDate.of(2099, 1, 3), LocalTime.of(10, 0));
+        Appointment cancelled = bookedAt(LocalDate.of(2099, 1, 3), LocalTime.of(10, 0));
+        cancelled.cancel(NOW);
         when(appointments.findByAppointmentIdAndCustomerSub(appointment.getAppointmentId(), "auth0|customer"))
-                .thenReturn(Optional.of(appointment));
-        when(appointments.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+                .thenReturn(Optional.of(appointment), Optional.of(cancelled));
+        when(appointments.cancelIfBooked(appointment.getAppointmentId(), "auth0|customer", NOW)).thenReturn(1);
 
         CustomerAppointmentDTO result = service.cancel("auth0|customer", appointment.getAppointmentId(),
                 "alex@example.com", Locale.FRENCH);
 
         assertThat(result.status()).isEqualTo(AppointmentStatus.CANCELLED);
         assertThat(result.cancellable()).isFalse();
-        assertThat(appointment.getCancelledAt()).isEqualTo(NOW);
-        verify(appointments).save(appointment);
-        verify(notifier).appointmentCancelled(appointment, "alex@example.com", Locale.FRENCH);
+        verify(appointments).cancelIfBooked(appointment.getAppointmentId(), "auth0|customer", NOW);
+        verify(notifier).appointmentCancelled(cancelled, "alex@example.com", Locale.FRENCH);
+    }
+
+    @Test
+    void cancel_whenAnotherRequestCancelledFirst_isAConflictAndSendsNothing() {
+        Appointment appointment = bookedAt(LocalDate.of(2099, 1, 3), LocalTime.of(10, 0));
+        when(appointments.findByAppointmentIdAndCustomerSub(appointment.getAppointmentId(), "auth0|customer"))
+                .thenReturn(Optional.of(appointment));
+        when(appointments.cancelIfBooked(appointment.getAppointmentId(), "auth0|customer", NOW)).thenReturn(0);
+
+        assertThatThrownBy(() -> service.cancel("auth0|customer", appointment.getAppointmentId(), null,
+                Locale.ENGLISH))
+                .isInstanceOf(ConflictException.class)
+                .hasMessage("error.appointments.alreadyCancelled");
+        verifyNoInteractions(notifier);
     }
 
     @Test
@@ -195,7 +210,7 @@ class AppointmentServiceTest {
                 .isInstanceOf(InvalidInputException.class)
                 .hasMessage("error.appointments.tooLateToCancel");
         assertThat(appointment.getStatus()).isEqualTo(AppointmentStatus.BOOKED);
-        verify(appointments, never()).save(any());
+        verify(appointments, never()).cancelIfBooked(any(), any(), any());
         verifyNoInteractions(notifier);
     }
 
@@ -210,6 +225,7 @@ class AppointmentServiceTest {
                 Locale.ENGLISH))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("error.appointments.alreadyCancelled");
+        verify(appointments, never()).cancelIfBooked(any(), any(), any());
         verifyNoInteractions(notifier);
     }
 

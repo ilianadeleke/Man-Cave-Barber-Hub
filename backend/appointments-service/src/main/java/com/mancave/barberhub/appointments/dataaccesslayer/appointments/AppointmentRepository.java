@@ -30,4 +30,3 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
             """)
     int cancelIfBooked(@Param("id") UUID appointmentId, @Param("sub") String customerSub, @Param("now") Instant now);
 }
-

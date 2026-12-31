@@ -1,0 +1,1 @@
+ALTER TABLE appointments ADD CONSTRAINT chk_appointments_status CHECK (status IN ('BOOKED', 'CANCELLED'));
