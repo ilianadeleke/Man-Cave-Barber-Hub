@@ -1,0 +1,22 @@
+{{greeting}}
+
+{{intro}}
+
+{{dateLabel}}: {{date}}
+{{barberLabel}}: {{barber}}
+{{serviceLabel}}: {{service}}
+{{whereLabel}}: {{where}}
+
+{{serviceName}}: {{price}}
+{{gstLabel}}: {{gst}}
+{{qstLabel}}: {{qst}}
+{{totalLabel}}: {{total}}
+
+{{payment}}
+{{attached}}
+
+{{viewBooking}}: {{bookingUrl}}
+
+{{shopName}}
+{{where}}
+{{contact}}

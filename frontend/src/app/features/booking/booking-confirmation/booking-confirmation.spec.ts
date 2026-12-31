@@ -5,8 +5,12 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
-import { Observable, of, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 import { AccountService } from '../../../core/auth/account.service';
+import {
+  InvoiceDelivery,
+  InvoiceDeliveryService,
+} from '../../../core/billing/invoice-delivery.service';
 import { TaxRatesService } from '../../../core/billing/tax-rates.service';
 import { EmployeeApiClient } from '../../employees/services/employee-api-client';
 import { SlotApiService } from '../slots/slot-api.service';
@@ -27,11 +31,18 @@ const appointment: Appointment = {
   status: 'BOOKED',
 };
 
+const delivery: InvoiceDelivery = {
+  invoiceNumber: 'INV-1049',
+  email: 'alex@example.com',
+  emailStatus: 'SENT',
+};
+
 interface Setup {
   getAppointment?: () => Observable<Appointment>;
   firstName?: string | null;
   photo?: string | null;
   rates?: boolean;
+  invoice?: () => Observable<InvoiceDelivery>;
 }
 
 describe('BookingConfirmation', () => {
@@ -73,6 +84,10 @@ describe('BookingConfirmation', () => {
           },
         },
         {
+          provide: InvoiceDeliveryService,
+          useValue: { watch: setup.invoice ?? (() => of(delivery)) },
+        },
+        {
           provide: TaxRatesService,
           useValue: {
             getTaxRates: () => of(setup.rates === false ? null : { gstRate: 5, qstRate: 9.975 }),
@@ -90,6 +105,11 @@ describe('BookingConfirmation', () => {
         priceBeforeTax: '{{price}} before tax',
         payment: 'Total {{total}} with tax',
         paymentBeforeTax: 'Total {{total}} before tax',
+        invoice: {
+          sending: 'Sending {{number}} to {{email}}',
+          sent: 'Invoice {{number}} sent to {{email}}',
+          notSent: 'Not emailed',
+        },
       },
     });
     translate.use('en');
@@ -110,6 +130,45 @@ describe('BookingConfirmation', () => {
     expect(text).toContain('$35.00 before tax');
     expect(text).toContain('Total $40.24 with tax');
     expect(el.querySelector('.initials')?.textContent).toContain('SF');
+  });
+
+  it('tells the customer their invoice was emailed', async () => {
+    const el = await open();
+
+    expect(el.querySelector('[role="status"]')?.textContent).toContain(
+      'Invoice INV-1049 sent to alex@example.com',
+    );
+  });
+
+  it('says the invoice is being sent, then that it was sent', async () => {
+    const invoice = new BehaviorSubject<InvoiceDelivery>({ ...delivery, emailStatus: 'PENDING' });
+    const el = await open({ invoice: () => invoice });
+    const notice = el.querySelector('[role="status"]');
+    expect(notice?.textContent).toContain('Sending INV-1049 to alex@example.com');
+
+    invoice.next(delivery);
+    await harness.fixture.whenStable();
+
+    expect(notice?.textContent).toContain('Invoice INV-1049 sent to alex@example.com');
+  });
+
+  it.each([
+    ['the email failed', () => of<InvoiceDelivery>({ ...delivery, emailStatus: 'FAILED' })],
+    ['there is no invoice', () => throwError(() => new HttpErrorResponse({ status: 404 }))],
+  ])('says the invoice was not emailed when %s', async (_reason, invoice) => {
+    const el = await open({ invoice });
+
+    expect(el.querySelector('[role="status"]')?.textContent).toContain('Not emailed');
+    expect(el.querySelector('h1')?.textContent).toContain('All set, Alex.');
+  });
+
+  it('says nothing about the email when it can’t check', async () => {
+    const el = await open({
+      invoice: () => throwError(() => new HttpErrorResponse({ status: 503 })),
+    });
+
+    expect(el.querySelector('[role="status"]')?.textContent.trim()).toBe('');
+    expect(el.textContent).toContain('Total $40.24 with tax');
   });
 
   it('still works without the profile, the photo list or the tax rates', async () => {

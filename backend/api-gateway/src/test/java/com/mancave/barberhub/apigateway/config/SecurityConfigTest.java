@@ -155,6 +155,16 @@ class SecurityConfigTest {
     }
 
     @Test
+    void invoiceDelivery_isForCustomersOnly() {
+        String url = "/api/v1/invoices/appointments/" + UUID.randomUUID();
+
+        webTestClient.get().uri(url).exchange().expectStatus().isUnauthorized();
+        webTestClient.mutateWith(user("BARBER", true)).get().uri(url).exchange().expectStatus().isForbidden();
+        webTestClient.mutateWith(user("CUSTOMER", true)).get().uri(url).exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
+    @Test
     void taxRates_withoutToken_isAllowed() {
         webTestClient.get().uri("/api/v1/invoices/tax-rates")
                 .exchange()

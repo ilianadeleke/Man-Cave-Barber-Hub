@@ -23,11 +23,13 @@ public class AppointmentService {
 
     private final SlotService slotService;
     private final AppointmentRepository appointments;
+    private final InvoiceRequester invoices;
     private final Clock clock;
 
     // The time must be one the slot list offers (barber's hours, break, time off, 30-minute grid).
     // Refusing a time another customer just booked is CUST-04b (MCBH-73).
-    public AppointmentResponseDTO book(String customerSub, AppointmentRequestDTO request, String authorization) {
+    public AppointmentResponseDTO book(String customerSub, String customerEmail, AppointmentRequestDTO request,
+                                       String authorization) {
         FreeSlot free = slotService.requireFreeSlot(request.serviceId(), request.barberId(), request.date(),
                 request.startTime(), authorization);
 
@@ -37,6 +39,7 @@ public class AppointmentService {
                 clock.instant()));
         log.info("Appointment {} booked with barber {} on {}", saved.getAppointmentId(), saved.getBarberId(),
                 saved.getAppointmentDate());
+        invoices.request(saved, customerEmail);
         return AppointmentResponseDTO.from(saved);
     }
 

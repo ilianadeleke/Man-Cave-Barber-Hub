@@ -5,6 +5,10 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, combineLatest, map, of, startWith, switchMap } from 'rxjs';
 import { AccountService } from '../../../core/auth/account.service';
+import {
+  InvoiceDelivery,
+  InvoiceDeliveryService,
+} from '../../../core/billing/invoice-delivery.service';
 import { ShopInfoService } from '../../../core/billing/shop-info.service';
 import { TaxRatesService } from '../../../core/billing/tax-rates.service';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
@@ -22,6 +26,14 @@ type ConfirmationState =
   | { status: 'failed' }
   | { status: 'loaded'; appointment: Appointment };
 
+type InvoiceNotice =
+  { status: 'sending' | 'sent'; invoice: InvoiceDelivery } | { status: 'notSent' };
+
+function invoiceNotice(invoice: InvoiceDelivery): InvoiceNotice {
+  if (invoice.emailStatus === 'FAILED') return { status: 'notSent' };
+  return { status: invoice.emailStatus === 'SENT' ? 'sent' : 'sending', invoice };
+}
+
 // CUST-04a: shown after Confirm. It reads the appointment again, so a refresh or a shared link works.
 @Component({
   selector: 'app-booking-confirmation',
@@ -34,6 +46,7 @@ export class BookingConfirmation {
   private readonly account = inject(AccountService);
   private readonly barbersApi = inject(EmployeeApiClient);
   private readonly taxRatesApi = inject(TaxRatesService);
+  private readonly invoicesApi = inject(InvoiceDeliveryService);
   private readonly route = inject(ActivatedRoute);
   protected readonly shop = inject(ShopInfoService);
 
@@ -76,6 +89,26 @@ export class BookingConfirmation {
   );
   private readonly taxRates = toSignal(
     this.taxRatesApi.getTaxRates().pipe(catchError(() => of(null))),
+    { initialValue: null },
+  );
+
+  readonly invoiceNotice = toSignal(
+    toObservable(this.state).pipe(
+      switchMap((state) =>
+        state.status === 'loaded'
+          ? this.invoicesApi.watch(state.appointment.appointmentId).pipe(
+              map(invoiceNotice),
+              catchError((error: unknown) =>
+                of<InvoiceNotice | null>(
+                  error instanceof HttpErrorResponse && error.status === 404
+                    ? { status: 'notSent' }
+                    : null,
+                ),
+              ),
+            )
+          : of(null),
+      ),
+    ),
     { initialValue: null },
   );
 
