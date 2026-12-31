@@ -1,7 +1,7 @@
 package com.mancave.barberhub.barbers.dataaccesslayer.availability;
 
 import db.migration.V3__DefaultWorkingWeek;
-
+import javax.sql.DataSource;
 import org.flywaydb.core.api.migration.Context;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +25,9 @@ class DefaultWorkingWeekMigrationTest {
     @Autowired
     private JdbcTemplate jdbc;
 
+    @Autowired
+    private DataSource dataSource;
+
     @Test
     void barbersWithoutHoursGetTheShopsWeek_barbersWithHoursAreLeftAlone() throws Exception {
         UUID withoutHours = insertBarber("no.hours@example.com");
@@ -33,7 +36,7 @@ class DefaultWorkingWeekMigrationTest {
                 + " VALUES (?, ?, 2, TIME '10:00:00', TIME '14:00:00')", UUID.randomUUID(), withHours);
 
         // The test's own connection, so the migration sees the barbers added above.
-        Connection connection = DataSourceUtils.getConnection(jdbc.getDataSource());
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         Context context = mock(Context.class);
         when(context.getConnection()).thenReturn(connection);
         new V3__DefaultWorkingWeek().migrate(context);
