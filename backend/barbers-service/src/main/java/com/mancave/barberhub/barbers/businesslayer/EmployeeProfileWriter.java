@@ -1,6 +1,7 @@
 package com.mancave.barberhub.barbers.businesslayer;
 
 import com.mancave.barberhub.barbers.dataaccesslayer.*;
+import com.mancave.barberhub.barbers.dataaccesslayer.availability.WorkingDayRepository;
 import com.mancave.barberhub.barbers.presentationlayer.BarberResponseDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -11,6 +12,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class EmployeeProfileWriter {
     private final BarberRepository repository;
+    private final WorkingDayRepository workingDays;
 
     @Transactional
     public BarberResponseDTO finish(UUID id, BarberStatusEnum status) {
@@ -21,6 +23,8 @@ public class EmployeeProfileWriter {
 
     @Transactional
     public void discard(UUID id) {
+        // The default week was saved with the profile, so it goes first (foreign key).
+        workingDays.deleteAllForBarber(id);
         repository.deleteById(new BarberIdentifier(id));
     }
 }

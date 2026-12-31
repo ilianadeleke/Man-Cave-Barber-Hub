@@ -1,7 +1,9 @@
 
 package com.mancave.barberhub.barbers.businesslayer;
 
+import com.mancave.barberhub.barbers.businesslayer.availability.DefaultWorkingWeek;
 import com.mancave.barberhub.barbers.dataaccesslayer.*;
+import com.mancave.barberhub.barbers.dataaccesslayer.availability.WorkingDayRepository;
 import com.mancave.barberhub.barbers.presentationlayer.ActiveBarberDTO;
 import com.mancave.barberhub.barbers.presentationlayer.EmployeeFormDTO;
 import com.mancave.barberhub.barbers.utils.exceptions.DuplicateBarberException;
@@ -25,6 +27,7 @@ public class BarberServiceImpl implements BarberService {
 
     private final BarberRepository barberRepository;
     private final Validator validator;
+    private final WorkingDayRepository workingDayRepository;
 
     @Override
     @Transactional
@@ -64,7 +67,9 @@ public class BarberServiceImpl implements BarberService {
                 employeeForm.serviceIds()
         );
 
-        return barberRepository.save(barber);
+        Barber saved = barberRepository.save(barber);
+        workingDayRepository.saveAll(DefaultWorkingWeek.forBarber(saved.getBarberId()));
+        return saved;
     }
 
     @Override

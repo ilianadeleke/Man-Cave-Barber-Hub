@@ -2,6 +2,8 @@
 package com.mancave.barberhub.barbers.businesslayer;
 
 import com.mancave.barberhub.barbers.dataaccesslayer.*;
+import com.mancave.barberhub.barbers.dataaccesslayer.availability.WorkingDay;
+import com.mancave.barberhub.barbers.dataaccesslayer.availability.WorkingDayRepository;
 import com.mancave.barberhub.barbers.presentationlayer.EmployeeFormDTO;
 import com.mancave.barberhub.barbers.utils.exceptions.DuplicateBarberException;
 import com.mancave.barberhub.barbers.utils.exceptions.InvalidInputException;
@@ -14,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -34,6 +37,9 @@ class BarberServiceImplTest {
     @Mock
     private BarberRepository barberRepository;
 
+    @Mock
+    private WorkingDayRepository workingDayRepository;
+
     private BarberServiceImpl barberService;
 
     private ValidatorFactory validatorFactory;
@@ -48,7 +54,8 @@ class BarberServiceImplTest {
 
         barberService = new BarberServiceImpl(
                 barberRepository,
-                validatorFactory.getValidator()
+                validatorFactory.getValidator(),
+                workingDayRepository
         );
     }
 
@@ -132,6 +139,20 @@ class BarberServiceImplTest {
 
         verify(barberRepository, times(1))
                 .save(any(Barber.class));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aNewBarberStartsWithTheShopsUsualWeek() {
+        when(barberRepository.save(any(Barber.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Barber result = barberService.addBarber(validEmployeeForm());
+
+        ArgumentCaptor<List<WorkingDay>> week = ArgumentCaptor.forClass(List.class);
+        verify(workingDayRepository).saveAll(week.capture());
+        assertThat(week.getValue())
+                .hasSize(6)
+                .allSatisfy(day -> assertThat(day.getBarberId()).isEqualTo(result.getBarberId()));
     }
 
     @Test
