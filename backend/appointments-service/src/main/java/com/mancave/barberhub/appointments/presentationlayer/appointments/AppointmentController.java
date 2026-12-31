@@ -40,8 +40,10 @@ public class AppointmentController {
             @Valid @RequestBody AppointmentRequestDTO request,
             Authentication authentication,
             @RequestHeader(name = CurrentCustomer.USER_SUB_HEADER, required = false) String userSub,
+            @RequestHeader(name = CurrentCustomer.USER_EMAIL_HEADER, required = false) String userEmail,
             @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
-        return appointmentService.book(CurrentCustomer.sub(authentication, userSub), request, authorization);
+        return appointmentService.book(CurrentCustomer.sub(authentication, userSub),
+                CurrentCustomer.email(authentication, userEmail), request, authorization);
     }
 
     // CUST-06: the customer's own upcoming visits and history. Declared before /{appointmentId}.
