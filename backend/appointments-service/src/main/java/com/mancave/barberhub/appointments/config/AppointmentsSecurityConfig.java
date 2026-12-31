@@ -27,6 +27,8 @@ public class AppointmentsSecurityConfig {
         }
 
         return http.authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.GET, "/api/v1/appointments/slots", "/api/v1/appointments/slots/week")
+                        .hasRole("CUSTOMER")
                         .requestMatchers(HttpMethod.GET, "/api/v1/appointments/mine").hasRole("CUSTOMER")
                         .requestMatchers(HttpMethod.GET, "/api/v1/appointments/{appointmentId}").hasRole("CUSTOMER")
                         .requestMatchers(HttpMethod.POST, "/api/v1/appointments").hasRole("CUSTOMER")
