@@ -4,3 +4,4 @@
 .DS_Store
 # Playwright test results
 /test-results/
+backend/scripts/demo-accounts.env
