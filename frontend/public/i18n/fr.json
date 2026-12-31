@@ -26,6 +26,7 @@
     "myAvailability": "Mes disponibilités",
     "bookingConfirmed": "Rendez-vous confirmé",
     "myAccount": "Mon compte"
+    "adminInvoices": "Factures"
   },
   "nav": {
     "home": "Accueil",
@@ -167,7 +168,8 @@
       "services": "Services et tarifs",
       "settings": "Paramètres",
       "employees": "Employés",
-      "rewards": "Récompenses"
+      "rewards": "Récompenses",
+      "invoices": "Factures"
     },
     "services": {
       "title": "Services et tarifs",
@@ -298,6 +300,51 @@
         "status": "Statut",
         "add": "Ajouter la récompense",
         "save": "Enregistrer les modifications"
+      }
+    },
+    "invoices": {
+      "title": "Factures",
+      "subtitle": "Trouvez une facture et renvoyez-la au client.",
+      "search": {
+        "text": "Nom du client ou numéro de facture",
+        "date": "Date du rendez-vous",
+        "submit": "Rechercher",
+        "clear": "Effacer"
+      },
+      "columns": {
+        "number": "Facture",
+        "customer": "Client",
+        "appointment": "Rendez-vous",
+        "total": "Total",
+        "email": "Courriel",
+        "actions": "Actions"
+      },
+      "status": {
+        "SENT": "Envoyée",
+        "FAILED": "Non envoyée",
+        "PENDING": "Envoi en cours"
+      },
+      "noName": "Aucun nom",
+      "noEmail": "Aucune adresse courriel",
+      "count": "Factures affichées : {{count}}",
+      "empty": "Aucune facture pour l'instant. Une facture est créée à chaque réservation.",
+      "noResults": "Aucune facture ne correspond à votre recherche. Essayez un autre nom, numéro ou une autre date.",
+      "more": "Les {{count}} factures les plus récentes sont affichées. Faites une recherche pour en trouver une plus ancienne.",
+      "resend": "Renvoyer",
+      "resendLabel": "Renvoyer {{number}}",
+      "changeEmail": "Modifier le courriel",
+      "changeEmailLabel": "Modifier le courriel et renvoyer {{number}}",
+      "sending": "Envoi…",
+      "sentTo": "{{number}} a été envoyée à {{email}}.",
+      "errors": {
+        "notSent": "La facture n'a pas pu être envoyée. Vérifiez l'adresse courriel et réessayez.",
+        "stillSending": "Cette facture est encore en cours d'envoi. Attendez une minute et réessayez."
+      },
+      "dialog": {
+        "title": "Renvoyer {{number}}",
+        "email": "Adresse courriel",
+        "hint": "Cette adresse remplace celle de la facture une fois le courriel envoyé.",
+        "confirm": "Envoyer la facture"
       }
     }
   },

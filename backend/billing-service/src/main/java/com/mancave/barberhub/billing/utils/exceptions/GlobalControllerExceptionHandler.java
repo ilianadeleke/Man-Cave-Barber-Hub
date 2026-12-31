@@ -1,5 +1,6 @@
 package com.mancave.barberhub.billing.utils.exceptions;
 
+import com.mancave.barberhub.billing.businesslayer.invoices.EmailNotSentException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -80,6 +81,12 @@ public class GlobalControllerExceptionHandler {
     public ResponseEntity<HttpErrorInfo> handleConflict(ConflictException ex, HttpServletRequest request) {
         Map<String, String> fieldErrors = ex.getField() == null ? null : Map.of(ex.getField(), translate(ex.getMessage()));
         return build(HttpStatus.CONFLICT, request, ex.getMessage(), fieldErrors);
+    }
+
+    @ExceptionHandler(EmailNotSentException.class)
+    public ResponseEntity<HttpErrorInfo> handleEmailNotSent(EmailNotSentException ex, HttpServletRequest request) {
+        log.warn("502 on {} {}: {}", request.getMethod(), request.getRequestURI(), ex.getMessage());
+        return respond(HttpStatus.BAD_GATEWAY, request, "error.invoices.emailNotSent", null);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

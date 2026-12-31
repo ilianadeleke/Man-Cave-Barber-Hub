@@ -38,10 +38,13 @@ To use another domain, verify it in Resend and change `RESEND_FROM_EMAIL`. No co
 
 The tests write sample PDFs and emails to `backend/billing-service/build/sample-invoices/`.
 
+## Resend an invoice
+
+An admin can find any invoice and send it again: see [Resending an invoice](invoice-resend.md).
+
 ## Known limits
 
 - If billing-service is down during a booking, the appointment has no invoice, and nothing creates it later.
-- Resending a `FAILED` invoice is BILL-03 (MCBH-40).
 - The email says to call the shop to change a visit, because customers can't reschedule in the app yet.
 
 ## Where things are

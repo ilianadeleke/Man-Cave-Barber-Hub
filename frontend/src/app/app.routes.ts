@@ -66,6 +66,12 @@ const pages: Routes = [
           import('./features/admin/rewards-page/rewards-page').then((m) => m.RewardsPage),
         title: 'titles.adminRewards',
       },
+      {
+        path: 'invoices',
+        loadComponent: () =>
+          import('./features/admin/invoices-page/invoices-page').then((m) => m.InvoicesPage),
+        title: 'titles.adminInvoices',
+      },
     ],
   },
   {

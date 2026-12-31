@@ -165,6 +165,24 @@ class SecurityConfigTest {
     }
 
     @Test
+    void invoiceSearchAndResend_areForAdminsOnly() {
+        String resend = "/api/v1/invoices/" + UUID.randomUUID() + "/resend";
+
+        webTestClient.get().uri("/api/v1/invoices").exchange().expectStatus().isUnauthorized();
+        webTestClient.post().uri(resend).exchange().expectStatus().isUnauthorized();
+        for (String role : new String[]{"CUSTOMER", "BARBER"}) {
+            WebTestClient client = webTestClient.mutateWith(user(role, true));
+            client.get().uri("/api/v1/invoices").exchange().expectStatus().isForbidden();
+            client.post().uri(resend).exchange().expectStatus().isForbidden();
+        }
+        WebTestClient admin = webTestClient.mutateWith(user("ADMIN", true));
+        admin.get().uri("/api/v1/invoices").exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403, 404));
+        admin.post().uri(resend).exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403, 404));
+    }
+
+    @Test
     void taxRates_withoutToken_isAllowed() {
         webTestClient.get().uri("/api/v1/invoices/tax-rates")
                 .exchange()

@@ -1,0 +1,38 @@
+<div class="backdrop">
+  <div
+    appDialogFocus
+    class="dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="resend-invoice-title"
+    (keydown.escape)="cancelled.emit()"
+  >
+    <h2 id="resend-invoice-title" class="dialog-title">
+      {{ 'admin.invoices.dialog.title' | translate: { number: invoice().invoiceNumber } }}
+    </h2>
+
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <app-form-input
+        #emailInput
+        formControlName="email"
+        type="email"
+        label="admin.invoices.dialog.email"
+        inputId="resend-email"
+        hint="admin.invoices.dialog.hint"
+      />
+
+      @if (formError(); as errorKey) {
+        <p class="form-error" role="alert">{{ errorKey | translate }}</p>
+      }
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" (click)="cancelled.emit()">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="sending()">
+          {{ (sending() ? 'admin.invoices.sending' : 'admin.invoices.dialog.confirm') | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
