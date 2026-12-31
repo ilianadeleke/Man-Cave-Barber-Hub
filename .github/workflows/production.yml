@@ -43,6 +43,8 @@ jobs:
           AUTH0_BARBER_ROLE_ID: ${{ secrets.AUTH0_BARBER_ROLE_ID }}
           AUTH0_SPA_CLIENT_ID: ${{ secrets.AUTH0_SPA_CLIENT_ID }}
           SHOP02_INTERNAL_KEY: ${{ secrets.SHOP02_INTERNAL_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM_EMAIL: ${{ vars.RESEND_FROM_EMAIL }}
         run: |
           if ! docker compose --parallel 3 $COMPOSE_FILES -p $PROJECT build \
             || ! docker compose $COMPOSE_FILES -p $PROJECT up -d --no-build --wait --wait-timeout 900 --remove-orphans; then

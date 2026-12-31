@@ -11,6 +11,7 @@ x-service-env: &service-env
   DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is missing}
   # Supabase allows 15 connections
   SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE: 2
+  SPRING_DATASOURCE_HIKARI_MINIMUMIDLE: 1
   JAVA_TOOL_OPTIONS: -XX:+UseSerialGC -XX:TieredStopAtLevel=1
 
 services:
@@ -49,7 +50,11 @@ services:
       AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:?AUTH0_AUDIENCE is missing}
   billing-service:
     <<: *java-service
-    environment: *service-env
+    environment:
+      <<: *service-env
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-onboarding@resend.dev}
+      APP_URL: https://${PROD_HOST:?PROD_HOST is missing}
   loyalty-service:
     <<: *java-service
     environment: *service-env

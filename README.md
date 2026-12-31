@@ -298,6 +298,7 @@ Set up by the repo owner (MCBH-88). Only the owner can change these settings; as
 | --- | --- |
 | Secrets | `DB_URL`, `DB_USER`, `DB_PASSWORD`, `SUPABASE_URL`, `SUPABASE_STORAGE_SECRET_KEY`, `AUTH0_ISSUER_URI`, `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`, `AUTH0_MGMT_CLIENT_ID`, `AUTH0_MGMT_CLIENT_SECRET`, `AUTH0_BARBER_ROLE_ID`, `AUTH0_SPA_CLIENT_ID`, `SHOP02_INTERNAL_KEY` |
 | Variables | `PROD_HOST` (`app.mcbh-previews.duckdns.org`, without `https://`), `SUPABASE_STORAGE_BUCKET` |
+| For invoice emails | Secret `RESEND_API_KEY`, variable `RESEND_FROM_EMAIL`. The deploy works without them, but no invoice is sent |
 
 #### Auth0 tenant for production
 
@@ -305,7 +306,7 @@ The frontend, the gateway and customers-service all take their tenant from the s
 
 | Where in the Auth0 dashboard | Value |
 | --- | --- |
-| Applications > the single-page app > Allowed Callback URLs, Allowed Web Origins, Allowed Origins (CORS) | `https://app.mcbh-previews.duckdns.org` |
+| Applications > the single-page app > Allowed Callback URLs, Allowed Web Origins | `https://app.mcbh-previews.duckdns.org` |
 | Same app > Allowed Logout URLs | `https://app.mcbh-previews.duckdns.org, https://app.mcbh-previews.duckdns.org/login` |
 | Same app > Refresh Token Rotation | On |
 | Applications > APIs > the API whose identifier is `AUTH0_AUDIENCE` | Allow Offline Access on |
