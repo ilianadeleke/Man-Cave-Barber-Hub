@@ -85,8 +85,10 @@ public class AppointmentService {
             throw new InvalidInputException(TOO_LATE_TO_CANCEL);
         }
 
-        appointment.cancel(clock.instant());
-        Appointment saved = appointments.save(appointment);
+        if (appointments.cancelIfBooked(appointmentId, customerSub, clock.instant()) == 0) {
+            throw new ConflictException(ALREADY_CANCELLED);
+        }
+        Appointment saved = findOwn(customerSub, appointmentId);
         log.info("Appointment {} with barber {} cancelled by its customer", saved.getAppointmentId(),
                 saved.getBarberId());
 

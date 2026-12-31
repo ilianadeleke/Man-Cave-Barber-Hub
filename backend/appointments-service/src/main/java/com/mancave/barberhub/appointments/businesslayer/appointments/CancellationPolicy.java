@@ -53,9 +53,12 @@ public class CancellationPolicy {
     }
 
     public record Rules(int noticeHours) {
-
         public LocalDateTime deadline(Appointment appointment) {
-            return appointment.startsAt().minusHours(noticeHours);
+            return appointment.startsAt()
+                    .atZone(SHOP_ZONE)
+                    .minusHours(noticeHours)
+                    .withZoneSameInstant(SHOP_ZONE)
+                    .toLocalDateTime();
         }
 
         public boolean canCancel(Appointment appointment, LocalDateTime now) {
