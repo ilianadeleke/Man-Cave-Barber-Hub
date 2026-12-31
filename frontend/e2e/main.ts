@@ -102,7 +102,9 @@ const mockHttp: HttpInterceptorFn = (request, next) => {
     url.origin === location.origin &&
     ((url.pathname === '/api/v1/shop-hours' && ['GET', 'PUT'].includes(request.method)) ||
       (url.pathname === '/api/v1/shop-hours/closed-dates' && request.method === 'POST') ||
-      (url.pathname.startsWith('/api/v1/shop-hours/closed-dates/') && request.method === 'DELETE'))
+      (url.pathname.startsWith('/api/v1/shop-hours/closed-dates/') && request.method === 'DELETE')) ||
+    (url.pathname === '/api/v1/shop-hours/cancellation-policy' &&
+      ['GET', 'PUT'].includes(request.method))
   )
     return next(request);
   if (url.origin === location.origin && url.pathname.startsWith('/api/v1/barbers/me/')) {
@@ -114,7 +116,9 @@ const mockHttp: HttpInterceptorFn = (request, next) => {
       (['/api/v1/appointments/slots', '/api/v1/appointments/slots/week'].includes(url.pathname) ||
         /^\/api\/v1\/appointments\/[^/]+$/.test(url.pathname) ||
         url.pathname === '/api/v1/customers/me')) ||
-      (request.method === 'POST' && url.pathname === '/api/v1/appointments'))
+      (request.method === 'POST' && url.pathname === '/api/v1/appointments'
+        ||
+        /^\/api\/v1\/appointments\/[^/]+\/cancel$/.test(url.pathname)))
   ) {
     return next(request);
   }

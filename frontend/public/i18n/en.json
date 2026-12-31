@@ -25,6 +25,7 @@
     "accessDenied": "Access denied",
     "myAvailability": "My availability",
     "bookingConfirmed": "Booking confirmed",
+    "myAccount": "My account",
     "adminInvoices": "Invoices"
   },
   "nav": {
@@ -490,6 +491,15 @@
       "title": "Billing",
       "description": "Invoices and taxes."
     },
+    "cancellations": {
+      "title": "Cancellations",
+      "description": "How long before a visit customers can still cancel online.",
+      "noticeHours": "Cancellation deadline (hours before the visit)",
+      "hint": "From 0 (until the visit starts) to 168 (one week). Customers see the deadline on My account; after it, they call the shop.",
+      "save": "Save deadline",
+      "saved": "Deadline saved. Customers see it right away.",
+      "loadFailed": "We couldn't load the cancellation deadline."
+    },
     "invoices": {
       "title": "Invoices",
       "description": "The shop’s billing information, printed on every invoice."
@@ -744,6 +754,58 @@
       "section": "Customer",
       "book": "Book an appointment",
       "account": "My account"
+    },
+    "account": {
+      "title": "My account",
+      "welcome": "Welcome back, {{name}}. Here are your visits.",
+      "welcomeNoName": "Welcome back. Here are your visits.",
+      "loadFailed": "We couldn't load your visits.",
+      "next": {
+        "eyebrow": "Next visit",
+        "when": "{{date}} · {{time}}",
+        "details": "{{service}} with {{barber}} · {{minutes}} min · {{price}} before tax",
+        "noneTitle": "No upcoming visit",
+        "noneMessage": "Book your next visit in a few clicks."
+      },
+      "bookAnother": "Book another visit",
+      "cancelVisit": "Cancel visit",
+      "cancelLabel": "Cancel your {{service}} on {{date}} at {{time}}",
+      "cancelUntil": "You can cancel online until {{time}} on {{date}}.",
+      "tooLate": "It's too late to cancel online. Please call the shop.",
+      "callShop": "Call the shop to cancel",
+      "cancelled": "Your {{service}} on {{date}} at {{time}} is cancelled. A confirmation email is on its way.",
+      "later": {
+        "title": "Other upcoming visits"
+      },
+      "history": {
+        "title": "Past and cancelled visits",
+        "empty": "No past visits yet."
+      },
+      "columns": {
+        "date": "Date",
+        "service": "Service",
+        "barber": "Barber",
+        "price": "Price before tax",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "status": {
+        "past": "Past",
+        "cancelled": "Cancelled"
+      },
+      "policy": "You can cancel online up to {{hours}} hours before your visit. After that, please call the shop.",
+      "dialog": {
+        "title": "Cancel this visit?",
+        "text": "{{service}} with {{barber}} on {{date}} at {{time}}. The time becomes free for other customers, and this can't be undone.",
+        "keep": "Keep my visit",
+        "confirm": "Cancel visit",
+        "cancelling": "Cancelling…"
+      },
+      "errors": {
+        "tooLate": "It's too late to cancel this visit online. Please call the shop.",
+        "alreadyCancelled": "This visit is already cancelled.",
+        "notFound": "We couldn't find this visit."
+      }
     }
   },
   "availability": {

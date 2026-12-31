@@ -1,0 +1,23 @@
+.policy-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  max-width: 24rem;
+}
+
+.status,
+.form-error {
+  margin: 0;
+}
+
+.saved {
+  margin: 0;
+  min-height: 1lh;
+  font-size: var(--font-size-small);
+  color: var(--status-success);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}

@@ -1,0 +1,136 @@
+:host {
+  display: block;
+}
+
+.account {
+  display: grid;
+  gap: var(--space-16);
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+
+.page-header h1 {
+  margin: 0 0 var(--space-4);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--text-secondary);
+}
+
+.status-area:empty {
+  display: none;
+}
+
+.notice-success {
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--status-success) 12%, var(--bg-surface));
+  color: color-mix(in srgb, var(--status-success) 85%, var(--text-primary));
+}
+
+.card {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+/* Figma: "Next visit" card, photo on the right. */
+.next-visit {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-24);
+  padding: var(--space-24);
+}
+
+.eyebrow {
+  margin: 0 0 var(--space-8);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand-accent);
+}
+
+.next-visit h2 {
+  margin: 0 0 var(--space-8);
+}
+
+.next-details {
+  margin: 0 0 var(--space-16);
+  color: var(--text-secondary);
+}
+
+.next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.link-danger {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-small);
+  color: var(--status-error);
+  cursor: pointer;
+}
+
+.link-danger:hover,
+.link-danger:focus-visible {
+  text-decoration: underline;
+}
+
+.hint {
+  margin: var(--space-8) 0 0;
+  font-size: var(--font-size-small);
+  color: var(--text-secondary);
+}
+
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 2px solid var(--brand-accent);
+  border-radius: 50%;
+  object-fit: cover;
+  font-weight: 600;
+  background: var(--bg-header);
+  color: var(--text-on-dark);
+}
+
+.section-title {
+  margin: var(--space-16) 0 0;
+  font-size: var(--font-size-h3);
+}
+
+.table-card {
+  overflow: hidden;
+}
+
+.sub {
+  display: block;
+  font-size: var(--font-size-label);
+  color: var(--text-secondary);
+}
+
+.empty-line,
+.policy {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 40rem) {
+  .next-visit {
+    flex-direction: column-reverse;
+    padding: var(--space-16);
+  }
+}

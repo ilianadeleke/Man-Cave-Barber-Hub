@@ -18,6 +18,13 @@ describe('SettingsPage', () => {
       .expectOne('/api/v1/invoices/settings')
       .flush(null, { status: 204, statusText: 'No Content' });
     http.expectOne('/api/v1/shop-hours').flush({ weeklyHours: [], closedDates: [] });
+    http
+      .expectOne('/api/v1/shop-hours/cancellation-policy')
+      .flush({ noticeHours: 24, updatedAt: '' });
+    http.verify();
+    expect(
+      fixture.nativeElement.querySelector('#settings-cancellations app-cancellation-policy-form'),
+    ).not.toBeNull();
     http.verify();
     expect(
       fixture.nativeElement.querySelector('#settings-business-hours app-business-hours-form'),

@@ -110,8 +110,8 @@ const pages: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import('./features/customer/customer-dashboard').then((m) => m.CustomerDashboard),
-        title: 'titles.customerDashboard',
+          import('./features/customer/my-account/my-account-page').then((m) => m.MyAccountPage),
+        title: 'titles.myAccount',
       },
       {
         path: 'book',

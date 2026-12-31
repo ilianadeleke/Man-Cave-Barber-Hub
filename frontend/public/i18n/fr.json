@@ -25,6 +25,7 @@
     "accessDenied": "Accès refusé",
     "myAvailability": "Mes disponibilités",
     "bookingConfirmed": "Rendez-vous confirmé",
+    "myAccount": "Mon compte",
     "adminInvoices": "Factures"
   },
   "nav": {
@@ -490,6 +491,15 @@
       "title": "Facturation",
       "description": "Factures et taxes."
     },
+    "cancellations": {
+      "title": "Annulations",
+      "description": "Combien de temps avant une visite les clients peuvent encore annuler en ligne.",
+      "noticeHours": "Délai d’annulation (heures avant la visite)",
+      "hint": "De 0 (jusqu’au début de la visite) à 168 (une semaine). Les clients voient le délai dans Mon compte; ensuite, ils appellent le salon.",
+      "save": "Enregistrer le délai",
+      "saved": "Délai enregistré. Les clients le voient tout de suite.",
+      "loadFailed": "Nous n’avons pas pu charger le délai d’annulation."
+    },
     "invoices": {
       "title": "Factures",
       "description": "Les informations de facturation du salon, imprimées sur chaque facture."
@@ -744,6 +754,58 @@
       "section": "Client",
       "book": "Prendre rendez-vous",
       "account": "Mon compte"
+    },
+    "account": {
+      "title": "Mon compte",
+      "welcome": "Bon retour, {{name}}. Voici vos visites.",
+      "welcomeNoName": "Bon retour. Voici vos visites.",
+      "loadFailed": "Nous n’avons pas pu charger vos visites.",
+      "next": {
+        "eyebrow": "Prochaine visite",
+        "when": "{{date}} · {{time}}",
+        "details": "{{service}} avec {{barber}} · {{minutes}} min · {{price}} avant taxes",
+        "noneTitle": "Aucune visite à venir",
+        "noneMessage": "Réservez votre prochaine visite en quelques clics."
+      },
+      "bookAnother": "Réserver une autre visite",
+      "cancelVisit": "Annuler la visite",
+      "cancelLabel": "Annuler votre {{service}} du {{date}} à {{time}}",
+      "cancelUntil": "Vous pouvez annuler en ligne jusqu’au {{date}} à {{time}}.",
+      "tooLate": "Il est trop tard pour annuler en ligne. Appelez le salon.",
+      "callShop": "Appelez le salon pour annuler",
+      "cancelled": "Votre {{service}} du {{date}} à {{time}} est annulé. Un courriel de confirmation est en route.",
+      "later": {
+        "title": "Autres visites à venir"
+      },
+      "history": {
+        "title": "Visites passées et annulées",
+        "empty": "Aucune visite passée pour l’instant."
+      },
+      "columns": {
+        "date": "Date",
+        "service": "Service",
+        "barber": "Barbier",
+        "price": "Prix avant taxes",
+        "status": "Statut",
+        "actions": "Actions"
+      },
+      "status": {
+        "past": "Passée",
+        "cancelled": "Annulée"
+      },
+      "policy": "Vous pouvez annuler en ligne jusqu’à {{hours}} heures avant votre visite. Ensuite, appelez le salon.",
+      "dialog": {
+        "title": "Annuler cette visite ?",
+        "text": "{{service}} avec {{barber}} le {{date}} à {{time}}. Cette plage redevient libre pour les autres clients, et c’est définitif.",
+        "keep": "Garder ma visite",
+        "confirm": "Annuler la visite",
+        "cancelling": "Annulation…"
+      },
+      "errors": {
+        "tooLate": "Il est trop tard pour annuler cette visite en ligne. Appelez le salon.",
+        "alreadyCancelled": "Cette visite est déjà annulée.",
+        "notFound": "Nous n’avons pas trouvé cette visite."
+      }
     }
   },
   "availability": {

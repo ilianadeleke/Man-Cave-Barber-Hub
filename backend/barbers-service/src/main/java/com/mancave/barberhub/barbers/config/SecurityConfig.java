@@ -43,6 +43,8 @@ public class SecurityConfig {
 
                         .requestMatchers("/actuator/health")
                         .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/internal/barbers/*/contact")
+                        .permitAll()
 
                         .requestMatchers(
                                 HttpMethod.POST,

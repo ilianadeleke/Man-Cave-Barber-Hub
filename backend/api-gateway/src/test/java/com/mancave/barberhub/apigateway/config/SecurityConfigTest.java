@@ -516,5 +516,50 @@ class SecurityConfigTest {
         webTestClient.mutateWith(user("ADMIN", true)).delete().uri(path)
                 .exchange().expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
     }
+    @Test
+    void cancellationPolicy_asAdmin_isAllowed() {
+        webTestClient.mutateWith(user("ADMIN", true))
+                .put().uri("/api/v1/shop-hours/cancellation-policy")
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
 
+    @Test
+    void cancellationPolicy_asCustomer_isForbidden() {
+        webTestClient.mutateWith(user("CUSTOMER", true))
+                .get().uri("/api/v1/shop-hours/cancellation-policy")
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
+    @Test
+    void myAppointments_asCustomer_isAllowed() {
+        webTestClient.mutateWith(user("CUSTOMER", true))
+                .get().uri("/api/v1/appointments/mine")
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
+    @Test
+    void cancelAppointment_withUnverifiedEmail_isAllowed() {
+        webTestClient.mutateWith(user("CUSTOMER", false))
+                .post().uri("/api/v1/appointments/7f1c2d3e-0000-4000-8000-000000000001/cancel")
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
+    }
+
+    @Test
+    void cancelAppointment_asBarber_isForbidden() {
+        webTestClient.mutateWith(user("BARBER", true))
+                .post().uri("/api/v1/appointments/7f1c2d3e-0000-4000-8000-000000000001/cancel")
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
+    @Test
+    void myAppointments_withoutToken_isUnauthorized() {
+        webTestClient.get().uri("/api/v1/appointments/mine")
+                .exchange()
+                .expectStatus().isUnauthorized();
+    }
 }
