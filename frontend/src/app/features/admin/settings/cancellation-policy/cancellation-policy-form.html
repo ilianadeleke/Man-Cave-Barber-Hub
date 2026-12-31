@@ -1,0 +1,37 @@
+@if (loading()) {
+  <p class="status" role="status">{{ 'common.loading' | translate }}</p>
+} @else if (loadError()) {
+  <p class="form-error" role="alert">{{ 'settings.cancellations.loadFailed' | translate }}</p>
+  <button type="button" class="btn btn-secondary" (click)="load()">
+    {{ 'booking.retry' | translate }}
+  </button>
+} @else {
+  <form class="policy-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <app-form-input
+      formControlName="noticeHours"
+      type="number"
+      label="settings.cancellations.noticeHours"
+      inputId="cancellation-notice-hours"
+      inputmode="numeric"
+      [min]="min"
+      [max]="max"
+      step="1"
+      hint="settings.cancellations.hint"
+    />
+
+    @if (formError(); as key) {
+      <p class="form-error" role="alert">{{ key | translate }}</p>
+    }
+    <p class="saved" role="status">
+      @if (saved()) {
+        {{ 'settings.cancellations.saved' | translate }}
+      }
+    </p>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        {{ (saving() ? 'common.saving' : 'settings.cancellations.save') | translate }}
+      </button>
+    </div>
+  </form>
+}

@@ -72,9 +72,9 @@ public class SecurityConfig {
                 .pathMatchers("/api/v1/customers/me", "/api/v1/customers/me/**").hasRole(CUSTOMER)
                 .pathMatchers(HttpMethod.GET, "/api/v1/customers", "/api/v1/customers/{customerId:[0-9a-fA-F-]+}")
                 .hasRole(ADMIN)
-
-                .pathMatchers(HttpMethod.GET, "/api/v1/appointments/slots", "/api/v1/appointments/slots/week",
-                        "/api/v1/appointments/{appointmentId}").hasRole(CUSTOMER)
+                    .pathMatchers(HttpMethod.GET, "/api/v1/appointments/slots", "/api/v1/appointments/slots/week",
+                            "/api/v1/appointments/mine", "/api/v1/appointments/{appointmentId}").hasRole(CUSTOMER)
+                    .pathMatchers(HttpMethod.POST, "/api/v1/appointments/{appointmentId}/cancel").hasRole(CUSTOMER)
                 .pathMatchers(HttpMethod.POST, "/api/v1/appointments/holds", "/api/v1/appointments")
                     .access(customerWithVerifiedEmail())
                     .pathMatchers(HttpMethod.GET, "/api/v1/services/all").hasRole(ADMIN)

@@ -1,0 +1,284 @@
+<section class="account">
+  <header class="page-header">
+    <h1 class="text-h1">{{ 'customer.account.title' | translate }}</h1>
+    <p class="subtitle">
+      @if (firstName(); as name) {
+        {{ 'customer.account.welcome' | translate: { name: name } }}
+      } @else {
+        {{ 'customer.account.welcomeNoName' | translate }}
+      }
+    </p>
+  </header>
+
+  <!-- Always in the page, so screen readers announce the message when it appears. -->
+  <div role="status" class="status-area">
+    @if (justCancelled(); as visit) {
+      <p class="notice-success">
+        {{
+          'customer.account.cancelled'
+            | translate
+              : {
+                  service: visit.serviceName,
+                  date: (visit.start | localDate: 'fullDate'),
+                  time: (visit.start | localDate: 'shortTime'),
+                }
+        }}
+      </p>
+    }
+  </div>
+
+  @switch (state().status) {
+    @case ('loading') {
+      <app-loading-state [label]="'common.loading' | translate" [count]="2" />
+    }
+    @case ('failed') {
+      <p class="form-error" role="alert">{{ 'customer.account.loadFailed' | translate }}</p>
+      <button type="button" class="btn btn-secondary" (click)="load()">
+        {{ 'booking.retry' | translate }}
+      </button>
+    }
+    @case ('loaded') {
+      @if (next(); as visit) {
+        <article class="card next-visit" aria-labelledby="next-visit-title">
+          <div class="next-text">
+            <p class="eyebrow text-label">{{ 'customer.account.next.eyebrow' | translate }}</p>
+            <h2 id="next-visit-title" class="text-h2">
+              {{
+                'customer.account.next.when'
+                  | translate
+                    : {
+                        date: (visit.start | localDate: 'fullDate'),
+                        time: (visit.start | localDate: 'shortTime'),
+                      }
+              }}
+            </h2>
+            <p class="next-details">
+              {{
+                'customer.account.next.details'
+                  | translate
+                    : {
+                        service: visit.serviceName,
+                        barber: visit.barberName,
+                        minutes: visit.durationMinutes,
+                        price: (visit.price | localCurrency),
+                      }
+              }}
+            </p>
+            <div class="next-actions">
+              <a class="btn btn-secondary" routerLink="/customer/book">{{
+                'customer.account.bookAnother' | translate
+              }}</a>
+              @if (visit.cancellable) {
+                <button
+                  type="button"
+                  class="link-danger"
+                  [attr.aria-label]="
+                    'customer.account.cancelLabel'
+                      | translate
+                        : {
+                            service: visit.serviceName,
+                            date: (visit.start | localDate: 'fullDate'),
+                            time: (visit.start | localDate: 'shortTime'),
+                          }
+                  "
+                  (click)="askCancel(visit)"
+                >
+                  {{ 'customer.account.cancelVisit' | translate }}
+                </button>
+              }
+            </div>
+            <p class="hint">
+              @if (visit.cancellable) {
+                {{
+                  'customer.account.cancelUntil'
+                    | translate
+                      : {
+                          date: (visit.deadline | localDate: 'mediumDate'),
+                          time: (visit.deadline | localDate: 'shortTime'),
+                        }
+                }}
+              } @else {
+                {{ 'customer.account.tooLate' | translate }}
+              }
+            </p>
+          </div>
+          @if (visit.photo; as photo) {
+            <img class="avatar" [src]="photo" alt="" />
+          } @else {
+            <span class="avatar initials" aria-hidden="true">{{ visit.initials }}</span>
+          }
+        </article>
+      } @else {
+        <app-empty-state
+          [title]="'customer.account.next.noneTitle' | translate"
+          [message]="'customer.account.next.noneMessage' | translate"
+        >
+          <a class="btn btn-primary" routerLink="/customer/book">{{
+            'customer.nav.book' | translate
+          }}</a>
+        </app-empty-state>
+      }
+
+      @if (later().length > 0) {
+        <h2 class="section-title">{{ 'customer.account.later.title' | translate }}</h2>
+        <div class="card table-card">
+          <div class="table-scroll">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'customer.account.columns.date' | translate }}</th>
+                  <th scope="col">{{ 'customer.account.columns.service' | translate }}</th>
+                  <th scope="col">{{ 'customer.account.columns.barber' | translate }}</th>
+                  <th scope="col">{{ 'customer.account.columns.price' | translate }}</th>
+                  <th scope="col" class="actions">
+                    {{ 'customer.account.columns.actions' | translate }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (visit of later(); track visit.appointmentId) {
+                  <tr>
+                    <td>
+                      {{ visit.start | localDate: 'mediumDate' }}
+                      <span class="sub">{{ visit.start | localDate: 'shortTime' }}</span>
+                    </td>
+                    <td>{{ visit.serviceName }}</td>
+                    <td>{{ visit.barberName }}</td>
+                    <td>{{ visit.price | localCurrency }}</td>
+                    <td class="actions">
+                      @if (visit.cancellable) {
+                        <button
+                          type="button"
+                          class="action delete"
+                          [attr.aria-label]="
+                            'customer.account.cancelLabel'
+                              | translate
+                                : {
+                                    service: visit.serviceName,
+                                    date: (visit.start | localDate: 'fullDate'),
+                                    time: (visit.start | localDate: 'shortTime'),
+                                  }
+                          "
+                          (click)="askCancel(visit)"
+                        >
+                          {{ 'customer.account.cancelVisit' | translate }}
+                        </button>
+                      } @else {
+                        <span class="sub">{{ 'customer.account.callShop' | translate }}</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+
+      <h2 class="section-title">{{ 'customer.account.history.title' | translate }}</h2>
+      @if (history().length === 0) {
+        <p class="empty-line">{{ 'customer.account.history.empty' | translate }}</p>
+      } @else {
+        <div class="card table-card">
+          <div class="table-scroll">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'customer.account.columns.date' | translate }}</th>
+                  <th scope="col">{{ 'customer.account.columns.service' | translate }}</th>
+                  <th scope="col">{{ 'customer.account.columns.barber' | translate }}</th>
+                  <th scope="col">{{ 'customer.account.columns.price' | translate }}</th>
+                  <th scope="col">{{ 'customer.account.columns.status' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (visit of history(); track visit.appointmentId) {
+                  <tr>
+                    <td>
+                      {{ visit.start | localDate: 'mediumDate' }}
+                      <span class="sub">{{ visit.start | localDate: 'shortTime' }}</span>
+                    </td>
+                    <td>{{ visit.serviceName }}</td>
+                    <td>{{ visit.barberName }}</td>
+                    <td>{{ visit.price | localCurrency }}</td>
+                    <td>
+                      <span class="badge" [class.badge-hidden]="visit.status === 'CANCELLED'">
+                        {{
+                          (visit.status === 'CANCELLED'
+                            ? 'customer.account.status.cancelled'
+                            : 'customer.account.status.past'
+                          ) | translate
+                        }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+
+      <p class="policy">
+        {{ 'customer.account.policy' | translate: { hours: noticeHours() } }}
+      </p>
+    }
+  }
+</section>
+
+@if (toCancel(); as visit) {
+  <div class="backdrop">
+    <div
+      appDialogFocus
+      class="dialog dialog-sm"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="cancel-title"
+      aria-describedby="cancel-text"
+      (keydown.escape)="keep()"
+    >
+      <h2 id="cancel-title" class="dialog-title">
+        {{ 'customer.account.dialog.title' | translate }}
+      </h2>
+      <p id="cancel-text" class="dialog-text">
+        {{
+          'customer.account.dialog.text'
+            | translate
+              : {
+                  service: visit.serviceName,
+                  barber: visit.barberName,
+                  date: (visit.start | localDate: 'fullDate'),
+                  time: (visit.start | localDate: 'shortTime'),
+                }
+        }}
+      </p>
+      @if (cancelError(); as errorKey) {
+        <p class="form-error" role="alert">{{ errorKey | translate }}</p>
+      }
+      <div class="dialog-actions">
+        <button
+          #keepButton
+          type="button"
+          class="btn btn-secondary keep"
+          [disabled]="cancelling()"
+          (click)="keep()"
+        >
+          {{ 'customer.account.dialog.keep' | translate }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger confirm"
+          [disabled]="cancelling()"
+          (click)="confirmCancel()"
+        >
+          {{
+            (cancelling()
+              ? 'customer.account.dialog.cancelling'
+              : 'customer.account.dialog.confirm'
+            ) | translate
+          }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

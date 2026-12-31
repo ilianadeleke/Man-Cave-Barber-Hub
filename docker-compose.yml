@@ -86,6 +86,12 @@ services:
       AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-https://api.mancave-barberhub}
       BARBERS_SERVICE_URL: http://barbers-service:7002
       CATALOG_SERVICE_URL: http://catalog-service:7003
+      SHOP02_INTERNAL_KEY: ${SHOP02_INTERNAL_KEY:-}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-noreply@mancave-barberhub.com}
     depends_on: *depends-on-db
     healthcheck:
       <<: *spring-healthcheck

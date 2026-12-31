@@ -10,9 +10,11 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.UUID;
 
@@ -65,6 +67,9 @@ public class Appointment {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(name = "cancelled_at")
+    private Instant cancelledAt;
+
     public static Appointment book(String customerSub, UUID barberId, String barberName, UUID serviceId,
                                    String serviceName, BigDecimal price, int durationMinutes,
                                    LocalDate date, LocalTime startTime, LocalTime endTime, Instant now) {
@@ -83,5 +88,18 @@ public class Appointment {
         appointment.status = AppointmentStatus.BOOKED;
         appointment.createdAt = now;
         return appointment;
+    }
+
+    public LocalDateTime startsAt() {
+        return LocalDateTime.of(appointmentDate, startTime);
+    }
+
+    public boolean isCancelled() {
+        return status == AppointmentStatus.CANCELLED;
+    }
+
+    public void cancel(Instant now) {
+        status = AppointmentStatus.CANCELLED;
+        cancelledAt = now;
     }
 }
