@@ -43,7 +43,7 @@ public class AppointmentController {
             @RequestHeader(name = CurrentCustomer.USER_EMAIL_HEADER, required = false) String userEmail,
             @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
         return appointmentService.book(CurrentCustomer.sub(authentication, userSub),
-                CurrentCustomer.email(authentication, userEmail), request, authorization);
+                CurrentCustomer.email(authentication, userEmail, emailClaim), request, authorization);
     }
 
     // CUST-06: the customer's own upcoming visits and history. Declared before /{appointmentId}.
