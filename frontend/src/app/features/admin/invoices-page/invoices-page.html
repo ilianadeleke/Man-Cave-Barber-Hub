@@ -1,0 +1,151 @@
+<section class="page">
+  <div class="page-inner">
+    <app-section-heading
+      [title]="'admin.invoices.title' | translate"
+      [subtitle]="'admin.invoices.subtitle' | translate"
+    />
+
+    <form class="filters" role="search" [formGroup]="filters" (ngSubmit)="search()" novalidate>
+      <app-form-input
+        class="search"
+        formControlName="text"
+        type="search"
+        label="admin.invoices.search.text"
+        inputId="invoice-search"
+        [maxlength]="100"
+      />
+      <app-form-input
+        formControlName="date"
+        type="date"
+        label="admin.invoices.search.date"
+        inputId="invoice-date"
+      />
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">
+          {{ 'admin.invoices.search.submit' | translate }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="clear()">
+          {{ 'admin.invoices.search.clear' | translate }}
+        </button>
+      </div>
+    </form>
+
+    <p class="visually-hidden" role="status">
+      @if (result(); as result) {
+        {{ result.key | translate: result.params }}
+      } @else if (!loading() && !loadError()) {
+        {{ 'admin.invoices.count' | translate: { count: invoices().length } }}
+      }
+    </p>
+
+    @if (loading()) {
+      <app-loading-state [label]="'common.loading' | translate" [count]="1" />
+    } @else if (loadError(); as errorKey) {
+      <p class="form-error" role="alert">{{ errorKey | translate }}</p>
+    } @else if (invoices().length === 0) {
+      <app-empty-state
+        [title]="(filtered() ? 'admin.invoices.noResults' : 'admin.invoices.empty') | translate"
+      />
+    } @else {
+      <app-card padding="none">
+        <div class="table-scroll">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'admin.invoices.columns.number' | translate }}</th>
+                <th scope="col">{{ 'admin.invoices.columns.customer' | translate }}</th>
+                <th scope="col">{{ 'admin.invoices.columns.appointment' | translate }}</th>
+                <th scope="col">{{ 'admin.invoices.columns.total' | translate }}</th>
+                <th scope="col">{{ 'admin.invoices.columns.email' | translate }}</th>
+                <th scope="col" class="actions">
+                  {{ 'admin.invoices.columns.actions' | translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (invoice of invoices(); track invoice.invoiceId) {
+                <tr>
+                  <th scope="row">{{ invoice.invoiceNumber }}</th>
+                  <td>
+                    <p class="line">
+                      {{ invoice.customerName ?? ('admin.invoices.noName' | translate) }}
+                    </p>
+                    <p class="line detail">
+                      {{ invoice.customerEmail ?? ('admin.invoices.noEmail' | translate) }}
+                    </p>
+                  </td>
+                  <td>
+                    <p class="line">
+                      {{ invoice.appointmentDate | localDate: 'mediumDate' }},
+                      {{
+                        invoice.appointmentDate + 'T' + invoice.startTime | localDate: 'shortTime'
+                      }}
+                    </p>
+                    <p class="line detail">{{ invoice.serviceName }} · {{ invoice.barberName }}</p>
+                  </td>
+                  <td>{{ invoice.total | localCurrency }}</td>
+                  <td>
+                    <span
+                      class="badge"
+                      [class.badge-hidden]="invoice.emailStatus === 'PENDING'"
+                      [class.badge-failed]="invoice.emailStatus === 'FAILED'"
+                    >
+                      {{ 'admin.invoices.status.' + invoice.emailStatus | translate }}
+                    </span>
+                    @if (result(); as result) {
+                      @if (result.invoiceId === invoice.invoiceId) {
+                        <p class="result" [class.result-failed]="!result.sent">
+                          {{ result.key | translate: result.params }}
+                        </p>
+                      }
+                    }
+                  </td>
+                  <td class="actions">
+                    <button
+                      type="button"
+                      class="action resend"
+                      [attr.aria-disabled]="sendingId() ? true : null"
+                      [attr.aria-label]="
+                        'admin.invoices.resendLabel' | translate: { number: invoice.invoiceNumber }
+                      "
+                      (click)="resend(invoice)"
+                    >
+                      {{
+                        (sendingId() === invoice.invoiceId
+                          ? 'admin.invoices.sending'
+                          : 'admin.invoices.resend'
+                        ) | translate
+                      }}
+                    </button>
+                    <button
+                      type="button"
+                      class="action change-email"
+                      [attr.aria-label]="
+                        'admin.invoices.changeEmailLabel'
+                          | translate: { number: invoice.invoiceNumber }
+                      "
+                      (click)="changeEmail(invoice)"
+                    >
+                      {{ 'admin.invoices.changeEmail' | translate }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </app-card>
+      @if (more()) {
+        <p class="more">{{ 'admin.invoices.more' | translate: { count: invoices().length } }}</p>
+      }
+    }
+  </div>
+</section>
+
+@if (toChange(); as invoice) {
+  <app-resend-invoice-dialog
+    [invoice]="invoice"
+    (sent)="onSent($event)"
+    (cancelled)="closeDialog()"
+  />
+}

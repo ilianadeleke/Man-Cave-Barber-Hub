@@ -85,13 +85,14 @@ describe('routes', () => {
     expect(canAccess('/admin/services', null)).toBe(false);
   });
 
-  it('has the admin dashboard, settings, services, employees and rewards pages', () => {
+  it('has the admin dashboard, settings, services, employees, rewards and invoices pages', () => {
     expect(route('admin').children!.map((child) => child.path)).toEqual([
       '',
       'settings',
       'services',
       'employees',
       'rewards',
+      'invoices',
     ]);
   });
 
@@ -99,6 +100,13 @@ describe('routes', () => {
     expect(canAccess('/admin/rewards', 'ADMIN')).toBe(true);
     expect(canAccess('/admin/rewards', 'CUSTOMER')).toBe(false);
     expect(canAccess('/admin/rewards', 'BARBER')).toBe(false);
+  });
+
+  it('restricts the admin invoices page to administrators', () => {
+    expect(canAccess('/admin/invoices', 'ADMIN')).toBe(true);
+    expect(canAccess('/admin/invoices', 'CUSTOMER')).toBe(false);
+    expect(canAccess('/admin/invoices', 'BARBER')).toBe(false);
+    expect(canAccess('/admin/invoices', null)).toBe(false);
   });
 
   it('restricts the admin settings page to administrators', () => {

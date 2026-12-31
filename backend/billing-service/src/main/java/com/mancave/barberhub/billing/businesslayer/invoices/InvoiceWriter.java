@@ -74,6 +74,20 @@ public class InvoiceWriter {
         return invoice;
     }
 
+    @Transactional
+    public Invoice recordResend(UUID invoiceId, String recipient) {
+        Invoice invoice = invoices.findById(invoiceId).orElseThrow(() -> new NotFoundException(NOT_FOUND));
+        invoice.markEmailResent(recipient, clock.instant());
+        return invoice;
+    }
+
+    @Transactional
+    public void recordFailedResend(UUID invoiceId) {
+        invoices.findById(invoiceId)
+                .filter(invoice -> invoice.getEmailStatus() != EmailStatus.SENT)
+                .ifPresent(Invoice::markEmailFailed);
+    }
+
     static String number(String prefix, long sequence) {
         return (prefix.endsWith("-") ? prefix : prefix + "-") + sequence;
     }

@@ -8,6 +8,8 @@ flowchart LR
   ui -->|JWT, REST| gateway[API Gateway]
   gateway -->|POST /api/v1/appointments| appointments[Appointments service]
   gateway -->|GET /api/v1/invoices/appointments/id| billing[Billing service]
+  admin[Admin] -->|HTTPS| ui
+  gateway -->|GET /api/v1/invoices, POST /api/v1/invoices/id/resend| billing
   appointments -->|GET /api/v1/customers/me| customers[Customers service]
   appointments -->|Internal shared key, POST /internal/invoices| billing
   billing -->|HTTPS| resend[Resend]

@@ -24,7 +24,8 @@
     "sessionExpired": "Session expired",
     "accessDenied": "Access denied",
     "myAvailability": "My availability",
-    "bookingConfirmed": "Booking confirmed"
+    "bookingConfirmed": "Booking confirmed",
+    "adminInvoices": "Invoices"
   },
   "nav": {
     "home": "Home",
@@ -166,8 +167,8 @@
       "services": "Services and Pricing",
       "settings": "Settings",
       "employees": "Employees",
-      "rewards": "Rewards"
-
+      "rewards": "Rewards",
+      "invoices": "Invoices"
     },
     "services": {
       "title": "Services and Pricing",
@@ -298,6 +299,51 @@
         "status": "Status",
         "add": "Add reward",
         "save": "Save changes"
+      }
+    },
+    "invoices": {
+      "title": "Invoices",
+      "subtitle": "Find an invoice and send it to the customer again.",
+      "search": {
+        "text": "Customer name or invoice number",
+        "date": "Appointment date",
+        "submit": "Search",
+        "clear": "Clear"
+      },
+      "columns": {
+        "number": "Invoice",
+        "customer": "Customer",
+        "appointment": "Appointment",
+        "total": "Total",
+        "email": "Email",
+        "actions": "Actions"
+      },
+      "status": {
+        "SENT": "Sent",
+        "FAILED": "Not sent",
+        "PENDING": "Sending"
+      },
+      "noName": "No name",
+      "noEmail": "No email address",
+      "count": "Invoices shown: {{count}}",
+      "empty": "No invoices yet. One is created each time a customer books.",
+      "noResults": "No invoice matches your search. Try another name, number or date.",
+      "more": "Showing the {{count}} newest invoices. Search to find an older one.",
+      "resend": "Resend",
+      "resendLabel": "Resend {{number}}",
+      "changeEmail": "Change email",
+      "changeEmailLabel": "Change the email and resend {{number}}",
+      "sending": "Sending…",
+      "sentTo": "{{number}} was sent to {{email}}.",
+      "errors": {
+        "notSent": "The invoice couldn't be sent. Check the email address and try again.",
+        "stillSending": "This invoice is still being sent. Wait a minute and try again."
+      },
+      "dialog": {
+        "title": "Resend {{number}}",
+        "email": "Email address",
+        "hint": "This address replaces the one on the invoice once the email is sent.",
+        "confirm": "Send invoice"
       }
     }
   },

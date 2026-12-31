@@ -29,6 +29,7 @@ export const PAGE_ACCESS: Readonly<Record<string, PageAccess>> = Object.freeze({
   '/admin/services': 'ADMIN',
   '/admin/employees': 'ADMIN',
   '/admin/rewards': 'ADMIN',
+  '/admin/invoices': 'ADMIN',
 });
 
 const DASHBOARDS: Record<UserRole, string> = {

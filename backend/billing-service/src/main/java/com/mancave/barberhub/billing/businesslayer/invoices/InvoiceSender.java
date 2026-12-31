@@ -22,6 +22,16 @@ public class InvoiceSender {
         writer.recordDelivery(invoice.getInvoiceId(), deliver(invoice));
     }
 
+    public void resend(Invoice invoice, String recipient) {
+        try {
+            resend.send(email.composeResend(invoice, recipient, pdf.render(invoice)));
+            log.info("Invoice {} emailed again", invoice.getInvoiceNumber());
+        } catch (RuntimeException ex) {
+            log.error("Invoice {} not emailed again: {}", invoice.getInvoiceNumber(), reason(ex));
+            throw new EmailNotSentException(reason(ex));
+        }
+    }
+
     private boolean deliver(Invoice invoice) {
         if (invoice.getCustomerEmail() == null) {
             log.warn("Invoice {} not emailed: the customer has no email address", invoice.getInvoiceNumber());

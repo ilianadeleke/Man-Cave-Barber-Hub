@@ -73,6 +73,7 @@ const mockHttp: HttpInterceptorFn = (request, next) => {
     url.origin === location.origin &&
     ((request.method === 'GET' &&
       [
+        '/api/v1/invoices',
         '/api/v1/invoices/shop-info',
         '/api/v1/invoices/settings',
         '/api/v1/rewards/earning-rule',
@@ -84,6 +85,7 @@ const mockHttp: HttpInterceptorFn = (request, next) => {
         '/api/v1/barbers/active',
       ].includes(url.pathname)) ||
       (request.method === 'GET' && url.pathname.startsWith('/api/v1/invoices/appointments/')) ||
+      (request.method === 'POST' && /^\/api\/v1\/invoices\/[^/]+\/resend$/.test(url.pathname)) ||
       (request.method === 'POST' && url.pathname === '/api/v1/barbers'))
   ) {
     return next(request);
