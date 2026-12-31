@@ -1,0 +1,92 @@
+name: Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+env:
+  PROJECT: production
+  COMPOSE_FILES: -f docker-compose.yml -f docker-compose.prod.yml
+  SITES_DIR: /opt/previews/caddy/sites
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, preview]
+    timeout-minutes: 45
+    environment:
+      name: production
+      url: ${{ steps.site.outputs.url }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and start (waits until every service is healthy)
+        env:
+          PROD_HOST: ${{ vars.PROD_HOST }}
+          SUPABASE_STORAGE_BUCKET: ${{ vars.SUPABASE_STORAGE_BUCKET }}
+          DB_URL: ${{ secrets.DB_URL }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_STORAGE_SECRET_KEY: ${{ secrets.SUPABASE_STORAGE_SECRET_KEY }}
+          AUTH0_ISSUER_URI: ${{ secrets.AUTH0_ISSUER_URI }}
+          AUTH0_DOMAIN: ${{ secrets.AUTH0_DOMAIN }}
+          AUTH0_AUDIENCE: ${{ secrets.AUTH0_AUDIENCE }}
+          AUTH0_MGMT_CLIENT_ID: ${{ secrets.AUTH0_MGMT_CLIENT_ID }}
+          AUTH0_MGMT_CLIENT_SECRET: ${{ secrets.AUTH0_MGMT_CLIENT_SECRET }}
+          AUTH0_BARBER_ROLE_ID: ${{ secrets.AUTH0_BARBER_ROLE_ID }}
+          AUTH0_SPA_CLIENT_ID: ${{ secrets.AUTH0_SPA_CLIENT_ID }}
+          SHOP02_INTERNAL_KEY: ${{ secrets.SHOP02_INTERNAL_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM_EMAIL: ${{ vars.RESEND_FROM_EMAIL }}
+        run: |
+          if ! docker compose --parallel 3 $COMPOSE_FILES -p $PROJECT build \
+            || ! docker compose $COMPOSE_FILES -p $PROJECT up -d --no-build --wait --wait-timeout 900 --remove-orphans; then
+            docker compose $COMPOSE_FILES -p $PROJECT ps -a
+            docker compose $COMPOSE_FILES -p $PROJECT logs --tail=80
+            exit 1
+          fi
+
+      - name: Point Caddy at production
+        env:
+          PROD_HOST: ${{ vars.PROD_HOST }}
+        run: |
+          printf '%s {\n\treverse_proxy %s-frontend-1:80\n}\n' "$PROD_HOST" "$PROJECT" > "$SITES_DIR/$PROJECT.caddy"
+          docker exec caddy caddy reload --config /etc/caddy/Caddyfile
+
+      - name: Check the live site
+        id: site
+        env:
+          PROD_HOST: ${{ vars.PROD_HOST }}
+        run: |
+          site="https://$PROD_HOST"
+          echo "url=$site" >> "$GITHUB_OUTPUT"
+
+          status() { curl -s -o /dev/null -w '%{http_code}' --max-time 20 --resolve "$PROD_HOST:443:127.0.0.1" "$@" || true; }
+
+          # Wait for the HTTPS certificate
+          for _ in $(seq 1 24); do
+            [ "$(status "$site/")" = 200 ] && break
+            sleep 5
+          done
+
+          failed=0
+          check() {
+            if [ "$2" = "$3" ]; then echo "OK    $1"; else echo "::error::$1: expected $2, got $3"; failed=1; fi
+          }
+          check "The site opens over HTTPS" 200 "$(status "$site/")"
+          check "The API and the database answer" 200 "$(status "$site/api/v1/services")"
+          check "The API accepts the production site (CORS)" 200 "$(status -H "Origin: $site" "$site/api/v1/services")"
+          check "The API refuses other sites (CORS)" 403 "$(status -H 'Origin: https://example.com' "$site/api/v1/services")"
+          check "The API refuses visitors without a login" 401 "$(status "$site/api/v1/customers/me")"
+          exit $failed
+
+      - name: Clean up
+        if: always()
+        run: docker image prune -f
