@@ -106,4 +106,5 @@ Keep this list sorted by folder, one line per doc.
 
 **Operations**
 - [Link an existing barber account](operations/legacy-barber-account-linking.md): operator procedure for legacy or seeded barbers.
+- [Demo data and test accounts (DEV-05)](operations/demo-data.md): load or reset the Sprint Review demo data, and set up the customer, barber and admin test accounts.
 - [Auth0 Post-Login Action](operations/auth0/post-login-action.js) and [email templates](operations/auth0/email-templates): copies of the tenant's code and templates (see the README's Auth0 section).

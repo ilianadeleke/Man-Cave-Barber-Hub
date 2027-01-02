@@ -6,8 +6,9 @@
 -- past and upcoming visits.
 --
 -- Re-runnable: every demo row has a fixed ID. Running it again resets those rows to the values
--- below and never duplicates them. Rows that are not demo rows (real bookings, other accounts)
--- are left alone.
+-- below and never duplicates them. Visits the demo customer booked during a rehearsal are removed
+-- too. Other rows (real bookings, other accounts) are left alone.
+-- To take everything out again: demo-remove.sql (demo-seed.ps1 -Remove).
 --
 -- The Auth0 accounts are made by hand (docs/operations/demo-data.md). Their IDs and emails are
 -- passed in, never written here:
@@ -187,8 +188,13 @@ SELECT w.appointment_id::uuid AS appointment_id, w.invoice_id::uuid AS invoice_i
             AND wd.day_of_week = extract(isodow FROM c.candidate))) AS appointment_date
 FROM wanted w CROSS JOIN demo_input i;
 
-DELETE FROM billing.invoices WHERE invoice_id::text LIKE 'de1e0000-%';
-DELETE FROM appointments.appointments WHERE appointment_id::text LIKE 'dea00000-%';
+-- Reset the demo customer's visits: the demo ones, and the ones booked during a rehearsal (random IDs).
+DELETE FROM billing.invoices
+WHERE invoice_id::text LIKE 'de1e0000-%'
+   OR customer_sub = (SELECT customer_auth0_id FROM demo_input);
+DELETE FROM appointments.appointments
+WHERE appointment_id::text LIKE 'dea00000-%'
+   OR customer_sub = (SELECT customer_auth0_id FROM demo_input);
 
 INSERT INTO appointments.appointments (appointment_id, customer_sub, barber_id, barber_name, service_id, service_name,
                                        price, duration_minutes, appointment_date, start_time, end_time, status,
